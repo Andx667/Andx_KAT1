@@ -9,16 +9,17 @@ OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'a
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
 SHEETS = ('Truck', 'Cab', 'Gear'); LODS = {}
 for o in O:
-    m = re.match(r'(KAT1_(?:Body|Wheel|Canvas|Benches))_LOD(\d)$', o.name)
+    m = re.match(r'(KAT1_(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch))_LOD(\d)$', o.name)
     if o.type == 'MESH' and m: LODS.setdefault(m[1], {})[int(m[2])] = o
-BASE = {n: LODS[n][0] for n in ('KAT1_Body', 'KAT1_Wheel', 'KAT1_Canvas', 'KAT1_Benches')}
+BASE = {n: LODS[n][0] for n in ('KAT1_Body', 'KAT1_Wheel', 'KAT1_Canvas', 'KAT1_Benches', 'KAT1_Mount', 'KAT1_MG3', 'KAT1_Hatch')}; LIFT = json.load(open(os.path.join(OUT, 'manifest.json')))['lift']
+PICTURE = ('Glass', 'Dials', 'Number_Plate', 'Plate_Digit', 'Sign_')      # not on the sheets
 for o in bpy.context.view_layer.objects: o.hide_set(False); o.select_set(False)
 
 
 def geometry(me, s=''):
     """corners, faces, normals, and which faces lie on sheet s (nothing: on any)"""
     n = len(me.polygons); v = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', v); lv = np.empty(n * 3, 'i4'); me.loops.foreach_get('vertex_index', lv); no = np.empty(n * 3, 'f4'); me.polygons.foreach_get('normal', no); mi = np.empty(n, 'i4'); me.polygons.foreach_get('material_index', mi)
-    return v.reshape(-1, 3), lv.reshape(-1, 3), no.reshape(-1, 3), np.array([m.name not in ('Glass', 'Dials') and m.name.endswith(s) for m in me.materials])[mi]
+    return v.reshape(-1, 3), lv.reshape(-1, 3), no.reshape(-1, 3), np.array([not m.name.startswith(PICTURE) and m.name.endswith(s) for m in me.materials])[mi]
 
 
 def getuv(me, layer): a = np.empty(len(me.loops) * 2, 'f4'); me.uv_layers[layer].data.foreach_get('uv', a); return a.reshape(-1, 3, 2)
@@ -61,7 +62,7 @@ area3 = lambda v, lv: np.linalg.norm(np.cross(v[lv[:, 1]] - v[lv[:, 0]], v[lv[:,
 def area2(uv): a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
 
 
-ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8}      # everybody looks at the wheels, and four of them share one place
+ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4}      # everybody looks at the wheels, and four of them share one place
 for s in SHEETS:
     G = [(n, o) for n, o in BASE.items() if geometry(o.data, '_' + s)[3].any()]; bpy.ops.object.select_all(action='DESELECT')
     for n, o in G:
@@ -107,14 +108,15 @@ for n, d in LODS.items():      # plain colours: the sheet carries the colour, so
 for o in O: o.hide_render = True
 B = []
 for i, (n, o) in enumerate(BASE.items()):
-    q = O.new('bake_' + n, o.data.copy()); sc.collection.objects.link(q); q.location.x = 60 * i; q.data.uv_layers.active = q.data.uv_layers['UV_Metres']; q.data.uv_layers['UV_Metres'].active_render = True; B.append(q)
+    q = O.new('bake_' + n, o.data.copy()); sc.collection.objects.link(q); q.location = (60 * i, 0, LIFT.get(n, 0)); q.data.uv_layers.active = q.data.uv_layers['UV_Metres']; q.data.uv_layers['UV_Metres'].active_render = True; B.append(q)
+    k = [i for i, m in enumerate(q.data.materials) if m.name.startswith(('Number_Plate', 'Plate_Digit', 'Sign_'))]; b = bmesh.new(); b.from_mesh(q.data); bmesh.ops.delete(b, geom=[p for p in b.faces if p.material_index in k], context='FACES'); b.to_mesh(q.data); b.free()      # pictures would darken the paint behind them
     q.data.attributes.new('turns', 'FLOAT', 'FACE').data.foreach_set('value', np.full(len(q.data.polygons), float(n == 'KAT1_Wheel'), 'f4'))      # a wheel turns: no dust from below
 img = {(s, k): bpy.data.images.new(f'surf_{s}_{k}', SIZE, SIZE, alpha=False, float_buffer=False) for s in SHEETS for k in 'ABN'}
 for im in img.values(): im.colorspace_settings.name = 'Non-Color'
 dummy = bpy.data.images.new('dummy', 16, 16); NODE = []
 for m in {m for q in B for m in q.data.materials}:
     m.use_nodes = True; T = m.node_tree; T.nodes.clear(); N = T.nodes.new; L = T.links.new; out = N('ShaderNodeOutputMaterial'); t = N('ShaderNodeTexImage'); t.image = dummy; T.nodes.active = t
-    if m.name in ('Glass', 'Dials'): L(N('ShaderNodeBsdfTransparent').outputs[0], out.inputs[0]); continue
+    if m.name.startswith(PICTURE): L(N('ShaderNodeBsdfTransparent').outputs[0], out.inputs[0]); continue
     s = m.name.split('_')[1]
 
     def calc(op, a, b, clamp=False):
@@ -153,7 +155,7 @@ for k, samples in (('A', 8), ('B', 1), ('N', 8)):
 for (s, k), im in img.items(): im.filepath_raw = os.path.join(OUT, f'surf_{s}_{k}.png'); im.file_format = 'PNG'; im.save()
 O.remove(B)
 
-# ---- write the four models again
+# ---- write the models again
 plain = lambda n: re.sub(r'(\.\d{3})?(_used)*(\.\d{3})?$', '', n)
 for n in LODS:
     c = bpy.data.collections[n]; own = {o: plain(o.name) for o in c.all_objects}

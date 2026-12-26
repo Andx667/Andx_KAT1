@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{B4CDE95599D0078D}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Regiment_A.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "Echelon_Regiment_A.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

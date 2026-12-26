@@ -164,6 +164,12 @@ class Andx_KAT1Tool : NetApiHandler
 		}
 		if (cmd == "bones")
 			return Bones(arg);
+		if (cmd == "gun")
+			return Gun(arg);
+		if (cmd == "input")
+			return Input(arg);
+		if (cmd == "parts")
+			return Parts(s_Vehicle, arg);
 		if (cmd == "actions")
 			return Actions(-1);
 		if (cmd == "act")
@@ -705,6 +711,108 @@ class Andx_KAT1Tool : NetApiHandler
 		return text;
 	}
 
+	//! "aim yaw pitch | base yaw | fire 0/1 | ads 0/1 | reload", or nothing: state of the gun whose seat the soldier has
+	protected string Gun(string arg)
+	{
+		if (!s_User)
+			return "no soldier";
+		CompartmentAccessComponent access = CompartmentAccessComponent.Cast(s_User.FindComponent(CompartmentAccessComponent));
+		if (!access || !access.GetCompartment())
+			return "not seated";
+		TurretControllerComponent turret = TurretControllerComponent.Cast(access.GetCompartment().GetController());
+		if (!turret)
+			return "no gun at this seat";
+		array<string> words = {};
+		arg.Split(" ", words, true);
+		if (words.Count() > 2 && words[0] == "aim")
+			turret.SetAimingAngles(words[1].ToFloat() * Math.DEG2RAD, words[2].ToFloat() * Math.DEG2RAD);
+		if (words.Count() > 1 && words[0] == "fire")
+			turret.SetFireWeaponWanted(words[1] == "1");
+		if (words.Count() > 1 && words[0] == "ads")
+			turret.SetWeaponADS(words[1] == "1");
+		if (words.Count() > 0 && words[0] == "reload")
+		{
+			array<IEntity> belts = {};
+			SCR_UniversalInventoryStorageComponent store = SCR_UniversalInventoryStorageComponent.Cast(turret.GetOwner().FindComponent(SCR_UniversalInventoryStorageComponent));
+			if (!store || store.GetAll(belts) == 0)
+				return "no belts";
+			return belts.Count().ToString() + " belts, reload " + turret.DoReloadWeaponWith(belts[0]);
+		}
+		if (words.Count() > 1 && words[0] == "base")
+			turret.GetTurretComponent().SetBaseRotation(words[1].ToFloat());
+		BaseWeaponManagerComponent weapons = turret.GetWeaponManager();
+		vector mat[4];
+		string text = "base " + turret.GetTurretComponent().HasMoveableBase() + " " + turret.GetTurretComponent().GetBaseRotation() + " aim " + turret.GetTurretComponent().GetAimingRotation() + " ads " + turret.IsWeaponADS() + " " + typename.EnumToString(ETurretReloadState, turret.GetReloadingState());
+		if (weapons.GetCurrentMuzzleTransform(mat))
+			text += " muzzle " + s_Vehicle.CoordToLocal(mat[3]) + " direction " + s_Vehicle.VectorToLocal(mat[2]);
+		if (weapons.GetCurrentSlot() && weapons.GetCurrentSlot().GetCurrentMuzzle())
+			text += " rounds " + weapons.GetCurrentSlot().GetCurrentMuzzle().GetAmmoCount();
+		GetGame().GetWorld().GetCurrentCamera(mat);
+		return text + " camera " + s_Vehicle.CoordToLocal(mat[3]) + " looks " + s_Vehicle.VectorToLocal(mat[2]);
+	}
+
+	protected static string s_sAction;
+	protected static float s_fAction, s_fActionTime;
+
+	//! "action value seconds" holds an input as a player's key or mouse does; "part" lists the actions with this in their name
+	protected string Input(string arg)
+	{
+		InputManager input = GetGame().GetInputManager();
+		array<string> words = {};
+		arg.Split(" ", words, true);
+		if (words.Count() < 3)
+		{
+			string text;
+			for (int i = 0, count = input.GetActionCount(); i < count; i++)
+			{
+				if (input.GetActionName(i).Contains(arg))
+					text += input.GetActionName(i) + " ";
+			}
+			return text;
+		}
+		s_sAction = words[0];
+		s_fAction = words[1].ToFloat();
+		s_fActionTime = words[2].ToFloat() + System.GetTickCount() * 0.001;
+		GetGame().GetCallqueue().CallLater(InputStep, 0, true);
+		return "ok";
+	}
+
+	protected static void InputStep()
+	{
+		if (System.GetTickCount() * 0.001 > s_fActionTime)
+			GetGame().GetCallqueue().Remove(InputStep);
+		else
+			GetGame().GetInputManager().SetActionValue(s_sAction, s_fAction);
+	}
+
+	//! "name part": place and angles of matching bones of every attached part, in vehicle space
+	protected string Parts(IEntity parent, string part)
+	{
+		if (!parent)
+			return "no vehicle";
+		string text;
+		for (IEntity child = parent.GetChildren(); child; child = child.GetSibling())
+		{
+			array<string> names = {};
+			if (child.GetAnimation())
+				child.GetAnimation().GetBoneNames(names);
+			foreach (string name : names)
+			{
+				if (!name.Contains(part) || ChimeraCharacter.Cast(child))
+					continue;
+				vector bone[4], world[4], place[4], root[4], result[4];
+				child.GetAnimation().GetBoneMatrix(child.GetAnimation().GetBoneIndex(name), bone);
+				child.GetWorldTransform(world);
+				Math3D.MatrixMultiply4(world, bone, place);
+				s_Vehicle.GetWorldTransform(root);
+				Math3D.MatrixInvMultiply4(root, place, result);
+				text += name + " " + result[3].ToString() + " angles " + Math3D.MatrixToAngles(result).ToString() + "\n";
+			}
+			text += Parts(child, part);
+		}
+		return text;
+	}
+
 	protected bool AddNear(IEntity entity)
 	{
 		if (entity.GetPrefabData() && entity.GetPrefabData().GetPrefabName().Contains("KAT1") && entity.FindComponent(ActionsManagerComponent))
@@ -734,8 +842,16 @@ class Andx_KAT1Tool : NetApiHandler
 					ScriptedUserAction scripted = ScriptedUserAction.Cast(action);
 					if (!scripted)
 						return "cannot be started by a script: " + action.Type().ToString();
+					// the game looks the door up only for the player's own soldier
+					SCR_CompartmentUserAction seat = SCR_CompartmentUserAction.Cast(action);
+					int door = -1;
+					if (seat && seat.GetCompartmentSlot())
+					{
+						door = seat.GetCompartmentSlot().PickDoorIndexForPoint(s_User.GetOrigin() + "0 1.5 0");
+						seat.SetCompartmentDoorInfoIndex(door);
+					}
 					scripted.PerformAction(entity, s_User);
-					return "performed " + action.Type().ToString();
+					return "performed " + action.Type().ToString() + " door " + door;
 				}
 				number++;
 			}

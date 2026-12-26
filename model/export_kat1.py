@@ -25,19 +25,24 @@ SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
 
 
 # surfaces: two sheets, both with painted parts (camouflage in the first UV set) and plain-colour parts, whose colour is baked into the sheet
-SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear'}
-SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat'); PAINT = 40
+SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear', 'KAT1_Mount': 'Gear', 'KAT1_MG3': 'Gear', 'KAT1_Hatch': 'Gear'}
+SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat', 'Gun_Black', 'Gun_Steel', 'Gun_Brass', 'Gun_Copper'); PAINT = 40
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
-GREEN = re.compile(r'(Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)'); PLAIN = bpy.data.materials.new('Paint_Plain')
+GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)'); PLAIN = bpy.data.materials.new('Paint_Plain')
+PICTURE = re.compile(r'(Dials|Number_Plate|Plate_Digit\d|Sign_\w+)$')      # materials with a picture of their own, not on the sheets
 
 
 def asset(o):
     if re.match(r'(Tyre|Tread|Rim|Hub|Hub_\w+)_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') else None
+    if o.name.startswith(('MG3_', 'Mount_Jaw_', 'Mount_Pitch_')): return 'MG3'
+    if o.name.startswith(('Mount_', 'Hatch_')): return o.name.split('_')[0]
     return 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
 def bone(o):
+    if o.name.startswith('Mount_'): return {'Base': 'v_root', 'Ring': 'v_turret_01', 'Jaw': 'w_root', 'Pitch': 'w_turret_vertical'}[o.name.split('_')[1]]
+    if o.name.startswith('MG3_'): return 'w_turret_vertical'
     m = re.match(r'Door_(?:\w+_)?([LR])$', o.name)
     if o.name == 'Board_Rear' or o.name.startswith('Gate_'): return 'v_tailgate'
     if o.name.startswith('Step_'): return 'v_step_' + o.name[5].lower()
@@ -65,9 +70,9 @@ def coll(n):
     c = bpy.data.collections.new(n); sc.collection.children.link(c); return c
 
 
-def armature(name, col):
+def armature(name, col, bones=BONES):
     a = O.new(name + '_Armature', bpy.data.armatures.new(name + '_Skeleton')); col.objects.link(a); bpy.context.view_layer.objects.active = a; bpy.ops.object.mode_set(mode='EDIT')
-    for b, p, m in BONES:
+    for b, p, m in bones:
         e = a.data.edit_bones.new(b); e.head = (0, 0, 0); e.tail = (0, .1, 0); e.matrix = m.normalized(); e.length = .1; e.parent = a.data.edit_bones.get(p) if p else None
     bpy.ops.object.mode_set(mode='OBJECT'); return a
 
@@ -79,7 +84,7 @@ def link(o, col, arm, b):
 
 def lod(name, objs, inv, arm, k, col):
     """one joined mesh per detail level, every part weighted 100 % to its bone"""
-    dg = bpy.context.evaluated_depsgraph_get(); new = []
+    dg = bpy.context.evaluated_depsgraph_get(); new = []; marks = []
     for o in objs:
         for m in o.modifiers: m.show_viewport = not k
     dg.update()
@@ -92,21 +97,25 @@ def lod(name, objs, inv, arm, k, col):
                 if m.name == 'Paint_Green': me.materials[i] = PLAIN      # survives the joining and thinning out
         tag_cab(o, me); n = O.new('tmp', me); col.objects.link(n)
         if arm: n.vertex_groups.new(name=bone(o)).add(range(len(me.vertices)), 1, 'REPLACE')
-        new.append(n)
+        (marks if o.name.startswith('Mark_') else new).append(n)      # pictures join after the thinning, which would tear them
     bpy.ops.object.select_all(action='DESELECT')
     for n in new: n.select_set(True)
     bpy.context.view_layer.objects.active = new[0]; bpy.ops.object.join(); n = bpy.context.view_layer.objects.active; n.name = f'{name}_LOD{k}'; me = n.data; me.name = n.name
     b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_degenerate(b, dist=.0002, edges=b.edges); bmesh.ops.triangulate(b, faces=b.faces, ngon_method='EAR_CLIP'); b.to_mesh(me); b.free()
     if k: m = n.modifiers.new('d', 'DECIMATE'); m.ratio = (1, .6, .35, .2)[k]; bpy.ops.object.modifier_apply(modifier='d')
+    if marks:
+        bpy.ops.object.select_all(action='DESELECT')
+        for q in [*marks, n]: q.select_set(True)
+        bpy.context.view_layer.objects.active = n; bpy.ops.object.join(); me = n.data; b = bmesh.new(); b.from_mesh(me); bmesh.ops.triangulate(b, faces=b.faces); b.to_mesh(me); b.free()
     dial = [tuple(q.uv) for q in me.uv_layers['dial'].data] if 'dial' in me.uv_layers else None
     while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     me.uv_layers.new(name='UVMap'); me.uv_layers.new(name='UV_Metres'); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
-    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] if name == 'KAT1_Body' else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass']; new = []
+    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] if name == 'KAT1_Body' else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
     for p in me.polygons:
         ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m, _, s = used[p.material_index]; s = s or SHEET[name]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
         f = CP.place(CP.view(p.center, p.normal) if m == 'Paint_Green' and s == 'Truck' else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
-        new.append(final.index(m if m in ('Glass', 'Dials') else ('Paint_' if paint else 'Parts_') + s))
-        for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if m == 'Dials' else f(c); w[l].uv = w[l].uv if m == 'Dials' else (c[i], c[j])
+        new.append(final.index(m if m == 'Glass' or PICTURE.match(m) else ('Paint_' if paint else 'Parts_') + s))
+        for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if PICTURE.match(m) else f(c); w[l].uv = w[l].uv if PICTURE.match(m) else (c[i], c[j])
     me.materials.clear()
     for q in final: me.materials.append(bpy.data.materials.get(q) or bpy.data.materials.new(q))
     me.polygons.foreach_set('material_index', new)
@@ -175,7 +184,7 @@ def save(col, folder=''):
     print('FBX', col.name, round(os.path.getsize(f) / 1e6, 2), 'MB', len(m['colliders']), 'colliders')
 
 
-LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas', 'Benches')}
+LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch')}
 F = AXLES[0]; bb = lambda n: [(min((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices), max((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices)) for i in range(3)]
 C = coll('KAT1_Body'); A = armature('KAT1_Body', C)
 for k in range(LEVELS): lod('KAT1_Body', by['Body'], Matrix(), A, k, C)
@@ -194,7 +203,7 @@ for n, x, y, z, g in (('Engine', *bb('Engine'), 'engine_0B9EB7B9C8DCC6A5'), ('Ge
 for i, y in enumerate(AXLES, 1):
     for s, side in ((-1, 'l'), (1, 'r')): cube(f'UCX_MT_wheel_{side}0{i}', (s * (TX - .18), s * (TX + .18)), (y - .45, y + .45), (0.02, 1.2), C, A, 'v_body', 'MineTrigger', 'rubber_tire_8F1BCCA995D7FA4B')
 cab = bb('Cab'); cube('BOXVOL_Cabin', cab[0], (F + .08, cab[1][1] + .02), (1.12, 2.84), C, A, 'v_body', None, None)      # tells the engine where the cabin is
-FACE = {'driver_getin': ('getin_l', -90), 'passenger_getin': ('getin_r', 90), 'driver_idle': ('driver_idle', 0), 'passenger_m_idle': ('passenger_m_idle', 0), 'passenger_r_idle': ('passenger_r_idle', 0), 'v_fuel_cap': ('fuel', 0), 'v_fx_exhaust': ('exhaust', 0), 'COM_KAT1': ('com', 0)}
+FACE = {'driver_getin': ('getin_l', -90), 'passenger_getin': ('getin_r', 90), 'driver_idle': ('driver_idle', 0), 'passenger_m_idle': ('passenger_m_idle', 0), 'passenger_r_idle': ('passenger_r_idle', 0), 'v_fuel_cap': ('fuel', 0), 'v_fx_exhaust': ('exhaust', 0), 'COM_KAT1': ('com', 0), 'mount_slot': ('mount', 0)}
 for n, (p, r) in FACE.items():
     e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = T(P[p]) @ Matrix.Rotation(math.radians(r), 4, 'Z'); link(e, C, A, 'v_body')
 save(C)
@@ -220,6 +229,20 @@ S = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPT
 for n, p in S.items():
     if n != 'rear': empty(f'passenger_{n.lower()}_idle', p, -90 if n[0] == 'L' else 90)
 y = S['rear'].y; empty('passenger_getin', (0, y - .75, 0)); empty('passenger_getout_l', (-.5, y - .7, 0), 180); empty('passenger_getout_r', (.5, y - .7, 0), 180); empty('door_rear', (0, y, 1.9)); save(C)
+# ring with the machine gun; the names of the bones are those of the game's HMMWV, whose animations drive them. The gun with its fork is a weapon of its own
+at = lambda n: T(P[n] - P['mount']); inv = T(-P['mount']); RINGBONES = [('v_root', None, Matrix()), ('v_turret_01', 'v_root', Matrix()), ('gunner_idle', 'v_root', at('gunner'))]
+C = coll('KAT1_Mount'); A = armature('KAT1_Mount', C, RINGBONES)
+for k in range(LEVELS): lod('KAT1_Mount', by['Mount'], inv, A, k, C)
+for n, p in (('gun_slot', P['jaw']), ('hatch_top', P['mount'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'v_turret_01' if n == 'gun_slot' else 'v_root')
+collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], inv)), C, A, 'v_turret_01', 'FireGeo'); collider('UCX_FG_Lid', hull(raw(['Mount_Base_Lid'], inv)), C, A, 'v_root', 'FireGeo'); save(C)
+C = coll('KAT1_MG3'); inv = T(-P['jaw']); A = armature('KAT1_MG3', C, [('w_root', None, Matrix()), ('w_turret_vertical', 'w_root', Matrix())])
+for k in range(LEVELS): lod('KAT1_MG3', by['MG3'], inv, A, k, C)
+for n, p in (('mount_bore', P['gun']), ('mount_muzzle', P['muzzle'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'w_turret_vertical')
+collider('UCX_FG_MG3', hull(raw(['MG3_Receiver', 'MG3_Stock', 'MG3_Barrel'], inv)), C, A, 'w_turret_vertical', 'FireGeo'); save(C)
+C = coll('KAT1_Hatch'); inv = T(-P['mount'])
+for k in range(LEVELS): lod('KAT1_Hatch', by['Hatch'], inv, None, k, C)
+collider('UCX_FG_Hatch', hull(raw(['Hatch_Lid'], inv)), C, None, None, 'FireGeo'); save(C)
+MAN['lift'] = {'KAT1_Mount': P['mount'].z, 'KAT1_Hatch': P['mount'].z, 'KAT1_MG3': P['jaw'].z}      # height above the ground, for the dust
 # lamps: a thin shell over each lens that glows, with hit box and repair point as the game's lamp prefab needs them
 for side in 'LR':
     for n, src in (('Head', 'Headlight_'), ('Indicator_F', 'Indicator_'), ('Indicator_R', 'Rear_Turn_'), ('Rear', 'Rear_Light_')):

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{1BFA77CA76B0843F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Medical.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

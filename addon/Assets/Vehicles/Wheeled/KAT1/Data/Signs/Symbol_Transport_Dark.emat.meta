@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{B64C8DCE8BE535E3}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport_Dark.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -389,55 +389,6 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
       m_sDefaultOccupantPrefab "{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"
      }
     }
-    CargoCompartmentSlot Passenger_m01 : "{9BD4548866DA1807}Prefabs/Vehicles/Core/Configs/CargoCompartment_Base.conf" {
-     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
-      ParentContextList {
-       "door_r01" "passenger_m_idle"
-      }
-     }
-     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
-      ParentContextList {
-       "door_r01_int"
-      }
-     }
-     JumpOutAction SCR_JumpOutAction "{5D0B1D46E1FC958A}" {
-      ParentContextList {
-       "door_r01_int"
-      }
-     }
-     SwitchSeatAction SCR_SwitchSeatAction "{509D56665850650D}" {
-      ParentContextList {
-       "passenger_m_idle"
-      }
-     }
-     AdditionalActions {
-      SCR_RemoveCasualtyUserAction "{5D528255CC646B68}" {
-       ParentContextList {
-       "passenger_m_idle"
-      }
-      }
-      SCR_RemoveCasualtyUserAction "{61089D5E00C44348}" {
-       ParentContextList {
-       "door_r01"
-      }
-      }
-     }
-     PassengerPositionInfo EntitySlotInfo "{699366C6D607AD06}" {
-      PivotID "passenger_m_idle"
-     }
-     SeatType 4
-     DoorInfoList {
-      1
-     }
-     UIInfo SCR_ActionUIInfo "{50870A10CE897250}" {
-      Name "Passenger, middle"
-     }
-     BaseCoverage 0.3
-     ContextName "passenger_m_idle"
-     m_DefaultOccupantData SCR_DefaultOccupantData "{0BCB6C52C372507D}" {
-      m_sDefaultOccupantPrefab "{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"
-     }
-    }
    }
   }
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
@@ -772,6 +723,9 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
    }
   }
+  Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
+   m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+  }
   Andx_KAT1DoorComponent "{8F02A6702DCA11CC}" {
    m_aSignals {
     "KAT1_Door_L" "KAT1_Door_R"
@@ -816,6 +770,20 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     EntitySlotInfo Canvas {
      PivotID "v_root"
      Prefab ""
+    }
+    EntitySlotInfo Hatch {
+     PivotID "mount_slot"
+     Prefab "{EE151BF93C502C6A}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_hatch.et"
+    }
+    RegisteringComponentSlotInfo Turret {
+     PivotID "mount_slot"
+     Prefab ""
+     DisablePhysicsInteraction 1
+     RegisterActions 1
+     RegisterDamage 1
+     RegisterControllers 1
+     RegisterWeapons 1
+     RegisterCompartments 1
     }
     RegisteringComponentSlotInfo Cargo {
      PivotID "v_root"
@@ -916,6 +884,26 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Radius 0.12
      Omnidirectional 1
     }
+    UserActionContext "{D1FAACCDFFAF20EF}" {
+     ContextName "plate_front"
+     Position PointInfo "{524F950A62C600A6}" {
+      PivotID "v_body"
+      Offset 0 0.22 3.68
+      Angles 0 0 0
+     }
+     Radius 0.35
+     Omnidirectional 0
+    }
+    UserActionContext "{1720FCD50F756156}" {
+     ContextName "plate_rear"
+     Position PointInfo "{160713DDDA692788}" {
+      PivotID "v_body"
+      Offset -0.98 -0.175 -3.53
+      Angles 0 180 0
+     }
+     Radius 0.35
+     Omnidirectional 0
+    }
     UserActionContext "{7B2F460CC2B5B38F}" {
      ContextName "tailgate_l"
      Position PointInfo "{C71B0121C4939ED2}" {
@@ -952,6 +940,20 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      m_sSignalName "KAT1_Tailgate"
      m_sTextOn "Open tailgate"
      m_sTextOff "Close tailgate"
+    }
+    Andx_KAT1PlateTapeAction "{9AB7FE224BA5AC89}" {
+     ParentContextList {
+      "plate_front" "plate_rear"
+     }
+     Duration 5
+     m_bTape 1
+    }
+    Andx_KAT1PlateTapeAction "{D8FB313DBA404F22}" {
+     ParentContextList {
+      "plate_front" "plate_rear"
+     }
+     Duration 5
+     m_bTape 0
     }
    }
   }

@@ -123,7 +123,7 @@ for i in range(4): x = -.41 + i * .372; box(f'In_Locker_{i}', (x, x + .365), (BA
 boxes('In_Wall_Ribs', [((x, x + .03), (BACK, BACK + .012), (1.62, 2.34)) for x in (-1.10, -.36, .16, .68)], GREEN, .5)
 # ---- roof: beams, ring of the hatch with its lock, lamps, blind
 boxes('In_Roof_Beams', [((-1.0, 1.0), (y - .02, y + .02), (2.722, 2.752)) for y in (F + .26, RY + .47)] + [((x - .015, x + .015), (F + .14, RY - .40), (2.728, 2.752)) for x in (-.62, 0, .62)], GREEN, .9)
-lathe('In_Hatch_Ring', [(.44, .02), (.44, -.012), (.425, -.022), (.385, -.022), (.375, -.012), (.375, .02)], (0, RY, 2.745), GREEN, 40, 'z', False); lathe('In_Hatch_Lid', [(.372, .01), (.372, -.006), (.02, -.006)], (0, RY, 2.75), PAD, 40, 'z'); tube('In_Hatch_Handle', bend([(-.09, RY - .20, 2.745), (-.09, RY - .20, 2.70), (.09, RY - .20, 2.70), (.09, RY - .20, 2.745)], .015), .007, DARK, res=1)
+lathe('In_Hatch_Ring', [(.44, .02), (.44, -.012), (.425, -.022), (.385, -.022), (.375, -.012), (.375, .02)], (0, RY, 2.745), GREEN, 40, 'z', False)
 for n, x, m in (('Lamp', -.62, LAMP), ('Night', -.44, BLACK), ('Vent', -.80, BLACK)): lathe('In_Roof_Pot_' + n, [(.055, .02), (.055, -.008), (.042, -.012)], (x, F + 1.16, 2.738), GREEN, 20, 'z'); lathe('In_Roof_' + n, [(.040, .0), (.034, -.022), (.015, -.030)], (x, F + 1.16, 2.73), m, 16, 'z')
 tube('In_Blind', [(-.86, Y1 - .025, 2.712), (.86, Y1 - .025, 2.712)], .016, BLACK, res=1); boxes('In_Blind_Holders', [((x - .012, x + .012), (Y1 - .05, Y1), (2.695, 2.745)) for x in (-.86, 0, .86)], GREEN, .11)
 for s in (-1, 1): tube(f'In_Screen_Seal_{s}', [(s * x, Y1 - .003, z) for x, z in SCREEN], .013, BLACK, True, 1)

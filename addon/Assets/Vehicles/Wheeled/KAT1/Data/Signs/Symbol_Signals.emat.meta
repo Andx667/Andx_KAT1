@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{508D2C8207A3621D}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Signals.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

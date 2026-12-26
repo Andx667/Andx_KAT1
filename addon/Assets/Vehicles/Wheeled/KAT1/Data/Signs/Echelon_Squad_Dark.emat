@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.006 0.006 0.006 1
+ OpacityMap "{126ACB50113EC85A}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Squad_A.edds"
+ Sort translucent
+ BlendMode AlphaBlend
+ RoughnessScale 0.8
+}

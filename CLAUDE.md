@@ -19,13 +19,14 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Everything on a door is called `Door_..._L` or `Door_..._R`, on the tailgate `Gate_...`: the name decides which bone moves it.
 - The cab interior is `model/cab_interior.py`, run by `build_kat1.py` with its variables. Parts are called `In_...`, on a door `Door_In_...`, on the wheel `Steering_...`: the name puts them on the baked sheet Cab. Instruments and labels use the drawn atlas `Dials`: areas in `ATLAS` (`camo_pattern.py`), drawing in `dials()` (`make_textures.py`).
 - Small outside parts are in `model/outside_details.py`, run the same way.
+- MG3, ring and hatch lid: `model/roof_gun.py`. Plates and signs: `model/markings.py`, pictures by `model/make_sign_textures.py`; the materials are slots that `Andx_KAT1MarkingsComponent` exchanges.
 - `model/build_kat1.py` takes its sizes from `TYPES`, so that the 7 t and 10 t can share cab, bed and wheels.
 
 ## Build and test
-1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders`
+1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out)
 2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`
 3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py` always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7)
-4. `python model/make_textures.py [Paint] [Truck] [Gear] [Cab] [Dials]` writes the textures; the five can run side by side
+4. `python model/make_textures.py [Paint] [Truck] [Gear] [Cab] [Dials]` writes the textures; the five can run side by side; `python model/make_sign_textures.py` for plates and signs
 5. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
 6. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
 
@@ -34,6 +35,9 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - After `tool stop` wait 4 s before importing or playing, or the game does not start.
 - The truck hovering or thrown up after spawning means a collider is in the wrong place. `matrix_world` ignores `o.location` until the object is in the scene: set the matrix itself.
 - Open the Game Master (`tool gm KAT1`) first, or the world stands still.
+- Gunner on a ring: turret component and moving bones belong to the weapon entity, only the ring to the mount, as on the HMMWV. Otherwise the ring never turns.
+- An animation graph knows only certain door numbers: the UAZ-469 gunner 2 and 3. With others the soldier never gets in, without an error message.
+- `tool input <action> <value> <seconds>` holds an input like a player, `tool input Turret` lists names; `tool act N` starts an action, `tool gun` prints the state of the gun.
 - After getting in, the game refuses getting out for 6 to 7 seconds.
 - Turning parts: game angle = minus the Blender angle about the same axis. Look at them half way: a tailgate that turned 180 degrees the wrong way looks right when open. `tool trace` names the collider at a point.
 - Spring rate = load of the wheel without its own mass / `MaxTravelDown` gives the stance of the model.

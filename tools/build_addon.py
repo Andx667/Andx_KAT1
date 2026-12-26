@@ -17,7 +17,7 @@ RADIUS, AXLES = MAN["wheel"]["radius"], MAN["wheel"]["axles"]
 # ---------------------------------------------------------------- textures of model/make_textures.py
 COLOR = {"PC": "EAB5DE3219F9CBA8", "XBOX_ONE": "91D862F89991BFBE", "XBOX_SERIES": "5FEAED1642ECE679", "PS4": "12273E1A0928F0C4", "HEADLESS": "BEAF5CD0C438676E"}
 NORMAL = {"PC": "A968DA7F9A1E3A3E", "XBOX_ONE": "7F6A4D372443A88D", "PS4": "29DF4A6CBBABE916", "HEADLESS": "AFD658E4D0EB5FBC"}
-for tif in sorted((ROOT / A / "Data").glob("*.tif")):
+for tif in sorted((ROOT / A / "Data").rglob("*.tif")):
     kind = tif.stem.rsplit("_", 1)[1]
     table, conf = (NORMAL, "TextureNType") if kind == "NMO" else (COLOR, "TextureColorMap") if kind == "BCR" else ({}, "")
     meta(tif.with_suffix(".edds").relative_to(ROOT).as_posix(), "TIFFResourceClass", f'   SourceFile "{tif.name}"', {p: f' : "{{{g}}}Configs/System/ResourceTypes/{p}/{conf}.conf"' for p, g in table.items()})
@@ -57,8 +57,44 @@ MATERIAL["Paint_Cab"] = emat("Paint_Cab", "MatPBRMulti", **surface("Cab", "paint
 MATERIAL["Parts_Cab"] = emat("Parts_Cab", "MatPBRMulti", **surface("Cab", "parts", ("KAT1_Cab_BCR", "KAT1_Cab_Metal_NMO"), 0.06, 0.03, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"]["Cab"], 1.2, 0, 0.25), False, **CABIN))
 MATERIAL["Dials"] = emat("Dials", **CABIN, BCRMap=tex("KAT1_Dials_BCR"))
 MATERIAL["Glass"] = emat("Glass", "MatPBRBasicGlass", Color="0.13 0.17 0.165 1", ZWrite=0, Sort="translucent", CastShadow=0, Cull="none", AlphaMul=0.3, BlendMode="AlphaBlend", RoughnessScale=0.12, DielectricReflectance=0.05, FresnelPower=1.7, FresnelBias=0.1)
+MATERIAL["Number_Plate"] = emat("Number_Plate", BCRMap=tex("KAT1_Plate_BCR"))      # everything but the digits
+TAPED = emat("Number_Plate_Taped", BCRMap=tex("KAT1_Plate_Tape_BCR"), NMOMap=tex("KAT1_Plate_Tape_NMO"))
+# characters and symbols: one mask each, coloured by the material. White and dark for the sign, black digits for the plates; the vehicle's marking component assigns them
+SIGN = {}
+for t in sorted((ROOT / A / "Data/Signs").glob("*_A.tif")):
+    key = t.stem[:-2]
+    for suffix, colour in (("", "0.31 0.34 0.35"), ("_Dark", "0.006 0.006 0.006")):
+        if not suffix or not key.endswith(("Blank", "None")):
+            SIGN[key + suffix] = emat(key + suffix, folder="Data/Signs", Color=colour + " 1", OpacityMap=tex("Signs/" + t.stem), Sort="translucent", BlendMode="AlphaBlend", RoughnessScale=0.8)
+if len(SIGN) < 60:
+    sys.exit("Sign textures missing: run model/make_sign_textures.py first")
+SIGN.update({f"Plate_{i}": SIGN[f"Sign_{i}_Dark"] for i in range(10)}, Plate_Blank=SIGN["Sign_Blank"])
+MATERIAL.update({f"Plate_Digit{i + 1}": SIGN["Plate_" + c] for i, c in enumerate("201955")}, Sign_Symbol=SIGN["Symbol_Transport"], Sign_Echelon=SIGN["Echelon_Company"], Sign_Left1=SIGN["Sign_Blank"], Sign_Left2=SIGN["Sign_2"], Sign_Right1=SIGN["Sign_7"], Sign_Right2=SIGN["Sign_Blank"], Sign_Right3=SIGN["Sign_Blank"])
+RULE = "\t//" + "-" * 96
+write("Scripts/Game/Andx_KAT1/Andx_KAT1SignTable.c", f"""// Written by tools/build_addon.py
+//! Material of every character and symbol on the plates and signs
+class Andx_KAT1SignTable
+{{
+	protected static ref map<string, ResourceName> s_mMaterials;
+
+{RULE}
+	static ResourceName Get(string key)
+	{{
+		if (!s_mMaterials)
+			Fill();
+
+		ResourceName material;
+		s_mMaterials.Find(key, material);
+		return material;
+	}}
+
+{RULE}
+	protected static void Fill()
+	{{
+		s_mMaterials = new map<string, ResourceName>();
+""" + "".join(f"\t\ts_mMaterials.Insert(\"{k}\", {ref(p)});\n" for k, p in SIGN.items()) + "\t}\n}")
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
-XOB = {n: model("KAT1_" + n) for n in ("Body", "Wheel", "Canvas", "Benches")}
+XOB = {n: model("KAT1_" + n) for n in ("Body", "Wheel", "Canvas", "Benches", "Mount", "MG3", "Hatch")}
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
 LIGHTS = {n[len("KAT1_Light_"):]: model(n, "Lights") for n in MAN if n.startswith("KAT1_Light_")}
 
@@ -95,16 +131,16 @@ WHEEL = prefab("KAT1_wheel", "VehParts", f'''GenericEntity : "{{8DB4EEC64B2C8A08
   }}
  }}
 }}''')
-CANVAS = prefab("KAT1_canvas", "VehParts", f'''GenericEntity {{
+CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
  ID "@ID@"
  components {{
-  MeshObject {I("canvasmesh")} {{
-   Object {ref(XOB["Canvas"])}
+  MeshObject {I(n + "mesh")} {{
+   Object {ref(XOB[n.capitalize()])}
   }}
-  Hierarchy {I("canvashierarchy")} {{
+  Hierarchy {I(n + "hierarchy")} {{
   }}
  }}
-}}''')
+}}''') for n in ("canvas", "hatch"))
 
 SURFACE = {n: prefab(f"KAT1_ES_{n}", "Lights", f'''GameEntity : "{{A50B7F75B249F351}}{CORE}Lights/VehicleEmissiveSurface_Base.et" {{
  ID "@ID@"
@@ -198,6 +234,7 @@ CONTEXTS = [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), c
             context("door_l01_int", "v_door_l01", "0.1 0.1 -0.5", 0.35, "0 90 0"), context("door_r01_int", "v_door_r01", "-0.1 0.1 -0.5", 0.35, "0 -90 0"),
             *(context(p, p, "0 0.15 0.1", 0.3) for p in ("driver_idle", "passenger_m_idle", "passenger_r_idle")),
             context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12),
+            context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", "-0.98 -0.175 -3.53", 0.35, "0 180 0"),
             *(context("tailgate_" + s, "v_body", f"{x} 0.62 {BODY['bones']['v_tailgate'][1]}", 0.35) for s, x in (("l", -1.1), ("r", 1.1)))]
 ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{CORE}Configs/Actions/EngineOnAction.conf"'), game_action("SCR_EngineAction", "engineoff", f'"{{B67160046438840C}}{CORE}Configs/Actions/EngineOffAction.conf"'),
            f'''Andx_KAT1SignalAction {I("acttailgate")} {{
@@ -207,7 +244,13 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  m_sSignalName "KAT1_Tailgate"
  m_sTextOn "Open tailgate"
  m_sTextOff "Close tailgate"
-}}''']
+}}''', *(f'''Andx_KAT1PlateTapeAction {I("acttape" + str(on))} {{
+ ParentContextList {{
+  "plate_front" "plate_rear"
+ }}
+ Duration 5
+ m_bTape {on}
+}}''' for on in (1, 0))]
 
 # ---------------------------------------------------------------- benches in the bed: seats as in the game's Ural 4320, people climb in and out at the tailgate
 TROOPS = sorted(p[len("passenger_"):-len("_idle")] for p in MAN["KAT1_Benches"]["points"] if p.endswith("_idle"))
@@ -447,7 +490,6 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
 {indent(occupant("pilot"), 5)}
     }}
 {indent(cargo("Passenger_r01", "r01", "passenger_r_idle", 1, "Passenger"), 4)}
-{indent(cargo("Passenger_m01", "r01", "passenger_m_idle", 4, "Passenger, middle"), 4)}
    }}
   }}
   SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
@@ -599,6 +641,9 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
 {indent(nl.join(PROCS), 4)}
    }}
   }}
+  Andx_KAT1MarkingsComponent {I("markings")} {{
+   m_sTape {ref(TAPED)}
+  }}
   Andx_KAT1DoorComponent {I("doors")} {{
    m_aSignals {{
     "KAT1_Door_L" "KAT1_Door_R"
@@ -610,6 +655,20 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
     EntitySlotInfo Canvas {{
      PivotID "v_root"
      Prefab ""
+    }}
+    EntitySlotInfo Hatch {{
+     PivotID "mount_slot"
+     Prefab {ref(HATCH)}
+    }}
+    RegisteringComponentSlotInfo Turret {{
+     PivotID "mount_slot"
+     Prefab ""
+     DisablePhysicsInteraction 1
+     RegisterActions 1
+     RegisterDamage 1
+     RegisterControllers 1
+     RegisterWeapons 1
+     RegisterCompartments 1
     }}
     RegisteringComponentSlotInfo Cargo {{
      PivotID "v_root"
@@ -636,24 +695,332 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
   }}
  }}
 }}''')
-VARIANTS = [prefab(name, "", f'''Vehicle : {ref(BASE)} {{
+# ---------------------------------------------------------------- MG3 on the ring over the hatch. The ring turns with the gunner like the one of the game's HMMWV, the gunner's pose is that of the PKM on the UAZ-469: both only referenced
+GROUND = -2.9      # below the ring
+
+
+def gunner_door(side, index, sign):
+    """the gunner gets in and out beside the cab. The UAZ-469 poses know only doors 2 and 3; these have no leaf, the cab doors stay the crew's"""
+    place = lambda key, y, x: f'''PointInfo {I("gunner" + key + side)} {{
+  PivotID "hatch_top"
+  Offset {sign * x} {y} 0
+ }}'''
+    return f'''CompartmentDoorInfo {I("gunnerdoor" + side)} {{
+ AnimDoorIndex {index}
+ EntryPositionInfo {place("entry", GROUND, 1.9)}
+ ExitPositionInfo {place("exit", GROUND, 1.9)}
+ ExitTeleportPositionInfo {place("tele", GROUND, 1.9)}
+ FakeDoor 1
+ AccessibilitySettings CompartmentAccessibilityContext {I("gunneraccess" + side)} {{
+ }}
+}}'''
+
+
+BELT = '"{96DD0591AFDCC579}Prefabs/Weapons/Magazines/Magazine_M240_Coax/Box_762x51_M240_coax_200rnd_4Ball_1Tracer.et"'
+
+
+def hand(side, offset, angles):
+    """where a hand holds the gun, measured on the UAZ-469 and moved to the grip and stock of the MG3"""
+    return f'''AnimationIKTargetInfo {I("ik" + side)} {{
+ BindingName "{side}HandIKTarget"
+ PositionInfo PointInfo {I("ikpos" + side)} {{
+  PivotID "w_turret_vertical"
+  Offset {offset}
+  Angles {angles}
+ }}
+}}'''
+
+
+MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Prefabs/Weapons/MachineGuns/M240/MG_M240_coax_base.et" {{
  ID "@ID@"
  components {{
-  SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
-   m_UIInfo SCR_EditableVehicleUIInfo "{{5298E609432D192D}}" {{
-    Name "{title}"
-   }}
+  MeshObject "{{CFBAA4B701F95D69}}" {{
+   Object {ref(XOB["MG3"])}
   }}
-  SlotManagerComponent "{{55BCE45E438E4CFF}}" {{
-   Slots {{
-    EntitySlotInfo Canvas {{
-     PivotID "v_root"
-     Prefab {part}
+  ControllersManagerComponent {I("guncontrollers")} {{
+  }}
+  ProcAnimComponent {I("gunproc")} {{
+   Parameters {{
+    ProcAnimParams {I("gunaim")} {{
+     ResourceName "{{F41BA441BB78161D}}anims/proc/turret.pap"
+     BoneNames {{
+      "w_root" "w_turret_vertical"
+     }}
+     SimulationDistance 1000
+     AlwaysSimulateOwner 1
     }}
    }}
   }}
+  TurretComponent {I("gunaimcomp")} {{
+   components {{
+    SightsComponent {I("gunsights")} {{
+     SightsPosition PointInfo {I("gunsightspos")} {{
+      PivotID "w_turret_vertical"
+      Offset 0 0.1405 -0.37
+     }}
+    }}
+   }}
+   SignalsSourceAccess SignalsSourceAccessClass {I("gunsignals")} {{
+    signalsSuffix "Turret"
+   }}
+   AimingSpeedControls 0.1 0.1
+   ikTargets {{
+{indent(hand("L", "-0.066 -0.004 -0.464", "18.49 -94.04 11.36"), 4)}
+{indent(hand("R", "0.028 -0.033 -0.403", "-6.11 -90.64 -91.65"), 4)}
+   }}
+   TurretSpeed 100 120
+   TurretAcceleration 343.77 343.77
+   TurretDeceleration 687.54 687.54
+  }}
+  SCR_WeaponAttachmentsStorageComponent "{{51F080D5CE45A1A2}}" {{
+   Attributes SCR_ItemAttributeCollection "{{51F080D5C64F12C5}}" {{
+    ItemDisplayName WeaponUIInfo "{{5222CB07E1D123E9}}" {{
+     Name "MG3"
+     Description "7.62 mm machine gun"
+    }}
+   }}
+  }}
+  WeaponComponent "{{CFBAA4B706BA66E8}}" {{
+   components {{
+    MuzzleComponent "{{50F64C4591CD7AA6}}" {{
+     components {{
+      CaseEjectingEffectComponent "{{5122AAD190FCA21D}}" {{
+       EffectPosition EntitySlotInfo "{{513A938439231378}}" {{
+        PivotID "mount_bore"
+        Offset 0.05 0 0
+       }}
+      }}
+      SCR_MuzzleEffectComponent "{{C9B3271BB22CDB68}}" {{
+       EffectPosition EntitySlotInfo "{{C9B3271BB85B5D32}}" {{
+        PivotID "mount_muzzle"
+       }}
+      }}
+     }}
+     MuzzleEndPositions {{
+      PointInfo "{{B80A64F4B6CFB9BF}}" {{
+       PivotID "mount_muzzle"
+      }}
+     }}
+     ProjectileSpawnPositions {{
+      PointInfo "{{50F64C476EC435CA}}" {{
+       PivotID "mount_muzzle"
+      }}
+     }}
+     FireModes {{
+      BaseFireMode "{{B80A64F4A8EF8333}}" {{
+       RoundsPerMinute 1200
+      }}
+     }}
+     MagazinePosition InventoryStorageSlot "{{B80A64F4C834E9CB}}" {{
+      PivotID ""
+      Enabled 1
+     }}
+     MagazineTemplate {BELT}
+    }}
+   }}
+   UIInfo WeaponUIInfo "{{CC3BA6A2C42F09F4}}" {{
+    Name "MG3"
+    Description "7.62 mm machine gun"
+    m_bShowWeaponName 1
+   }}
+  }}
  }}
-}}''') for name, title, part in (("KAT1_5t", "MAN KAT1 5 t", '""'), ("KAT1_5t_canvas", "MAN KAT1 5 t (canvas)", ref(CANVAS)))]
+}}''')
+PKM = "Assets/Weapons/MachineGuns/workspaces/pkm_"
+
+
+MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Prefabs/Weapons/Core/Turret_Base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{51ACD09C4E0B7D16}}" {{
+   Object {ref(XOB["Mount"])}
+   PixelSizeScale 1
+  }}
+  RigidBody "{{51ACD09C423F175F}}" {{
+   Static 0
+   Kinematic 1
+  }}
+  ProcAnimComponent "{{51ACD09DB14C45C0}}" {{
+   Parameters {{
+    ProcAnimParams {I("ringturn")} {{
+     ResourceName "{{6D4CF2EAD22A4D26}}Prefabs/Vehicles/Wheeled/M998/ProcAnims/TurretHUMVEE.pap"
+     BoneNames {{
+      "v_turret_01" "gunner_idle"
+     }}
+     SimulationDistance 1000
+     AlwaysSimulateOwner 1
+    }}
+   }}
+  }}
+  SCR_BaseCompartmentManagerComponent "{{51ACFBB07A14CFA6}}" {{
+   DoorInfoList {{
+{indent(nl.join(gunner_door(*d) for d in (("l", 2, -1), ("r", 3, 1))), 4)}
+   }}
+   CompartmentSlots {{
+    TurretCompartmentSlot TurretCompartment {{
+     CompartmentAction SCR_GetInUserAction "{{5086CC2CFDD3A05A}}" {{
+      ParentContextList {{
+       "door_l01" "door_r01" "gunner"
+      }}
+      "Sort Priority" 5
+     }}
+     GetOutAction SCR_GetOutAction "{{509D56664FF79DDB}}" {{
+      ParentContextList {{
+       "gunner"
+      }}
+      "Sort Priority" 12
+     }}
+     JumpOutAction SCR_JumpOutAction "{{5D0B1D47DC1C5730}}" {{
+      ParentContextList {{
+       "gunner"
+      }}
+      "Sort Priority" 12
+     }}
+     SwitchSeatAction SCR_SwitchSeatAction "{{509D566648F37562}}" {{
+      ParentContextList {{
+       "gunner" "passenger_m_idle"
+      }}
+      "Sort Priority" 5
+     }}
+     AdditionalActions {{
+      SCR_RemoveCasualtyUserAction "{{5D56867A46DBE769}}" {{
+       ParentContextList {{
+        "gunner"
+       }}
+      }}
+      SCR_RemoveCasualtyUserAction "{{61089D59F48D7BD2}}" {{
+       ParentContextList {{
+        "door_l01" "door_r01"
+       }}
+      }}
+     }}
+     PassengerPositionInfo EntitySlotInfo "{{B1CB25848A3D93A8}}" {{
+      PivotID "gunner_idle"
+      Offset 0 0 -0.17
+     }}
+     ForcedFreeLook 0
+     SkipCharacterDoorAnimationsFromSeat 1
+     DoorInfoList {{
+      0 1
+     }}
+     UIInfo SCR_ActionUIInfo "{{50870A10DCCDED83}}" {{
+      Name "Gunner (MG3)"
+      m_sIconName "veh_gunner"
+     }}
+     BaseCoverage 0.1
+     AllowAiming 1
+{indent(occupant("gunner"), 5)}
+    }}
+   }}
+  }}
+  SCR_BaseHUDComponent "{{51ACD09C5E194510}}" {{
+   InfoDisplays {{
+    SCR_WeaponInfoVehicle "{{5194B831C2F89FB5}}" {{
+    }}
+   }}
+  }}
+  SCR_VehicleCameraDataComponent "{{51AE850D79DDB1F5}}" {{
+   m_fHeight 1.6
+   m_fDist_Max 5.4
+   m_fDist_Min 1.5
+   m_fDist_Desired 4.5
+  }}
+  SCR_TurretControllerComponent "{{51ACD09C61C183E4}}" {{
+   HasMoveableBase 1
+   LimitsHoriz -20 20
+   LimitsVert -12 45
+   TurretReloadPosition 500 5
+   TurretUnconsciousPosition 500 40
+  }}
+  WeaponSlotComponent "{{51ACD09C6BFEEE6A}}" {{
+   AttachType InventoryStorageSlot "{{0AACE7470E421D82}}" {{
+    PivotID "gun_slot"
+    Offset 0 0 0
+   }}
+   WeaponTemplate {ref(MG3)}
+  }}
+  ActionsManagerComponent "{{51ACD09C7181BA0B}}" {{
+   ActionContexts {{
+{indent(context("gunner", "v_turret_01", "0 0.1 -0.1", 0.6), 4)}
+   }}
+   AllowCrossHierarchy 1
+  }}
+  CompartmentAnimationComponent "{{5242E42C7B4B2CEE}}" {{
+   AnimGraph "{{8EC9E92474351691}}{PKM}UAZ469.agr"
+   AnimInstance "{{63A3BCFF683C447F}}{PKM}UAZ469.asi"
+   AnimInjection AnimationAttachmentInfo "{{5242E42C74AC2BF7}}" {{
+    AnimGraph "{{8EC9E92474351691}}{PKM}UAZ469.agr"
+    AnimInstance "{{EFFB75D7141DBBEF}}{PKM}Player_UAZ469.asi"
+   }}
+   AutoCommandBind 1
+   AutoVariablesBind 1
+  }}
+ }}
+}}''')
+
+
+# ---------------------------------------------------------------- versions
+def variant(name, title, canvas=False, gun=False):
+    """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
+    slot = lambda kind, n, p: f'''{kind} {n} {{
+ Prefab {ref(p) if p else chr(34) * 2}
+}}'''
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun
+    middle = "" if gun else f'''  SCR_BaseCompartmentManagerComponent "{{20FB66C5DCB8DF72}}" {{
+   CompartmentSlots {{
+{indent(cargo("Passenger_m01", "r01", "passenger_m_idle", 4, "Passenger, middle"), 4)}
+   }}
+  }}
+'''
+    armed = '''
+    m_aAuthoredLabels + {
+     TRAIT_ARMED
+    }
+    m_aOccupantFillCompartmentTypes {
+     PILOT TURRET CARGO
+    }''' if gun else ""
+    belts = f'''  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
+   MultiSlots {{
+    MultiSlotConfiguration {I("belts")} {{
+     SlotTemplate InventoryStorageSlot MG3_Belt {{
+      Prefab {BELT}
+     }}
+     NumSlots 4
+    }}
+   }}
+  }}
+''' if gun else ""      # with the other load, as the ammunition of the game's armed cars
+    slots_ = belts + f'''  SlotManagerComponent "{{55BCE45E438E4CFF}}" {{
+   Slots {{
+{indent(nl.join(slots), 4)}
+   }}
+  }}
+''' if slots else ""
+    return prefab(name, "", f'''Vehicle : {ref(BASE)} {{
+ ID "@ID@"
+ components {{
+{middle}  SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
+   m_UIInfo SCR_EditableVehicleUIInfo "{{5298E609432D192D}}" {{
+    Name "{title}"{armed}
+   }}
+  }}
+{slots_} }}
+}}''')
+
+
+VARIANTS = [variant("KAT1_5t", "MAN KAT1 5 t"), variant("KAT1_5t_canvas", "MAN KAT1 5 t (canvas)", canvas=True),
+            variant("KAT1_5t_MG3", "MAN KAT1 5 t (MG3)", gun=True), variant("KAT1_5t_canvas_MG3", "MAN KAT1 5 t (canvas, MG3)", canvas=True, gun=True)]
+
+# ---------------------------------------------------------------- saved games: one more line in the game's list for cars (same path and ID = change). Vehicles without this component skip it
+SAVE = "Configs/Systems/Persistence/Configuration/Vehicle/Car.conf"
+write(SAVE, f'''EntityPersistenceConfig : "{{C676762C801B4B31}}Configs/Systems/Persistence/Configuration/Vehicle/Vehicle.conf" {{
+ ComponentSerializers {{
+  Andx_KAT1MarkingsComponentSerializer {I("savemarkings")} {{
+  }}
+ }}
+}}''')
+meta(SAVE, "CONFResourceClass")
+(ROOT / (SAVE + ".meta")).write_text((ROOT / (SAVE + ".meta")).read_text(encoding="utf-8").replace(guid(SAVE), "1F9D595A322F3843"), encoding="utf-8", newline="\n")
 
 # ---------------------------------------------------------------- checks: every own ID used must exist, braces must match, pivots must be in the model
 names, bad = {}, []
