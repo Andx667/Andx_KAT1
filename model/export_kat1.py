@@ -1,0 +1,167 @@
+"""Export the KAT1 for the game: body with skeleton, wheel, canvas; detail levels, colliders, points. Writes export/manifest.json for tools/build_addon.py.
+Run: blender -b --factory-startup kat1_5t.blend -P export_kat1.py"""
+import bpy, bmesh, json, math, os, re
+from mathutils import Matrix, Vector
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
+O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY']
+os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'export'), exist_ok=True); bpy.context.view_layer.update()
+P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('P_')}
+AXLES = sorted({round((min(v.co.y for v in o.data.vertices) + max(v.co.y for v in o.data.vertices)) / 2, 3) for o in SRC if o.name.startswith('Tyre_R')}, reverse=True)
+tyre = O['Tyre_R1'].data.vertices; mid = lambda i: (min(v.co[i] for v in tyre) + max(v.co[i] for v in tyre)) / 2
+TX, RADIUS = round(mid(0), 3), round(mid(2), 3)
+GM = {k: bpy.data.materials.new(k) for k in ('metal_1mm_BF7032579F3C450F', 'engine_0B9EB7B9C8DCC6A5', 'fuel_tank_2E934203697527B6', 'vehicle_battery_5D38201F93B9DE65', 'differential_427C6C77966E41CB', 'rubber_tire_8F1BCCA995D7FA4B', 'rubber_tire_4mm_min_C2BF4F9689827271')}
+METAL = 'metal_1mm_BF7032579F3C450F'
+# ---- bones: name, parent, matrix
+T = Matrix.Translation
+BONES = [('v_root', None, Matrix()), ('v_body', 'v_root', T((0, 0, 1))), ('v_door_l01', 'v_body', T(P['door_l'])), ('v_door_r01', 'v_body', T(P['door_r'])), ('v_steering_wheel', 'v_body', O['Steering_Rim'].matrix_world.copy())]
+for i, y in enumerate(AXLES, 1):
+    for s, side in ((-1, 'l'), (1, 'r')):
+        n = f'{side}0{i}'; m = T((s * TX, y, RADIUS)); BONES.append(('v_suspension_' + n, 'v_body', m))
+        if i == 1: BONES.append(('v_rotator_' + n, 'v_suspension_' + n, m))      # steered
+        BONES.append(('v_wheel_' + n, ('v_rotator_' if i == 1 else 'v_suspension_') + n, m))
+SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
+
+
+def asset(o):
+    if re.match(r'(Tyre|Rim)_[LR]\d', o.name): return 'Wheel' if o.name.endswith('R1') else None
+    return 'Canvas' if o.name.startswith('Canvas') else 'Body'
+
+
+def bone(o):
+    m = re.match(r'Door_(?:Glass_|Handle_)?([LR])$', o.name)
+    return SIDE[m.group(1)] if m else 'v_steering_wheel' if o.name.startswith('Steering_') else 'v_body'
+
+
+def coll(n):
+    c = bpy.data.collections.new(n); sc.collection.children.link(c); return c
+
+
+def armature(name, col):
+    a = O.new(name + '_Armature', bpy.data.armatures.new(name + '_Skeleton')); col.objects.link(a); bpy.context.view_layer.objects.active = a; bpy.ops.object.mode_set(mode='EDIT')
+    for b, p, m in BONES:
+        e = a.data.edit_bones.new(b); e.head = (0, 0, 0); e.tail = (0, .1, 0); e.matrix = m.normalized(); e.length = .1; e.parent = a.data.edit_bones.get(p) if p else None
+    bpy.ops.object.mode_set(mode='OBJECT'); return a
+
+
+def link(o, col, arm, b):
+    m = o.matrix_world.copy(); col.objects.link(o)
+    if arm: o.parent = arm; o.parent_type = 'BONE'; o.parent_bone = b; bpy.context.view_layer.update(); o.matrix_world = m
+
+
+def lod(name, objs, inv, arm, k, col):
+    """one joined mesh per detail level, every part weighted 100 % to its bone"""
+    dg = bpy.context.evaluated_depsgraph_get(); new = []
+    for o in objs:
+        for m in o.modifiers: m.show_viewport = not k
+    dg.update()
+    for o in objs:
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg); me.transform(inv @ o.matrix_world)
+        if not me.polygons or Vector(o.dimensions).length < (0, .12, .5, 1)[k]: continue
+        while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+        n = O.new('tmp', me); col.objects.link(n)
+        if arm: n.vertex_groups.new(name=bone(o)).add(range(len(me.vertices)), 1, 'REPLACE')
+        new.append(n)
+    bpy.ops.object.select_all(action='DESELECT')
+    for n in new: n.select_set(True)
+    bpy.context.view_layer.objects.active = new[0]; bpy.ops.object.join(); n = bpy.context.view_layer.objects.active; n.name = f'{name}_LOD{k}'; me = n.data; me.name = n.name
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_degenerate(b, dist=.0002, edges=b.edges); bmesh.ops.triangulate(b, faces=b.faces, ngon_method='EAR_CLIP'); b.to_mesh(me); b.free()
+    if k: m = n.modifiers.new('d', 'DECIMATE'); m.ratio = (1, .6, .35, .2)[k]; bpy.ops.object.modifier_apply(modifier='d')
+    u = me.uv_layers.new(name='UV_Metres').data                       # placeholder until the surfaces are made: box projection in metres
+    for p in me.polygons:
+        ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]
+        for l in p.loop_indices: c = me.vertices[me.loops[l].vertex_index].co; u[l].uv = (c[i], c[j])
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
+    if arm: n.parent = arm; n.modifiers.new('Armature', 'ARMATURE').object = arm
+    print('LOD', n.name, 'tris', len(me.polygons), 'materials', len(me.materials))
+
+
+def collider(name, me, col, arm, b, usage, gm=METAL):
+    me.materials.clear(); me.materials.append(GM[gm])
+    for p in me.polygons: p.material_index = 0
+    o = O.new(name, me); link(o, col, arm, b); o['usage'] = usage
+
+
+def raw(names, inv=Matrix()):
+    b = bmesh.new()
+    for n in names: me = O[n].data.copy(); me.transform(inv @ O[n].matrix_world); b.from_mesh(me)
+    return b
+
+
+def hull(b, y=(-9, 9), z=(-9, 9)):
+    for co, no in (((0, y[0], 0), (0, -1, 0)), ((0, y[1], 0), (0, 1, 0)), ((0, 0, z[0]), (0, 0, -1)), ((0, 0, z[1]), (0, 0, 1))): bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=co, plane_no=no, clear_outer=True)
+    vs = [v.co.copy() for v in b.verts]; b.free(); b = bmesh.new()
+    for v in vs: b.verts.new(v)
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=.015); r = bmesh.ops.convex_hull(b, input=b.verts); bmesh.ops.delete(b, geom=list({g for g in r['geom_interior'] + r['geom_unused'] if isinstance(g, bmesh.types.BMVert)}), context='VERTS')
+    bmesh.ops.recalc_face_normals(b, faces=b.faces); me = bpy.data.meshes.new('c'); b.to_mesh(me); b.free(); return me
+
+
+def tri(b):
+    bmesh.ops.triangulate(b, faces=b.faces); bmesh.ops.dissolve_degenerate(b, dist=.0005, edges=b.edges); bmesh.ops.triangulate(b, faces=b.faces); me = bpy.data.meshes.new('c'); b.to_mesh(me); b.free(); return me
+
+
+def cube(name, x, y, z, col, arm, b, usage, gm=METAL):
+    """x, y, z: from/to"""
+    q = bmesh.new(); bmesh.ops.create_cube(q, size=1); me = bpy.data.meshes.new(name); q.to_mesh(me); q.free(); r = (x, y, z); me.transform(Matrix.Diagonal((*(abs(a[1] - a[0]) for a in r), 1)))
+    if gm: me.materials.append(GM[gm])
+    o = O.new(name, me); o.matrix_world = T([(a[0] + a[1]) / 2 for a in r]); link(o, col, arm, b)      # not o.location: it only counts once the object is in the scene
+    if usage: o['usage'] = usage
+
+
+plain = lambda n: re.sub(r'(_used)?(\.\d{3})?$', '', n)
+MAN = {}
+
+
+def save(col):
+    for o in list(col.all_objects):                                    # free the plain name for this file
+        b = re.sub(r'\.\d{3}$', '', o.name)
+        if b != o.name:
+            if b in O: O[b].name = b + '_used'
+            o.name = b
+    f = os.path.join(OUT, col.name + '.fbx'); bpy.context.view_layer.update()
+    bpy.ops.export_scene.fbx(filepath=f, collection=col.name, global_scale=1.0, check_existing=False, use_selection=False, object_types={'MESH', 'OTHER', 'EMPTY', 'ARMATURE'}, use_custom_props=True, add_leaf_bones=False, bake_anim=False)
+    u = os.path.basename(os.path.expanduser('~')).encode(); d = open(f, 'rb').read(); open(f, 'wb').write(d.replace(b'Users\\' + u, b'Users\\' + b'x' * len(u)).replace(b'Users/' + u, b'Users/' + b'x' * len(u)))   # no user name in shared files
+    m = MAN[col.name] = {'meshes': {}, 'colliders': {}, 'materials': [], 'points': {}, 'bones': {}}
+    for o in sorted(col.all_objects, key=lambda x: x.name):
+        if o.type == 'ARMATURE':
+            m['bones'] = {b.name: [round(v, 4) for v in (o.matrix_world @ b.matrix_local).translation] for b in o.data.bones}
+        elif o.type == 'EMPTY': m['points'][o.name] = [round(v, 4) for v in o.matrix_world.translation]
+        elif o.name.startswith('BOXVOL_'): pass
+        elif re.match(r'(UCX|UTM)_', o.name): m['colliders'][o.name] = {'usage': o['usage'], 'materials': [s.material.name for s in o.material_slots]}
+        else: m['meshes'][o.name] = len(o.data.polygons); m['materials'] = sorted(set(m['materials']) | {s.material.name for s in o.material_slots})
+    low = [o.name for o in col.all_objects if o.name.startswith('UCX_') and o.get('usage') == 'Vehicle' and min((o.matrix_world @ v.co).z for v in o.data.vertices) < .8]
+    if low: raise SystemExit(f'colliders too close to the ground: {low}')
+    print('FBX', col.name, round(os.path.getsize(f) / 1e6, 2), 'MB', len(m['colliders']), 'colliders')
+
+
+LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas')}
+F = AXLES[0]; bb = lambda n: [(min((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices), max((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices)) for i in range(3)]
+C = coll('KAT1_Body'); A = armature('KAT1_Body', C)
+for k in range(LEVELS): lod('KAT1_Body', by['Body'], Matrix(), A, k, C)
+# what the truck bumps into things with
+for n, y, z in (('Cab_Upper', (-9, 9), (1.55, 9)), ('Cab_Front', (F + .75, 9), (.9, 1.6)), ('Cab_Rear', (-9, F - .55), (.9, 1.6))): collider('UCX_' + n, hull(raw(['Cab']), y, z), C, A, 'v_body', 'Vehicle')
+floor, front, rear = bb('Bed_Floor'), bb('Board_Front'), bb('Board_Rear'); fr = bb('Frame_1')
+BED = {'Floor': (floor[0], (rear[1][0], front[1][1]), (1.42, floor[2][1])), 'Front': front, 'Rear': rear, 'Left': ((-1.25, -1.20), (rear[1][0], front[1][1]), (1.5, 2.32)), 'Right': ((1.20, 1.25), (rear[1][0], front[1][1]), (1.5, 2.32))}
+PARTS = {'Frame': ((-.46, .46), fr[1], (.98, 1.42)), 'Bumper': bb('Bumper'), 'Storage_L': bb('Storage_-1'), 'Storage_R': bb('Storage_1'), **{'Bed_' + k: v for k, v in BED.items()}}
+for n, r in PARTS.items():
+    cube('UCX_' + n, *r, C, A, 'v_body', 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, 'v_body', 'FireGeo')
+collider('UTM_FG_Cab', tri(raw(['Cab'])), C, A, 'v_body', 'FireGeo')
+for s, b in SIDE.items(): cube('UCX_FG_Door_' + s, *bb('Door_' + s), C, A, b, 'FireGeo')
+# names the damage zones look up; tank and battery are guesses
+for n, x, y, z, g in (('Engine', *bb('Engine'), 'engine_0B9EB7B9C8DCC6A5'), ('Gearbox', *bb('Gearbox'), 'differential_427C6C77966E41CB'), ('FuelTank', (.75, 1.2), (F - 1.2, F - .6), (1.0, 1.5), 'fuel_tank_2E934203697527B6'), ('Battery', (-1.1, -.7), (-.2, .1), (1.02, 1.3), 'vehicle_battery_5D38201F93B9DE65')):
+    cube('UCX_FG_' + n, x, y, z, C, A, 'v_body', 'FireGeo', g)
+for i, y in enumerate(AXLES, 1):
+    for s, side in ((-1, 'l'), (1, 'r')): cube(f'UCX_MT_wheel_{side}0{i}', (s * (TX - .18), s * (TX + .18)), (y - .45, y + .45), (0.02, 1.2), C, A, 'v_body', 'MineTrigger', 'rubber_tire_8F1BCCA995D7FA4B')
+cab = bb('Cab'); cube('BOXVOL_Cabin', cab[0], (F + .08, cab[1][1] + .02), (1.12, 2.84), C, A, 'v_body', None, None)      # tells the engine where the cabin is
+FACE = {'driver_getin': ('getin_l', -90), 'passenger_getin': ('getin_r', 90), 'driver_idle': ('driver_idle', 0), 'passenger_m_idle': ('passenger_m_idle', 0), 'passenger_r_idle': ('passenger_r_idle', 0), 'v_fuel_cap': ('fuel', 0), 'v_fx_exhaust': ('exhaust', 0), 'COM_KAT1': ('com', 0)}
+for n, (p, r) in FACE.items():
+    e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = T(P[p]) @ Matrix.Rotation(math.radians(r), 4, 'Z'); link(e, C, A, 'v_body')
+save(C)
+C = coll('KAT1_Wheel'); inv = T((-TX, -AXLES[0], -RADIUS))
+for k in range(LEVELS): lod('KAT1_Wheel', by['Wheel'], inv, None, k, C)
+for n, u in (('VC', 'VehicleComplex'), ('FG', 'FireGeo')): collider(f'UCX_{n}_Wheel', hull(raw(['Tyre_R1'], inv)), C, None, None, u, 'rubber_tire_4mm_min_C2BF4F9689827271')
+save(C)
+C = coll('KAT1_Canvas')
+for k in range(LEVELS): lod('KAT1_Canvas', by['Canvas'], Matrix(), None, k, C)
+save(C)
+MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}
+json.dump(MAN, open(os.path.join(HERE, 'export', 'manifest.json'), 'w'), indent=1)

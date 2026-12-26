@@ -1,0 +1,53 @@
+# Plan and data
+
+## Decisions (2026-12-26)
+- Name `Andx_KAT1`, title "Andx' MAN KAT1". The Bundeswehr Mod is required (faction, crew).
+- Order: 5 t, then 7 t, then 10 t. All share the cab.
+- Suggested for the first release: flatbed with and without canvas, troop seats, supplies, winch, MG3 on the roof ring, Flecktarn.
+- The tanker is out of service (lack of ABS, see source): only as an older version, if at all.
+
+## Steps
+1. [x] References and measurements
+2. [x] Rough model to scale
+3. [x] Skeleton, colliders, first drive in Workbench
+4. [ ] Cab interior after pictures (now a placeholder: hollow cab, doors, three seats, steering wheel), cargo bed for troops, lights, turning steering wheel
+5. [ ] Detail, surfaces (second UV set from the start), Flecktarn
+6. [ ] Functions: canvas, supplies, winch, MG3, plates and signs
+7. [ ] Test on a server, guide, Workshop texts
+
+## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
+Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t-mil-gl/
+
+| | |
+| --- | --- |
+| Length | 8.02 m, chassis 7.58 m |
+| Width | 2.50 m |
+| Height | cab 2.89 m, canvas 3.47 m (lowered 3.17 m) |
+| Wheelbase | 4.50 m |
+| Ground clearance, fording | 0.42 m, 1.20 m |
+| Bed inside | 5.01 x 2.38 m |
+| Weight | 9.15 t empty (9.6 t with winch), 14.3 t loaded |
+| Engine | Deutz F8L413F, air cooled V8, 188 kW (256 hp) at 1600 rpm as the source has it (check, looks low for the rated speed) |
+| Speed, tank | 90 km/h, 270 l |
+| Tyres | 14.00 R 20 |
+| Winch | Rotzler, 49 kN, 40 m |
+| Crew | 2 to 3 |
+
+Measured from photos (error about 5 cm): bumper 1.41 m ahead of the front axle, bed ends 2.11 m behind the rear axle, side boards from 1.50 to 2.32 m. Track width is an estimate.
+
+## Driving, tested in Workbench on 2026-12-26 (single player, Arland and the flat test world)
+| | |
+| --- | --- |
+| Top speed | 90 km/h on the flat |
+| 0 to 60 km/h | about 11 s, empty |
+| Turning circle | about 17 m, centre of the truck, on grass |
+| Braking from 80 | 3 to 4 s |
+| Stance | wheels within 2 cm of the model |
+| Seats | driver and two passengers get in and out through the doors |
+
+Not tested: a real player's key presses, AI drivers, multiplayer, damage, a loaded truck, winch.
+
+Estimates in `tools/build_addon.py`: engine torque 820 Nm at 1600 rpm and rated speed 2500 rpm, gear ratios, final drive 7.0, springs and dampers, centre of mass, places of tank and battery. Engine sound and crew poses are those of the game's Ural 4320.
+
+## Missing references
+Cab interior (dashboard, seats, roof hatch from inside), view from above, underside.

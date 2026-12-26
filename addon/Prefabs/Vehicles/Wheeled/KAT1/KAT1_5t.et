@@ -1,0 +1,18 @@
+Vehicle : "{CA335426845C923F}Prefabs/Vehicles/Wheeled/KAT1/KAT1_Base.et" {
+ ID "CDD767358CC3CBBD"
+ components {
+  SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
+   m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
+    Name "MAN KAT1 5 t"
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    EntitySlotInfo Canvas {
+     PivotID "v_root"
+     Prefab ""
+    }
+   }
+  }
+ }
+}

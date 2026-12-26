@@ -1,0 +1,23 @@
+GameProject {
+ ID "Andx_KAT1"
+ GUID "A006DFB3BF480ADF"
+ TITLE "Andx' MAN KAT1"
+ Dependencies {
+  "58D0FB3206B6F859" "59673B087BFF710C"
+ }
+ Configurations {
+  GameProjectConfig PC {
+  }
+  GameProjectConfig HEADLESS {
+  }
+  GameProjectConfig XBOX_ONE {
+  }
+  GameProjectConfig XBOX_SERIES {
+  }
+  GameProjectConfig PS4 {
+  }
+  GameProjectConfig PS5 : PC {
+   PlatformHardware PS5
+  }
+ }
+}

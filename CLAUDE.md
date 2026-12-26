@@ -1,0 +1,33 @@
+# Andx' MAN KAT1 (Andx_KAT1)
+
+Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fennek. Own project of Andx.
+
+- **Prefix** `Andx_KAT1`, seed for resource IDs `Andx_KAT1:`. Never change either after the first release
+- **Hard dependency**: Bundeswehr Mod (`59673B087BFF710C`). Refer to its files, never copy them
+- **Read first**: `docs/PLAN.md` (decisions, data, next step) and the lessons in `../fennek/Andx_Fennek/CLAUDE.md`
+
+## Rules
+1. `addon/` is the only part that gets published. Model scripts exist once, in `model/`.
+2. Never edit generated files, change the script that writes them.
+3. Reference photos are for measuring only: not in git, not published. Add every new one to `model/refs/SOURCES.md`.
+4. Mark guesses in `docs/PLAN.md`. Say what was tested and how.
+5. Commit, push or publish only when asked.
+
+## Model
+- Metres, +Y forward, +X the truck's right, ground at Z 0, origin midway between first and last axle.
+- `model/build_kat1.py` takes its sizes from `TYPES`, so that the 7 t and 10 t can share cab, bed and wheels.
+
+## Build and test
+1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders`
+2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`
+3. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
+4. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
+
+- The truck hovering or thrown up after spawning means a collider is in the wrong place. `matrix_world` ignores `o.location` until the object is in the scene: set the matrix itself.
+- Open the Game Master (`tool gm KAT1`) first, or the world stands still.
+- After getting in, the game refuses getting out for 6 to 7 seconds.
+- Spring rate = load of the wheel without its own mass / `MaxTravelDown` gives the stance of the model.
+- Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
+
+## Engine
+The game has examples for more axles: M923A1 and Ural 4320 (three), LAV-25 (four). The first two axles use the engine's fixed IDs `4D8B26DF957A8E1C` and `4D8B26DF8CF2F3D8`, further ones have IDs of their own. The base for trucks is `Prefabs/Vehicles/Core/Wheeled_Truck_Base.et`.
