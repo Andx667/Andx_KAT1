@@ -168,6 +168,8 @@ class Andx_KAT1Tool : NetApiHandler
 			return Actions(-1);
 		if (cmd == "act")
 			return Actions(arg.ToInt());
+		if (cmd == "trace")
+			return Trace(arg);
 		if (cmd == "cam")
 			return Camera(arg);
 		if (cmd == "shot")
@@ -775,6 +777,24 @@ class Andx_KAT1Tool : NetApiHandler
 		world.SetCameraNearPlane(camera, 0.02);
 		if (s_aCamera.Count() > 6)
 			world.SetCameraVerticalFOV(camera, s_aCamera[6]);
+	}
+
+	//! "x y z x y z" in the space of the vehicle: what a line between the two points hits first
+	protected string Trace(string arg)
+	{
+		array<string> words = {};
+		arg.Split(" ", words, true);
+		if (!s_Vehicle || words.Count() < 6)
+			return "no vehicle or too few values";
+
+		TraceParam trace = new TraceParam();
+		trace.Start = s_Vehicle.CoordToParent(Vector(words[0].ToFloat(), words[1].ToFloat(), words[2].ToFloat()));
+		trace.End = s_Vehicle.CoordToParent(Vector(words[3].ToFloat(), words[4].ToFloat(), words[5].ToFloat()));
+		trace.Flags = TraceFlags.ENTS;
+		float share = s_Vehicle.GetWorld().TraceMove(trace, null);
+		if (share >= 1)
+			return "nothing";
+		return trace.ColliderName + " at " + s_Vehicle.CoordToLocal(vector.Lerp(trace.Start, trace.End, share));
 	}
 
 	protected string Report()

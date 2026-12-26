@@ -104,9 +104,9 @@ def prefab(name, folder, text):
     return path
 
 
-def animation(name, bone, kind, axis, rng, secs, xob):
+def animation(name, bone, kind, axis, rng, secs, xob, signal=None):
     siga, pap = f"{A}/Anims/KAT1_{name}.siga", f"{A}/Anims/KAT1_{name}.pap"
-    signal = f"KAT1_{name}"
+    signal = f"KAT1_{signal or name}"
     link = lambda i, port=0: f"ConnectionClass connection {{\n id {i}\n port {port}\n}}"
     write(siga, f'''ProcAnimSignalResClass {{
  Inputs {{

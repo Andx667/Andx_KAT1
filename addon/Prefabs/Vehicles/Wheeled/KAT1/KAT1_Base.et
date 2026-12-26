@@ -723,6 +723,24 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
       "v_door_r01"
      }
     }
+    ProcAnimParams "{5AAE988D2344F0D8}" {
+     ResourceName "{742D9CA9F4442AD6}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Tailgate.pap"
+     BoneNames {
+      "v_tailgate"
+     }
+    }
+    ProcAnimParams "{B16EAB2807801525}" {
+     ResourceName "{4EE6EFA53101FE06}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Step_L.pap"
+     BoneNames {
+      "v_step_l"
+     }
+    }
+    ProcAnimParams "{93E20BC45BD3BB41}" {
+     ResourceName "{13CF932A085CF1D0}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Step_R.pap"
+     BoneNames {
+      "v_step_r"
+     }
+    }
     ProcAnimParams "{C1DD03D12FF60F62}" {
      ResourceName "{84561BB9FB6B180F}anims/proc/steering_wheel_placeholder.pap"
      BoneNames {
@@ -875,6 +893,24 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Radius 0.12
      Omnidirectional 1
     }
+    UserActionContext "{7B2F460CC2B5B38F}" {
+     ContextName "tailgate_l"
+     Position PointInfo "{C71B0121C4939ED2}" {
+      PivotID "v_body"
+      Offset -1.1 0.62 -4.36
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
+    UserActionContext "{299B13AFC155517D}" {
+     ContextName "tailgate_r"
+     Position PointInfo "{A0E04116F4294F10}" {
+      PivotID "v_body"
+      Offset 1.1 0.62 -4.36
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
    }
    additionalActions {
     SCR_ToggleHandbrakeAction "{60DE778F7045386D}" : "{42CDFCACBE35291A}Prefabs/Vehicles/Core/Configs/ToggleHandBrakeFromInsideAction.conf" {
@@ -885,6 +921,14 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
     SCR_EngineAction "{11EF9D2ECCA82AC7}" : "{B67160046438840C}Prefabs/Vehicles/Core/Configs/Actions/EngineOffAction.conf" {
 
+    }
+    Andx_KAT1SignalAction "{01BD7E126E73813B}" {
+     ParentContextList {
+      "tailgate_l" "tailgate_r"
+     }
+     m_sSignalName "KAT1_Tailgate"
+     m_sTextOn "Open tailgate"
+     m_sTextOff "Close tailgate"
     }
    }
   }

@@ -116,7 +116,7 @@ for s in (-1, 1):
     box('Door_Handle_' + n, (s * 1.245, s * 1.27), (F + .33, F + .47), (1.76, 1.80), BLACK, .005)
     tube('Mirror_Arm_' + n, [(s * 1.16, CF, 2.52), (s * 1.42, CF + .06, 2.55), (s * 1.42, CF + .06, 2.02), (s * 1.2, CF, 1.98)], .012, BLACK)
     box('Mirror_' + n, (s * 1.36, s * 1.48), (CF + .03, CF + .09), (2.1, 2.46), BLACK, .02)
-    tube('Step_' + n, [(s * 1.15, CF - .1, 1.08), (s * 1.22, CF - .1, .68), (s * 1.22, CF - .5, .68), (s * 1.15, CF - .5, 1.08)], .014)
+    tube('Cab_Step_' + n, [(s * 1.15, CF - .1, 1.08), (s * 1.22, CF - .1, .68), (s * 1.22, CF - .5, .68), (s * 1.15, CF - .5, 1.08)], .014)
     lathe('Headlight_' + n, [(.085, -.05), (.085, .02), (.02, .035)], (s * .81, F0 - .12, .98), LAMP, 24, 'y')
     box('Indicator_' + n, (s * 1.22, s * 1.27), (CF - .10, CF - .02), (1.40, 1.48), ORANGE); tube('Wiper_' + n, [(s * .55, CF + .02, 1.93), (s * .12, CF + .02, 2.22)], .012, BLACK)
 box('Bumper', (-1.25, 1.25), (F0 - .22, F0), (1.07, 1.29), GREEN, .02); box('Plate_Front', (-.27, .27), (F0, F0 + .006), (1.12, 1.24), WHITE, 0)
@@ -163,6 +163,20 @@ for s in (-1, 1):
     # lamp bar from open_41: indicator outside, tail and brake light inside, reflector below
     box('Rear_Turn_' + n, (s * 1.05, s * 1.17), (BR + .02, BR + .12), (1.32, 1.40), ORANGE); box('Rear_Light_' + n, (s * .84, s * 1.045), (BR + .02, BR + .12), (1.32, 1.40), RED); box('Light_Bracket_' + n, (s * .86, s * 1.12), (BR + .06, BR + .09), (1.38, 1.51), DARK, 0)
     lathe('Reflector_' + n, [(.045, -.01), (.045, .01), (.01, .012)], (s * 1.12, BR + .07, 1.265), RED, 20, 'y')
+# ---- tailgate from open_02, open_33, open_34: hangs down 180 degrees when open, steps on the inside fold out
+point('P_tailgate', (0, BR, 1.47))
+for n, x, z in (('Side_L', (-1.19, -1.14), (1.50, 2.32)), ('Side_R', (1.14, 1.19), (1.50, 2.32)), ('Bottom', (-1.14, 1.14), (1.50, 1.54)), ('Top', (-1.14, 1.14), (2.28, 2.32)), ('Mid', (-1.14, 1.14), (1.90, 1.93)), ('Swage', (-1.14, 1.14), (2.08, 2.13)), ('Rib_L', (-.45, -.39), (1.54, 1.90)), ('Rib_R', (.39, .45), (1.54, 1.90))):
+    box('Gate_' + n, x, (BR - .015, BR + .002), z, GREEN, .004)
+tube('Gate_Bar', [(-.88, BR + .02, 2.46), (.88, BR + .02, 2.46)], .013)
+for x in (-.85, 0, .85): lathe(f'Gate_Hinge_{x}', [(.02, -.07), (.02, .07)], (x, BR, 1.47), DARK, 12)
+for s in (-1, 1):
+    n = 'L' if s < 0 else 'R'; X = s * .65; HZ, HY = 2.13, BR + .06
+    tube('Gate_Hoop_' + n, [(s * 1.12, BR + .02, 2.30), (s * 1.12, BR + .02, 2.46), (s * 1.09, BR + .02, 2.49), (s * .91, BR + .02, 2.49), (s * .88, BR + .02, 2.46), (s * .88, BR + .02, 2.30)], .016)
+    box('Gate_Reflector_' + n, (s * .93, s * 1.13), (BR + .038, BR + .043), (2.11, 2.15), RED, 0); box('Gate_Latch_' + n, (s * 1.02, s * 1.16), (BR - .035, BR - .015), (1.64, 1.68), DARK, .006)
+    for e in (-1, 1): box(f'Gate_Bracket_{n}{e}', (X + e * .205, X + e * .215), (BR + .04, BR + .085), (1.92, 2.17), DARK, 0)
+    point('P_step_' + n.lower(), (X, HY, HZ))
+    for i in range(11): box(f'Step_{n}_Bar_{i}', (X - .195 + i * .038, X - .185 + i * .038), (HY - .01, HY + .01), (HZ - .19, HZ - .01), DARK, 0)
+    for i, z in enumerate((HZ - .20, HZ - .01)): box(f'Step_{n}_Edge_{i}', (X - .2, X + .2), (HY - .012, HY + .012), (z, z + .012), DARK, 0)
 box('Plate_Rear', (-1.10, -.80), (T['axles'][-1] - .82, T['axles'][-1] - .81), (.98, 1.16), WHITE, 0)
 lathe('Tow_Coupling', [(.05, -.16), (.09, -.1), (.09, .1), (.05, .16)], (0, BR + .45, 1.08), DARK, 20, 'y')
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)

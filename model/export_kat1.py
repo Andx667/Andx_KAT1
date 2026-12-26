@@ -13,7 +13,8 @@ GM = {k: bpy.data.materials.new(k) for k in ('metal_1mm_BF7032579F3C450F', 'engi
 METAL = 'metal_1mm_BF7032579F3C450F'
 # ---- bones: name, parent, matrix
 T = Matrix.Translation
-BONES = [('v_root', None, Matrix()), ('v_body', 'v_root', T((0, 0, 1))), ('v_door_l01', 'v_body', T(P['door_l'])), ('v_door_r01', 'v_body', T(P['door_r'])), ('v_steering_wheel', 'v_body', O['Steering_Rim'].matrix_world.copy())]
+BONES = [('v_root', None, Matrix()), ('v_body', 'v_root', T((0, 0, 1))), ('v_door_l01', 'v_body', T(P['door_l'])), ('v_door_r01', 'v_body', T(P['door_r'])), ('v_steering_wheel', 'v_body', O['Steering_Rim'].matrix_world.copy()),
+         ('v_tailgate', 'v_body', T(P['tailgate'])), ('v_step_l', 'v_tailgate', T(P['step_l'])), ('v_step_r', 'v_tailgate', T(P['step_r']))]
 for i, y in enumerate(AXLES, 1):
     for s, side in ((-1, 'l'), (1, 'r')):
         n = f'{side}0{i}'; m = T((s * TX, y, RADIUS)); BONES.append(('v_suspension_' + n, 'v_body', m))
@@ -29,6 +30,8 @@ def asset(o):
 
 def bone(o):
     m = re.match(r'Door_(?:Glass_|Handle_)?([LR])$', o.name)
+    if o.name == 'Board_Rear' or o.name.startswith('Gate_'): return 'v_tailgate'
+    if o.name.startswith('Step_'): return 'v_step_' + o.name[5].lower()
     return SIDE[m.group(1)] if m else 'v_steering_wheel' if o.name.startswith('Steering_') else 'v_body'
 
 
@@ -143,7 +146,7 @@ floor, front, rear = bb('Bed_Floor'), bb('Board_Front'), bb('Board_Rear'); fr = 
 BED = {'Floor': (floor[0], (rear[1][0], front[1][1]), (1.42, floor[2][1])), 'Front': front, 'Rear': rear, 'Left': ((-1.25, -1.20), (rear[1][0], front[1][1]), (1.5, 2.32)), 'Right': ((1.20, 1.25), (rear[1][0], front[1][1]), (1.5, 2.32))}
 PARTS = {'Frame': ((-.46, .46), fr[1], (.98, 1.42)), 'Bumper': bb('Bumper'), 'Storage_L': bb('Storage_-1'), 'Storage_R': bb('Storage_1'), **{'Bed_' + k: v for k, v in BED.items()}}
 for n, r in PARTS.items():
-    cube('UCX_' + n, *r, C, A, 'v_body', 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, 'v_body', 'FireGeo')
+    b = 'v_tailgate' if n == 'Bed_Rear' else 'v_body'; cube('UCX_' + n, *r, C, A, b, 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, b, 'FireGeo')
 collider('UTM_FG_Cab', tri(raw(['Cab'])), C, A, 'v_body', 'FireGeo')
 for s, b in SIDE.items(): cube('UCX_FG_Door_' + s, *bb('Door_' + s), C, A, b, 'FireGeo')
 # names the damage zones look up; tank and battery are guesses

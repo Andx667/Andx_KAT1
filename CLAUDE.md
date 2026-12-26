@@ -26,6 +26,7 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - The truck hovering or thrown up after spawning means a collider is in the wrong place. `matrix_world` ignores `o.location` until the object is in the scene: set the matrix itself.
 - Open the Game Master (`tool gm KAT1`) first, or the world stands still.
 - After getting in, the game refuses getting out for 6 to 7 seconds.
+- Turning parts: game angle = minus the Blender angle about the same axis. Look at them half way: a tailgate that turned 180 degrees the wrong way looks right when open. `tool trace` names the collider at a point.
 - Spring rate = load of the wheel without its own mass / `MaxTravelDown` gives the stance of the model.
 - Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
 
