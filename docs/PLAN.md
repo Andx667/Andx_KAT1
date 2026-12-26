@@ -12,8 +12,8 @@
 3. [x] Skeleton, colliders, first drive in Workbench
 4. [x] Cab interior (below), 14 seats on benches in the bed, canvas open at the rear with bows, front and rear lamps, turning steering wheel, tailgate that opens with fold-out steps
 5. [x] Detailed outside and surfaces with Flecktarn (below)
-6. [ ] **Next:** corrections of the outside after `refs/mns` (below)
-7. [ ] Functions: supplies, winch, MG3, plates and signs
+6. [x] Corrections of the outside after `refs/mns` (below)
+7. [ ] **Next:** functions: supplies, winch, MG3, plates and signs
    - Later: working mirrors (wish of 2026-12-26, also for the Fennek). Not looked into yet: what a live picture per mirror costs in performance
 8. [ ] Test on a server, guide, Workshop texts
 
@@ -64,7 +64,7 @@ Modelled after the photos: tyre tread, rims with nuts and hubs, wheel arch trim,
 | One wheel | 6,300 | 1,000 |
 | Canvas | 5,200 | 500 |
 
-Estimates, hardly visible on the photos: springs, arms, dampers, drive shafts, air tanks, coupling, carrier of the spare wheel. Axles do not move with the wheels yet. The mirror for the kerb (right door) and louvres on the rear wall of the cab are missing.
+Estimates, hardly visible on the photos: springs, arms, dampers, drive shafts, air tanks, coupling, carrier of the spare wheel. Axles do not move with the wheels yet. Louvres on the rear wall of the cab are missing.
 
 ## Cab interior (2026-12-26)
 Built after the pictures of a 5 t and a 10 t in `refs/mns` (list below): instrument panel, warning lights, heater, steering column, pedals, driver's seat, bench, lockers, roof hatch from below, door linings, first-aid box, extinguisher. The speedometer follows the speed, the fuel gauge the tank, the oil temperature rises within about 15 seconds after the engine starts (the game has no temperature); air pressure stands at a fixed value.
@@ -87,13 +87,12 @@ Estimates: colour and wear of the bed's planks from above (the photos show them 
 | Underside, axles, springs | 5 t 1: 8351 to 8358, 8416; Kipper/2: 4705 to 4711, 4843 to 4848; FSB 1: 5118 to 5123, 5132 to 5138 |
 | Every part of the 5 t outside | 5 t 1: 8303 to 8444 |
 
-## Known differences outside, seen on these pictures
-- Roof: grille behind the hatch, two rows of louvres, lid on hinges with levers, hatch lid larger
-- Long cast latches with chains on the side boards and tailgate, diamond-shaped lashing eyes, hinges below the boards
-- Boarding steps hang on steel ropes, kerb mirror above the right door, eyelets around the windows
-- Right side: box for the wheel chocks between storage box and exhaust pipe, filler cap of the tank, step below the cab
-- Rear: jerrycans on both sides, plate `Y-20 / 1955` in two lines on the left mudguard, lamps with a separate small round one and round reflector, spade behind the rear mudguard
-- Batteries are in the lower box behind the left front wheel; the damage zone in `export_kat1.py` still sits at the guessed place
+## Corrections of the outside (2026-12-26)
+In `model/outside_details.py`, after "MAN 5to/1" and the roof of a 7 t: hatch lid, grille, louvres and torsion bar on the roof; latches with chains, lashing eyes and hinges on boards and tailgate; kerb mirror, door hinges, cages on the indicators; filler neck, step and wheel chocks on the right; folding step on the left; jerrycans on both sides, spade, small convoy lamps, towing hook, rear plate below the cans. The damage zone of the batteries now sits in the lower box behind the left front wheel, the refuelling point at the filler neck.
+
+Tested in Workbench on Arland by day: views from all sides, tailgate open, canvas version, driving. Not tested: night, rain, damage zones, refuelling at the new point (no action was listed there for a soldier without a fuel source).
+
+Still different: eyelets around the windows are round studs instead of loops, the steps' steel ropes are plain rods, no markings (tactical signs, plate numbers: step 7), roof parts taken from a 7 t.
 
 ## Missing references
 Benches in the bed, bed from above, reversing lamp.

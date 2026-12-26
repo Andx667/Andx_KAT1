@@ -215,8 +215,6 @@ pocket(cab, -1, rect((F - .33, F + .15), (1.90, 2.55), .05), .012); pocket(cab, 
 seam('Seam_Engine', -1, rect((F - 1.24, F - .40), (1.655, 2.585), .05)); seam('Seam_Battery', -1, [(F - .74, 1.615), (F - 1.27, 1.615), (F - 1.215, .93), (F - .80, .93)])
 boxes('Cab_Hinges_L', [((-sx(z) - .016, -sx(z) + .02), (F + y - .05, F + y + .05), (z - .025, z + .025)) for y, z in ((-.40, 2.40), (-.40, 1.93), (-.80, 1.42), (-.80, 1.08))] + [((-sx(z) - .03, -sx(z) + .02), (F - 1.29, F - 1.17), (z - .012, z + .012)) for z in (2.36, 1.80, 1.36, 1.05)], DARK, .1)
 q = cab.modifiers.new('Bevel', 'BEVEL'); q.width = .008; q.segments = 2; q.limit_method = 'ANGLE'
-box('Intake_Box', (-1.2, -.76), (F - 1.19, F - .83), (.66, .90), GREEN, .012)
-boxes('Intake_Grille', [((-1.215, -1.2), (F - 1.17, F - .85), (z, z + .012)) for z in (.69, .725, .76, .795, .83, .865)] + [((-1.215, -1.2), (y - .006, y + .006), (.69, .877)) for y in (F - 1.16 + i * .05 for i in range(7))], DARK, .3)
 # front: panel with crease, brow, letters, eyelets
 prism('Front_Panel', [(CF - .01, 1.925), (CF + .004, 1.92), (CF + .026, 1.855), (CF + .012, 1.375), (CF - .01, 1.36)], 'x', -1.13, 1.13, GREEN, .006)
 c = bpy.data.curves.new('MAN', 'FONT'); c.body = 'M\u00b7A\u00b7N'; c.size = .135; c.space_character = 1.25; c.extrude = .008; c.offset = .003; c.resolution_u = 2; c.align_x = 'CENTER'; c.materials.append(BLACK); o = bpy.data.objects.new('Front_Letters', c); o['size'] = .3
@@ -232,8 +230,7 @@ for s in (-1, 1):
     mesh('Windscreen_' + n, [(s * x, CF - .02, z) for x, z in SCREEN], [tuple(range(len(SCREEN)))], GLASS); tube('Screen_Seal_' + n, [(s * x, CF + .002, z) for x, z in SCREEN], .016, BLACK, True, 1)
     mesh('Door_Glass_' + n, [(s * (sx(z) - .02), y, z) for y, z in WINDOW], [tuple(range(len(WINDOW)))], GLASS); seam('Door_Seal_' + n, s, WINDOW, .013, -.004, res=1)
     prism('Door_Divider_' + n, [(s * (sx(WZ[0]) - .035), WZ[0]), (s * (sx(WZ[0]) - .004), WZ[0]), (s * (sx(WZ[1]) - .004), WZ[1]), (s * (sx(WZ[1]) - .035), WZ[1])], 'y', sum(WY) / 2 - .012, sum(WY) / 2 + .012, DARK)
-    tube('Door_Handle_' + n, bend([(s * 1.225, F + .37, 1.775), (s * 1.275, F + .38, 1.775), (s * 1.275, F + .52, 1.785), (s * 1.255, F + .54, 1.785)], .02), .009, BLACK, res=1)
-    boxes('Cab_Hinges_Front_' + n, [((s * (sx(z) - .02), s * (sx(z) + .014)), (CF - .15, CF - .01), (z - .035, z + .035)) for z in (2.35, 1.32)], GREEN, .1)
+    tube('Door_Handle_' + n, bend([(s * 1.225, F + .37, 1.775), (s * 1.275, F + .38, 1.775), (s * 1.275, F + .52, 1.785), (s * 1.255, F + .54, 1.785)], .02), .013, BLACK, res=1)
     box('Marker_Side_' + n, (s * 1.24, s * 1.272), (F - .10, F - .04), (1.69, 1.75), ORANGE, .012); box('Marker_Foot_' + n, (s * 1.24, s * 1.252), (F - .115, F - .025), (1.675, 1.765), DARK, .003)
     studs('Cab_Eyelets_' + n, [((s * x, CF, 1.895 if x > .06 else 1.90), (0, 1, 0)) for x in (.17, .42, .67, .92, 1.10)], .016, .010, DARK, 8); studs('Door_Eyelets_' + n, [((s * (sx(z) - .001), y, z), (s, 0, .13)) for y, z in ((F + .42, 1.90), (F + .80, 1.90), (F + 1.15, 1.90), (F + .30, 2.15), (F + .30, 2.42), (F + .45, 2.57), (F + .80, 2.57), (F + 1.15, 2.57))], .016, .010, DARK, 8)
     # trim around the wheel arch, bolted on
@@ -266,10 +263,10 @@ prism('Bumper', BUMP, 'x', -1.25, 1.25, GREEN, .008); box('Plate_Front', (-.27, 
 prism('Tow_Bracket', [(-.72, 1.11), (.72, 1.11), (.52, .80), (-.52, .80)], 'y', F0 - .28, F0 - .24, DARK, .005); tube('Tow_Loop', bend([(-.20, F0 - .24, .93), (-.17, F0 - .06, 1.05), (.17, F0 - .06, 1.05), (.20, F0 - .24, .93)], .05), .014, DARK, res=1)
 box('Tow_Jaw', (-.05, .05), (F0 - .24, F0 - .12), (.86, .95), DARK, .01); tube('Tow_Jaw_Hook', bend([(0, F0 - .12, .92), (0, F0 - .03, .90), (0, F0 - .05, .81), (0, F0 - .12, .83)], .04), .018, DARK, res=1)
 # roof: ring for the MG, hatch, square frame on posts
-RY = F + .75; lathe('Roof_Ring', [(.42, -.02), (.42, .05), (.36, .05), (.36, -.02)], (0, RY, 2.83), GREEN, 40, 'z'); lathe('Roof_Hatch', [(.35, -.02), (.35, .02), (.1, .04)], (0, RY, 2.82), GREEN, 40, 'z')
-tube('Roof_Frame', [(x, RY + y, 2.955) for x, y in ((-.47, -.47), (.47, -.47), (.47, .47), (-.47, .47))], .014, GREEN, True, 1)
+RY = F + .75; lathe('Roof_Ring', [(.42, -.02), (.42, .05), (.36, .05), (.36, -.02)], (0, RY, 2.83), GREEN, 40, 'z'); lathe('Roof_Hatch', [(.435, .052), (.445, .060), (.445, .100), (.435, .110), (.10, .114)], (0, RY, 2.80), GREEN, 48, 'z')
+tube('Roof_Frame', [(x, RY + y, 2.955) for x, y in ((-.33, -.47), (.33, -.47), (.47, -.33), (.47, .33), (.33, .47), (-.33, .47), (-.47, .33), (-.47, -.33))], .015, GREEN, True, 1)
 for x in (-.47, .47):
-    for y in (-.47, .47): tube(f'Roof_Frame_Post_{x}{y}', [(x, RY + y, 2.78), (x, RY + y, 2.955)], .014, GREEN, res=1)
+    for y in (-.47, .47): tube(f'Roof_Frame_Post_{x}{y}', [(x * .85, RY + y * .85, 2.78), (x * .85, RY + y * .85, 2.955)], .014, GREEN, res=1)
 studs('Roof_Frame_Studs', [((x * .47, RY + y * .47, 2.965), (0, 0, 1)) for x, y in ((-1, -.4), (-1, .4), (1, -.4), (1, .4), (-.4, 1), (.4, 1), (-.4, -1), (.4, -1))], .012, .045)
 exec(compile(open(os.path.join(HERE, 'cab_interior.py'), encoding='utf-8').read(), 'cab_interior.py', 'exec'))
 # ---- points and pivots for the export
@@ -278,53 +275,41 @@ def point(name, p):
 
 
 for n, p in {'P_driver_idle': (SX, SY, SZ), 'P_passenger_m_idle': (.24, SY, SZ), 'P_passenger_r_idle': (.78, SY, SZ), 'P_getin_l': (-1.75, F + .85, 0), 'P_getin_r': (1.75, F + .85, 0), 'P_door_l': (-1.22, DY[1], 1.8), 'P_door_r': (1.22, DY[1], 1.8),
-             'P_steering': SW, 'P_fuel': (1.25, F - .6, 1.5), 'P_exhaust': (-.95, -.86, .80), 'P_com': (0, .34, 1.10)}.items(): point(n, p)
+             'P_steering': SW, 'P_fuel': (1.17, F - 1.15, 1.80), 'P_exhaust': (-.95, -.86, .80), 'P_com': (0, .34, 1.10)}.items(): point(n, p)
 # ---- right side behind the door: spare wheel with ladder, tank; left: silencer
 wheel('Spare', .99, F - .61, 2.27, 1)
 prism('Spare_Gusset', [(F + .06, 1.93), (F - .24, 1.635), (F + .06, 1.635)], 'x', .95, 1.245, GREEN, .006); box('Tank_Lid', (.76, 1.262), (CB - .01, F - .50), (1.59, 1.665), GREEN, .012)
 tube('Ladder', bend([(1.27, F - .37, 1.70), (1.27, F - .37, 2.81), (1.27, F - .85, 2.81), (1.27, F - .85, 1.70)], .12), .022)
 for z in (2.17, 2.41): tube(f'Rung_{z}', [(1.27, F - .37, z), (1.27, F - .85, z)], .013, res=1)
 box('Ladder_Foot', (1.24, 1.29), (F - .87, F - .35), (1.745, 1.79), GREEN, .005); tube('Ladder_Axis', [(1.25, F - 1.05, 1.70), (1.25, F - .33, 1.70)], .022); boxes('Ladder_Bearings', [((1.21, 1.275), (y - .025, y + .025), (1.655, 1.73)) for y in (F - 1.02, F - .84, F - .38)], GREEN, .2)
-box('Spare_Carrier', (.76, .84), (F - .72, F - .50), (1.66, 2.80), DARK, .01); lathe('Winch_Drum', [(.03, -.07), (.06, -.06), (.06, .06), (.03, .07)], (1.12, F - 1.15, 1.74), GREEN, 20)
+box('Spare_Carrier', (.76, .84), (F - .72, F - .50), (1.66, 2.80), DARK, .01)
 BF, BR = T['bed']
 for s in (-1, 1):
     n = 'L' if s < 0 else 'R'; X = s * 1.19; box(f'Storage_{s}', (s * .62, X), (-.86, .14), (.98, 1.42), GREEN, .012)
     for i in range(11): prism(f'Storage_Rib_{n}{i}', fillet([(-.80 + i * .0835 + a, z) for a, z in ((0, 1.04), (.045, 1.04), (.045, 1.36), (0, 1.36))], .018, 2), 'x', X, X + s * .010, GREEN, .004)
     boxes(f'Storage_Latch_{n}', [((X, X + s * .028), (y - .014, y + .014), z) for y in (-.72, -.36, 0) for z in ((1.24, 1.385), (.985, 1.045))], GREEN, .2)
     studs('Marker_Box_' + n, [((X, .10, 1.0), (s, 0, 0))], .034, .012, ORANGE, 16)
-lathe('Silencer', [(.02, -.46), (.15, -.44), (.155, -.42), (.155, .30), (.15, .32), (.02, .34)], (-1.0, -.34, .80), GREEN, 32, 'y')
+lathe('Silencer', [(.02, -.46), (.15, -.44), (.155, -.42), (.155, .30), (.15, .32), (.02, .34)], (-1.0, -.34, .80), DARK, 32, 'y')
 tube('Exhaust_Pipe', bend([(-.80, .98, 1.30), (-.92, .84, 1.24), (-.98, .62, .86), (-1.0, .30, .80), (-1.0, -.02, .80)], .12), .055, DARK); lathe('Exhaust_Flex', [(.055, -.10)] + [(.055 + .012 * (i % 2), -.09 + i * .012) for i in range(16)] + [(.055, .10)], (0, 0, 0), DARK, 20, 'z')
 o = bpy.data.objects['Exhaust_Flex']; o.data.transform(Matrix.Translation((-.955, .73, 1.05)) @ Vector((.06, .22, .38)).to_track_quat('Z', 'Y').to_matrix().to_4x4())
-lathe('Exhaust_End', [(.085, -.26), (.085, 0), (.078, 0), (.078, -.26)], (-1.0, -.79, .78), GREEN, 28, 'y', False)
+lathe('Exhaust_End', [(.085, -.26), (.085, 0), (.078, 0), (.078, -.26)], (-1.0, -.79, .78), DARK, 28, 'y', False)
 for s, y in ((1, (-1.32, -.98)), (-1, (-1.75, -1.40)), (1, (-1.75, -1.40))): lathe(f'Air_Tank_{s}{y[0]}', [(.02, y[0]), (.08, y[0] + .015), (.10, y[0] + .05), (.10, y[1] - .05), (.08, y[1] - .015), (.02, y[1])], (s * .62, 0, 1.10), DARK, 24, 'y')
 # ---- bed
-box('Bed_Floor', (-1.22, 1.22), (BR + .03, BF - .03), (1.50, 1.565), GREEN); boxes('Bed_Planks', [((-1.188 + i * .1485, -1.188 + i * .1485 + .143), (BR + .045, BF - .055), (1.56, 1.58)) for i in range(16)], WOOD, 1.2); box('Board_Front', (-1.25, 1.25), (BF - .05, BF), (1.42, 2.53), GREEN); box('Board_Rear', (-1.19, 1.19), (BR, BR + .04), (1.50, 2.32), GREEN)
+box('Bed_Floor', (-1.22, 1.22), (BR + .03, BF - .03), (1.50, 1.565), WOOD); boxes('Bed_Planks', [((-1.188 + i * .1485, -1.188 + i * .1485 + .143), (BR + .045, BF - .055), (1.56, 1.58)) for i in range(16)], WOOD, 1.2); box('Board_Front', (-1.25, 1.25), (BF - .05, BF), (1.42, 2.53), GREEN); box('Board_Rear', (-1.19, 1.19), (BR, BR + .04), (1.50, 2.32), GREEN)
 boxes('Board_Front_Ribs', [((-1.25, 1.25), (BF, BF + .025), (z, z + .05)) for z in (1.42, 1.95, 2.48)] + [((x - .03, x + .03), (BF, BF + .025), (1.47, 2.48)) for x in (-1.22, -.62, 0, .62, 1.22)])
 L = (BF - .06 - BR - .06) / T['panels']
 # pressed side boards: section from the photo side_right, (how far in from the outer face, height)
 PRESS = [(0, 2.32), (0, 2.225), (.006, 2.22), (.006, 2.085), (.024, 2.07), (.024, 1.965), (0, 1.94), (0, 1.86), (.024, 1.835), (.024, 1.60), (0, 1.565), (0, 1.50)]
-def hook(p, d):
-    """lashing eye: plate and nose; d: outwards"""
-    x, y, z = p; e = lambda a, b, c: tuple(sorted((c + a, c + b)))
-    if d[0]: return [((x, x + d[0] * .006), (y - .018, y + .018), (z - .03, z + .03)), ((x, x + d[0] * .032), (y - .005, y + .005), (z - .022, z + .012))]
-    return [((x - .018, x + .018), (y, y + d[1] * .006), (z - .03, z + .03)), ((x - .005, x + .005), (y, y + d[1] * .032), (z - .022, z + .012))]
-
-
 for s in (-1, 1):
-    n = 'L' if s < 0 else 'R'; box('Bed_Beam_' + n, (s * 1.17, s * 1.25), (BR, BF), (1.42, 1.50), GREEN); H = []; hinges = []
+    n = 'L' if s < 0 else 'R'; box('Bed_Beam_' + n, (s * 1.17, s * 1.25), (BR, BF), (1.42, 1.50), GREEN)
     for i in range(T['panels']):
         a = BF - .06 - i * L; b = a - L; y0, y1 = b + .05, a - .03; W = y1 - y0
         prism(f'Board_{n}{i}', [(s * (1.238 - d), z) for d, z in PRESS] + [(s * 1.20, 1.50), (s * 1.20, 2.32)], 'y', y0, y1, GREEN)
         boxes(f'Board_Ends_{n}{i}', [((s * 1.198, s * 1.242), (y, y + .04), (1.498, 2.322)) for y in (y0 - .003, y1 - .037)])
-        for z in (2.02, 1.70):
-            for k in range(7): H += hook((s * 1.214, y0 + W * (k + .5) / 7, z), (s, 0)) if z > 1.8 or 0 < k < 6 else []
-        for y, e in ((y0 + .10, 1), (y1 - .10, -1)): H += [((s * 1.214, s * 1.262), (y - .02, y + .02), (1.685, 1.735)), ((s * 1.250, s * 1.262), (y, y + e * .20), (1.70, 1.722)), ((s * 1.214, s * 1.222), (y - .035, y + .035), (1.62, 1.75))]
-        hinges += [((s * 1.255, y0 + W * k, 1.492), .06) for k in (.12, .5, .88)]
         tube(f'Rail_{n}{i}', bend([(s * 1.2, a - .1, 2.3), (s * 1.2, a - .1, 2.49), (s * 1.2, b + .12, 2.49), (s * 1.2, b + .12, 2.3)], .06), .016); tube(f'Rail_Mid_{n}{i}', [(s * 1.2, (a + b) / 2, 2.32), (s * 1.2, (a + b) / 2, 2.49)], .012, res=1)
         boxes(f'Rail_Foot_{n}{i}', [((s * 1.17, s * 1.23), ((a + b) / 2 - .045, (a + b) / 2 + .045), (2.318, 2.35))], GREEN, .1)
         box(f'Post_{n}{i}', (s * 1.18, s * 1.262), (b - .045, b + .045), (1.36, 2.36), GREEN)
-    box(f'Post_Front_{n}', (s * 1.18, s * 1.262), (BF - .075, BF + .015), (1.36, 2.53), GREEN); boxes('Board_Hooks_' + n, H, GREEN, .1)
-    for k, (c, h) in enumerate(hinges): small(lathe(f'Board_Hinge_{n}{k}', [(.016, -h), (.016, h)], c, DARK, 10, 'y'), .1)
+    box(f'Post_Front_{n}', (s * 1.18, s * 1.262), (BF - .075, BF + .015), (1.36, 2.53), GREEN)
     # below the bed: plate with holes, mudguard with flap
     plate = prism('Subframe_' + n, [(-2.62, 1.42), (-.92, 1.42), (-1.12, 1.27), (-2.40, 1.27)], 'x', s * 1.0, s * 1.012, DARK)
     for y in (-2.32, -2.17, -2.02, -1.50, -1.35, -1.20): cut(plate, prism('t', fillet([(y - .035, 1.29), (y + .035, 1.29), (y + .035, 1.40), (y - .035, 1.40)], .034, 3), 'x', s * .9, s * 1.1), 'DIFFERENCE')
@@ -346,24 +331,23 @@ for x in (-.85, 0, .85): lathe(f'Gate_Hinge_{x}', [(.02, -.07), (.02, .07)], (x,
 for s in (-1, 1):
     n = 'L' if s < 0 else 'R'; X = s * .65; HZ, HY = 2.13, BR + .06
     tube('Gate_Hoop_' + n, [(s * 1.12, BR + .02, 2.30), (s * 1.12, BR + .02, 2.46), (s * 1.09, BR + .02, 2.49), (s * .91, BR + .02, 2.49), (s * .88, BR + .02, 2.46), (s * .88, BR + .02, 2.30)], .016)
-    box('Gate_Reflector_' + n, (s * .93, s * 1.13), (BR + .038, BR + .043), (2.11, 2.15), RED, 0); box('Gate_Latch_' + n, (s * 1.02, s * 1.16), (BR - .035, BR - .015), (1.64, 1.68), GREEN, .006)
+    box('Gate_Reflector_' + n, (s * .93, s * 1.13), (BR + .038, BR + .043), (2.11, 2.15), RED, 0)
     for e in (-1, 1): box(f'Gate_Bracket_{n}{e}', (X + e * .205, X + e * .215), (BR + .04, BR + .085), (1.92, 2.17), DARK, 0)
     point('P_step_' + n.lower(), (X, HY, HZ))
     for i in range(11): box(f'Step_{n}_Bar_{i}', (X - .195 + i * .038, X - .185 + i * .038), (HY - .01, HY + .01), (HZ - .19, HZ - .01), DARK, 0)
     for i, z in enumerate((HZ - .20, HZ - .01)): box(f'Step_{n}_Edge_{i}', (X - .2, X + .2), (HY - .012, HY + .012), (z, z + .012), DARK, 0)
 # outside of the tailgate, from open_26
 prism('Gate_Swage', [(BR - .015, 2.32), (BR - .034, 2.315), (BR - .034, 2.21), (BR - .017, 2.19), (BR - .017, 2.12), (BR - .034, 2.10), (BR - .034, 2.02), (BR - .017, 2.0), (BR - .017, 1.94), (BR - .034, 1.92), (BR - .034, 1.87), (BR - .015, 1.85)], 'x', -1.15, 1.15, GREEN)
-boxes('Gate_Stiffeners', [((x - .03, x + .03), (BR - .05, BR - .012), (1.42, 1.80)) for x in (-.42, .42)] + [((-1.19, 1.19), (BR - .034, BR - .012), (1.50, 1.545))]); boxes('Gate_Hooks', [r for x in (-.80, -.62, -.21, 0, .21, .62, .80) for r in hook((x, BR - .015, 1.68), (0, -1))] + [((s * 1.0 - .11, s * 1.0 + .07), (BR - .06, BR - .045), (1.70, 1.722)) for s in (-1, 1)], DARK, .1)
-RA = T['axles'][-1]; box('Plate_Rear', (-1.10, -.82), (RA - .80, RA - .79), (.99, 1.17), WHITE, 0); box('Plate_Holder', (-1.12, -.80), (RA - .79, RA - .765), (.97, 1.19), DARK, .004)
+boxes('Gate_Stiffeners', [((x - .03, x + .03), (BR - .05, BR - .012), (1.42, 1.80)) for x in (-.42, .42)] + [((-1.19, 1.19), (BR - .034, BR - .012), (1.50, 1.545))])
+RA = T['axles'][-1]; box('Plate_Rear', (-1.12, -.84), (-3.512, -3.502), (.735, .915), WHITE, 0); box('Plate_Holder', (-1.14, -.82), (-3.502, -3.488), (.72, .96), DARK, .004)      # below the carrier of the jerrycans (8399)
 # rear of the frame: cross member, coupling, shackles, couplings for the trailer, marker cross for the convoy light
 YR = BR + .35; box('Rear_Member', (-.62, .62), (YR - .04, YR + .02), (.97, 1.27), DARK, .01); lathe('Tow_Coupling', [(.06, -.16), (.085, -.12), (.085, -.02), (.12, 0), (.12, .06)], (0, YR - .06, 1.08), DARK, 24, 'y')
-for z in (1.02, 1.14): prism(f'Tow_Mouth_{z}', fillet([(-.10, YR - .16), (.10, YR - .16), (.13, YR - .30), (-.13, YR - .30)], .03, 3), 'z_', z - .02, z + .02, DARK, .006)
-lathe('Tow_Pin', [(.025, -.10), (.025, .16), (.04, .16), (.04, .20)], (0, YR - .23, 1.08), DARK, 14, 'z'); tube('Tow_Lever', bend([(.04, YR - .23, 1.25), (.16, YR - .23, 1.28), (.24, YR - .25, 1.24)], .04), .010, DARK, res=1)
 for s in (-1, 1):
     n = 'L' if s < 0 else 'R'; prism('Rear_Bracket_' + n, [(YR - .09, 1.27), (YR - .09, 1.10), (YR - .04, .97), (YR + .30, .97), (YR + .30, 1.27)], 'x', s * .46, s * .50, DARK, .006); tube('Rear_Shackle_' + n, bend([(s * .53, YR - .05, 1.05), (s * .53, YR - .15, 1.0), (s * .43, YR - .15, 1.0), (s * .43, YR - .05, 1.05)], .04), .014, DARK, res=1)
     lathe('Rear_Reflector_Low_' + n, [(.035, 0), (.035, .012), (.005, .014)], (s * .60, YR - .052, .93), RED, 16, 'y')
 for x, z in ((-.25, 1.20), (.25, 1.20), (.33, 1.12)): lathe(f'Air_Coupling_{x}', [(.035, -.05), (.035, 0), (.025, 0)], (x, YR - .04, z), RED if x > .3 else DARK, 14, 'y')
-lathe('Convoy_Plate', [(.11, -.004), (.11, .004)], (-.27, YR - .06, .82), WHITE, 28, 'y'); boxes('Convoy_Cross', [((-.27 - a, -.27 + a), (YR - .068, YR - .063), (.82 - b, .82 + b)) for a, b in ((.105, .018), (.018, .105))], BLACK, .15); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
+lathe('Convoy_Plate', [(.11, -.004), (.11, .004)], (-.27, YR - .06, .82), GREEN, 28, 'y'); boxes('Convoy_Cross', [((-.27 - a, -.27 + a), (YR - .068, YR - .063), (.82 - b, .82 + b)) for a, b in ((.105, .030), (.030, .105))], WHITE, .15); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
+exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = 7, .68, 2.03
 for s in (-1, 1):
@@ -423,7 +407,7 @@ for e in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
 sc.render.resolution_x, sc.render.resolution_y = 1000, 560; os.makedirs(os.path.join(HERE, 'renders'), exist_ok=True)
 for n, p, t, lens in (('front', (-6.5, 9.5, 2.2), (0, .1, 1.45), 45), ('rear', (6.5, -10, 2.6), (0, -.2, 1.5), 45), ('right', (17, -.3, 1.6), (0, -.35, 1.6), 62), ('left', (-17, -.3, 1.6), (0, -.35, 1.6), 62)):
     cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', n + ('_open' if OPEN else '') + '.png'); bpy.ops.render.render(write_still=True)
-for n, p, t, lens in (('close_front', (-3.0, 7.0, 1.7), (-.3, 3.3, 1.55), 40), ('close_left', (-5.2, 3.0, 1.7), (-1.0, 1.75, 1.55), 40), ('close_right', (4.6, 3.6, 2.1), (1.0, 1.9, 1.75), 38), ('close_bed', (5.0, -1.2, 1.5), (1.0, -1.9, 1.4), 38), ('close_rear', (-1.9, -8.0, 1.5), (-.1, -4.0, 1.35), 42), ('close_under', (-3.6, .6, .55), (-.4, -1.4, .95), 32)):
+for n, p, t, lens in (('close_front', (-3.0, 7.0, 1.7), (-.3, 3.3, 1.55), 40), ('close_left', (-5.2, 3.0, 1.7), (-1.0, 1.75, 1.55), 40), ('close_right', (4.6, 3.6, 2.1), (1.0, 1.9, 1.75), 38), ('close_bed', (5.0, -1.2, 1.5), (1.0, -1.9, 1.4), 38), ('close_rear', (-1.9, -8.0, 1.5), (-.1, -4.0, 1.35), 42), ('close_roof', (-1.9, .4, 4.1), (0, 2.3, 2.75), 32), ('close_tank', (3.6, .3, 2.0), (1.1, .85, 1.35), 36), ('close_cans', (3.4, -4.4, 1.7), (1.1, -3.6, 1.45), 34), ('close_left_rear', (-3.6, -4.2, 1.5), (-1.1, -3.1, 1.3), 34), ('close_battery', (-3.2, 1.0, 1.4), (-1.1, 1.5, 1.15), 34), ('close_latch', (2.3, -4.1, 1.95), (1.2, -3.9, 1.72), 40), ('close_under', (-3.6, .6, .55), (-.4, -1.4, .95), 32)):
     cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', n + '.png'); bpy.ops.render.render(write_still=True)
 cam.location = (-1.6, 4.9, 2.7); cam.data.lens = 30; cam.rotation_euler = (Vector((-.2, 2.9, 1.8)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', 'cab.png')
 for o in col.objects:

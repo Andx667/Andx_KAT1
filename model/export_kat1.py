@@ -29,7 +29,7 @@ SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT
 SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat'); PAINT = 40
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
-GREEN = re.compile(r'(Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle)'); PLAIN = bpy.data.materials.new('Paint_Plain')
+GREEN = re.compile(r'(Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)'); PLAIN = bpy.data.materials.new('Paint_Plain')
 
 
 def asset(o):
@@ -188,8 +188,8 @@ for n, r in PARTS.items():
     b = 'v_tailgate' if n == 'Bed_Rear' else 'v_body'; cube('UCX_' + n, *r, C, A, b, 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, b, 'FireGeo')
 collider('UTM_FG_Cab', tri(raw(['Cab'])), C, A, 'v_body', 'FireGeo')
 for s, b in SIDE.items(): cube('UCX_FG_Door_' + s, *bb('Door_' + s), C, A, b, 'FireGeo')
-# names the damage zones look up; tank and battery are guesses
-for n, x, y, z, g in (('Engine', *bb('Engine'), 'engine_0B9EB7B9C8DCC6A5'), ('Gearbox', *bb('Gearbox'), 'differential_427C6C77966E41CB'), ('FuelTank', (.75, 1.2), (F - 1.2, F - .6), (1.0, 1.5), 'fuel_tank_2E934203697527B6'), ('Battery', (-1.1, -.7), (-.2, .1), (1.02, 1.3), 'vehicle_battery_5D38201F93B9DE65')):
+# names the damage zones look up; the size of the tank is a guess
+for n, x, y, z, g in (('Engine', *bb('Engine'), 'engine_0B9EB7B9C8DCC6A5'), ('Gearbox', *bb('Gearbox'), 'differential_427C6C77966E41CB'), ('FuelTank', (.75, 1.2), (F - 1.2, F - .6), (1.0, 1.5), 'fuel_tank_2E934203697527B6'), ('Battery', (-1.18, -.80), (F - 1.18, F - .80), (.98, 1.55), 'vehicle_battery_5D38201F93B9DE65')):
     cube('UCX_FG_' + n, x, y, z, C, A, 'v_body', 'FireGeo', g)
 for i, y in enumerate(AXLES, 1):
     for s, side in ((-1, 'l'), (1, 'r')): cube(f'UCX_MT_wheel_{side}0{i}', (s * (TX - .18), s * (TX + .18)), (y - .45, y + .45), (0.02, 1.2), C, A, 'v_body', 'MineTrigger', 'rubber_tire_8F1BCCA995D7FA4B')
