@@ -10,8 +10,22 @@ from enf import A, CARGO_IDS, CORE, I, MAN, MATERIAL, P, PILOT_IDS, ROOT, animat
 
 FACTION = "BWAR"      # Bundeswehr of the Bundeswehr Mod
 CREW = '"{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"'
-BODY = MAN["KAT1_Body"]
-RADIUS, AXLES = MAN["wheel"]["radius"], MAN["wheel"]["axles"]
+RADIUS = MAN["wheel"]["radius"]
+
+
+class Truck:
+    """what differs between the types. key: start of the names of its models; load: kg on one wheel of each axle, without the wheel; spring = load / travel down, dampers about a quarter of critical"""
+    def __init__(self, key, name, axles, **data):
+        self.__dict__.update(data, key=key, name=name, axles=axles, body=MAN[key + "_Body"])
+
+    def part(self, name):
+        """name of a model: its own, or the one of the 5 t"""
+        return f"{self.key}_{name}" if f"{self.key}_{name}" in MAN else "KAT1_" + name
+
+
+# 5 t: 188 kW from the source; 7 t: 320 PS from the source, whose 253 kW do not fit to it (taken as 235). Speeds of the engine, torque and ratios are estimates: 90 km/h at 2650 rpm in the last gear. Mass with crew and fuel, sources 9.15 to 9.6 t and 11.3 to 11.7 t
+TRUCKS = [Truck("KAT1", "MAN KAT1 5 t", MAN["wheel"]["axles"], base="KAT1_Base", file="KAT1_5t", mass=9600, kw=188, torque=820, inertia=1.9, clutch=1800, spring=(210, 151), damper=((9500, 14000), (7500, 11000)), sway=(12000, 8000), share=(0.5, 0.5), plate=-3.53, length=8.6, fuel=45),
+          Truck("KAT1_7t", "MAN KAT1 7 t", MAN["7t"]["axles"], base="KAT1_7t_Base", file="KAT1_7t", mass=11750, kw=235, torque=1080, inertia=2.2, clutch=2400, spring=(209, 113, 113), damper=((9500, 14000), (5600, 8200), (5600, 8200)), sway=(12000, 6000, 6000), share=(0.4, 0.3, 0.3), plate=-3.77, length=9.2, fuel=55)]
 
 
 # ---------------------------------------------------------------- textures of model/make_textures.py
@@ -49,7 +63,7 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Gear"):
+for s in ("Truck", "Truck7", "Gear"):
     MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), 0.2, 0.25, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
 CABIN = dict(DisableInteriorProbes=0, DisablePriorityProbes=0)      # lit by the probe of the cabin, needs BOXVOL_Cabin in the model
@@ -94,9 +108,9 @@ class Andx_KAT1SignTable
 		s_mMaterials = new map<string, ResourceName>();
 """ + "".join(f"\t\ts_mMaterials.Insert(\"{k}\", {ref(p)});\n" for k, p in SIGN.items()) + "\t}\n}")
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
-XOB = {n: model("KAT1_" + n) for n in ("Body", "Wheel", "Canvas", "Benches", "Mount", "MG3", "Hatch")}
+XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch)", n)}
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
-LIGHTS = {n[len("KAT1_Light_"):]: model(n, "Lights") for n in MAN if n.startswith("KAT1_Light_")}
+LIGHTS = {n: model(n, "Lights") for n in MAN if "_Light_" in n}
 
 # ---------------------------------------------------------------- moving parts driven by a signal: bone, kind, axis (0 right, 1 up, 2 forward), range, seconds
 MOVES = {"Door_L": ("v_door_l01", "Rotation", 1, 75, 0.7), "Door_R": ("v_door_r01", "Rotation", 1, -75, 0.7),
@@ -109,7 +123,8 @@ PAP = {n: animation(n, *v, XOB["Body"], "Tailgate" if n.startswith("Step") else 
 STEERING = '"{84561BB9FB6B180F}anims/proc/steering_wheel_placeholder.pap"'      # turns the wheel six times as far as the tyres
 SUSPENSION, ROLL = '"{FEFBB47B33FB500F}anims/proc/wheel_suspension.pap"', '"{21E337B6F88155D7}anims/proc/wheel.pap"'
 PROCS = [proc(s + "01", SUSPENSION, [f"v_wheel_{s}01", f"v_suspension_{s}01", f"v_rotator_{s}01"]) for s in "lr"]
-PROCS += [proc(f"{s}0{i}", ROLL, [f"v_wheel_{s}0{i}"]) for i in range(2, len(AXLES) + 1) for s in "lr"] + [proc(n, ref(PAP[n]), [v[0]]) for n, v in MOVES.items()]
+PROCS += [proc(f"{s}0{i}", ROLL, [f"v_wheel_{s}0{i}"]) for i in (2,) for s in "lr"] + [proc(n, ref(PAP[n]), [v[0]]) for n, v in MOVES.items()]
+ROLL3 = [proc(f"{s}03", ROLL, [f"v_wheel_{s}03"]) for s in "lr"]      # three axles
 PROCS.append(proc("steering", STEERING, ["v_steering_wheel"]))
 
 # ---------------------------------------------------------------- parts
@@ -131,18 +146,18 @@ WHEEL = prefab("KAT1_wheel", "VehParts", f'''GenericEntity : "{{8DB4EEC64B2C8A08
   }}
  }}
 }}''')
-CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
+CANVAS7, CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
  ID "@ID@"
  components {{
   MeshObject {I(n + "mesh")} {{
-   Object {ref(XOB[n.capitalize()])}
+   Object {ref(XOB[n.replace("canvas", "Canvas").replace("hatch", "Hatch")])}
   }}
   Hierarchy {I(n + "hierarchy")} {{
   }}
  }}
-}}''') for n in ("canvas", "hatch"))
+}}''') for n in ("7t_canvas", "canvas", "hatch"))
 
-SURFACE = {n: prefab(f"KAT1_ES_{n}", "Lights", f'''GameEntity : "{{A50B7F75B249F351}}{CORE}Lights/VehicleEmissiveSurface_Base.et" {{
+SURFACE = {n: prefab(n.replace("Light", "ES"), "Lights", f'''GameEntity : "{{A50B7F75B249F351}}{CORE}Lights/VehicleEmissiveSurface_Base.et" {{
  ID "@ID@"
  components {{
   MeshObject "{{54DEF48745980A1F}}" {{
@@ -153,7 +168,7 @@ SURFACE = {n: prefab(f"KAT1_ES_{n}", "Lights", f'''GameEntity : "{{A50B7F75B249F
 
 # ---------------------------------------------------------------- lights
 def light(key, conf, lamp, angles, sound=False):
-    x, y, z = MAN["KAT1_Light_" + lamp]["centre"]
+    x, y, z = MAN[TRUCK.part("Light_" + lamp)]["centre"]
     clicks = '\n m_sLightOnEventName "SOUND_TURNSIGNAL_ON"\n m_sLightOffEventName "SOUND_TURNSIGNAL_OFF"' if sound else ""
     return f'''SCR_LightSlot {I("light" + key)} : "{conf}" {{
  LightPositionInfo EntitySlotInfo {I("lightpos" + key)} {{
@@ -166,14 +181,20 @@ def light(key, conf, lamp, angles, sound=False):
 
 HEAD, HIGH, REAR, BRAKE = (f"{{{g}}}{CORE}Lights/Light_{n}.conf" for g, n in (("89853FD0B72E39A1", "Head"), ("FCCBB28A48232EE4", "HiBeam"), ("88DADCB91DCE5E4A", "Rear"), ("3F796555FD10152A", "Brake")))
 HAZARD = {"L": f"{{2F2322478D3C2660}}{CORE}Lights/Light_HazardLeft.conf", "R": f"{{40762EC709F75183}}{CORE}Lights/Light_HazardRight.conf"}
-light_slots, surfaces = [], []
-for s, yaw in (("L", -3), ("R", 3)):
-    light_slots += [light("low" + s, HEAD, "Head_" + s, f"-22 {yaw} 0"), light("high" + s, HIGH, "Head_" + s, f"-10 {yaw / 2} 0"), light("rear" + s, REAR, "Rear_" + s, "0 180 0"), light("brake" + s, BRAKE, "Rear_" + s, "0 180 0"),
-                    light("indF" + s, HAZARD[s], "Indicator_F" + s, "0 0 0", s == "L"), light("indR" + s, HAZARD[s], "Indicator_R" + s, "0 180 0")]
-for n in SURFACE:      # light types: 2 low, 16 rear, 64 brake, 256 hazard and indicator, 512 high
-    kind, on = {"Head": (514, 120), "Rear": (82, 30), "Indicator": (256, 15)}[n.split("_")[0]]
-    side = f"\n LightSide {int(n.endswith('R'))}" if n.startswith("Indicator") else ""
-    surfaces.append(f"SCR_EmissiveLightSurfaceSlot Light_{n} {{\n Prefab {ref(SURFACE[n])}\n RegisterDamage 1\n LightType {kind}{side}\n EmissiveOnMultiplier {on}\n}}")
+
+
+def lamps():
+    light_slots, surfaces = [], []
+    for s, yaw in (("L", -3), ("R", 3)):
+        light_slots += [light("low" + s, HEAD, "Head_" + s, f"-22 {yaw} 0"), light("high" + s, HIGH, "Head_" + s, f"-10 {yaw / 2} 0"), light("rear" + s, REAR, "Rear_" + s, "0 180 0"), light("brake" + s, BRAKE, "Rear_" + s, "0 180 0"),
+                        light("indF" + s, HAZARD[s], "Indicator_F" + s, "0 0 0", s == "L"), light("indR" + s, HAZARD[s], "Indicator_R" + s, "0 180 0")]
+    for n in ("Head_L", "Head_R", "Indicator_FL", "Indicator_FR", "Indicator_RL", "Indicator_RR", "Rear_L", "Rear_R"):      # light types: 2 low, 16 rear, 64 brake, 256 hazard and indicator, 512 high
+        kind, on = {"Head": (514, 120), "Rear": (82, 30), "Indicator": (256, 15)}[n.split("_")[0]]
+        side = f"\n LightSide {int(n.endswith('R'))}" if n.startswith("Indicator") else ""
+        surfaces.append(f"SCR_EmissiveLightSurfaceSlot Light_{n} {{\n Prefab {ref(SURFACE[TRUCK.part("Light_" + n)])}\n RegisterDamage 1\n LightType {kind}{side}\n EmissiveOnMultiplier {on}\n}}")
+    return nl.join(light_slots), nl.join(surfaces)
+
+
 LIGHT_ACTIONS = [      # own classes: the game offers them to the whole crew
     game_action("Andx_KAT1LightsAction", "lights", f'"{{543FB4FCD60B1B36}}{CORE}Lights/UA_Lights.conf"', ["light_switch"]), game_action("Andx_KAT1HighBeamAction", "highbeam", f'"{{0B4038621E89171C}}{CORE}Lights/UA_HiBeam.conf"', ["light_switch"]),
     game_action("Andx_KAT1HazardAction", "hazard", f'"{{89078886B54A5AED}}{CORE}Lights/UA_Hazard.conf"', ["light_hazard"], "\n m_eLightType Hazard"),
@@ -230,12 +251,15 @@ def cargo(key, bone, idle, seat, label):
 }}'''
 
 
-CONTEXTS = [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.55", 0.7, "0 90 0"),
-            context("door_l01_int", "v_door_l01", "0.1 0.1 -0.5", 0.35, "0 90 0"), context("door_r01_int", "v_door_r01", "-0.1 0.1 -0.5", 0.35, "0 -90 0"),
-            *(context(p, p, "0 0.15 0.1", 0.3) for p in ("driver_idle", "passenger_m_idle", "passenger_r_idle")),
-            context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12),
-            context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", "-0.98 -0.175 -3.53", 0.35, "0 180 0"),
-            *(context("tailgate_" + s, "v_body", f"{x} 0.62 {BODY['bones']['v_tailgate'][1]}", 0.35) for s, x in (("l", -1.1), ("r", 1.1)))]
+def contexts():
+    return [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.55", 0.7, "0 90 0"),
+                context("door_l01_int", "v_door_l01", "0.1 0.1 -0.5", 0.35, "0 90 0"), context("door_r01_int", "v_door_r01", "-0.1 0.1 -0.5", 0.35, "0 -90 0"),
+                *(context(p, p, "0 0.15 0.1", 0.3) for p in ("driver_idle", "passenger_m_idle", "passenger_r_idle")),
+                context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12),
+                context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", f"-0.98 -0.175 {TRUCK.plate}", 0.35, "0 180 0"),
+                *(context("tailgate_" + s, "v_body", f"{x} 0.62 {TRUCK.body['bones']['v_tailgate'][1]}", 0.35) for s, x in (("l", -1.1), ("r", 1.1)))]
+
+
 ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{CORE}Configs/Actions/EngineOnAction.conf"'), game_action("SCR_EngineAction", "engineoff", f'"{{B67160046438840C}}{CORE}Configs/Actions/EngineOffAction.conf"'),
            f'''Andx_KAT1SignalAction {I("acttailgate")} {{
  ParentContextList {{
@@ -253,8 +277,10 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
 }}''' for on in (1, 0))]
 
 # ---------------------------------------------------------------- benches in the bed: seats as in the game's Ural 4320, people climb in and out at the tailgate
-TROOPS = sorted(p[len("passenger_"):-len("_idle")] for p in MAN["KAT1_Benches"]["points"] if p.endswith("_idle"))
-POSES = {"l": (2, 6, 7, 8, 9, 6, 7), "r": (7, 9, 3, 9, 3, 8, 9)}      # sitting poses of the Ural's seats
+def troops(key): return sorted(p[len("passenger_"):-len("_idle")] for p in MAN[key + "_Benches"]["points"] if p.endswith("_idle"))
+
+
+POSES = {"l": (2, 6, 7, 8, 9, 6, 7, 8), "r": (7, 9, 3, 9, 3, 8, 9, 3)}      # sitting poses of the Ural's seats
 
 
 def troop(seat):
@@ -297,11 +323,13 @@ def rear_door(side, index):
 }}'''
 
 
-BENCHES = prefab("KAT1_benches", "VehParts", f'''GenericEntity : "{{278E487E19D82680}}{CORE}Vehicle_Cargo_Base.et" {{
+def benches(key):
+    seats = troops(key)
+    return prefab(key + "_benches", "VehParts", f'''GenericEntity : "{{278E487E19D82680}}{CORE}Vehicle_Cargo_Base.et" {{
  ID "@ID@"
  components {{
   MeshObject "{{4B42E716914465B9}}" {{
-   Object {ref(XOB["Benches"])}
+   Object {ref(XOB[(key + "_Benches")[5:]])}
   }}
   SCR_BaseCompartmentManagerComponent "{{2CD4A765A7D52986}}" {{
    DoorInfoList {{
@@ -309,12 +337,12 @@ BENCHES = prefab("KAT1_benches", "VehParts", f'''GenericEntity : "{{278E487E19D8
 {indent(rear_door("l", 3), 4)}
    }}
    CompartmentSlots {{
-{indent(nl.join(troop(s) for s in TROOPS), 4)}
+{indent(nl.join(troop(s) for s in seats), 4)}
    }}
   }}
   ActionsManagerComponent "{{2CD4A765B4482F53}}" {{
    ActionContexts {{
-{indent(nl.join([context("door_rear", "door_rear", "0 0 0", 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", "0 0.05 0", 0.3) for s in TROOPS)]), 4)}
+{indent(nl.join([context("door_rear", "door_rear", "0 0 0", 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", "0 0.05 0", 0.3) for s in seats)]), 4)}
    }}
    additionalActions {{
 {indent(game_action("SCR_OpenVehicleStorageAction", "storage", f'"{{4758882BA3638A5D}}{CORE}Configs/Actions/OpenVehicleStorageAction.conf"', ["door_rear"], chr(10) + ' "Sort Priority" 16'), 4)}
@@ -332,8 +360,10 @@ BENCHES = prefab("KAT1_benches", "VehParts", f'''GenericEntity : "{{278E487E19D8
  }}
 }}''')
 
+BENCHES = {k.key: benches(k.key) for k in TRUCKS}
+
 # ---------------------------------------------------------------- wheels and axles. Axles must use the engine's own IDs for the first two, or the empty default ones stop the simulation
-AXLE_IDS = "4D8B26DF957A8E1C", "4D8B26DF8CF2F3D8"
+AXLE_IDS = "4D8B26DF957A8E1C", "4D8B26DF8CF2F3D8", guid("axle3")
 
 
 def wheel(side, i):
@@ -361,12 +391,12 @@ def axle(i):
    PivotID "v_rotator_l01"
   }}
  }}''' if front else ""
-    # chosen so that the empty truck stands as in the model: spring = load of the wheel without its own mass / travel down. Dampers about a quarter of critical
+    # springs chosen so that the empty truck stands as in the model
     return f'''Axle "{{{AXLE_IDS[i]}}}" {{
- TorqueShare 0.5
+ TorqueShare {TRUCK.share[i]}
  HasHandbrake {int(not front)}
  Differential Differential Diff_0{n} {{
-  Parent "Diff_Centre"
+  Parent "{"Diff_Rear" if i and len(TRUCK.axles) > 2 else "Diff_Centre"}"
   Type LSD
   Ratio {FINAL_DRIVE}
   Strength 0.6
@@ -376,9 +406,9 @@ def axle(i):
  {steering}
  Suspension Suspension {I(f"susp{i}")} {{
   MaxSteeringAngle {33 if front else 0}
-  SpringRate {(210, 151)[i]}
-  CompressionDamper {(9500, 7500)[i]}
-  RelaxationDamper {(14000, 11000)[i]}
+  SpringRate {TRUCK.spring[i]}
+  CompressionDamper {TRUCK.damper[i][0]}
+  RelaxationDamper {TRUCK.damper[i][1]}
   MaxTravelUp 0.18
   MaxTravelDown 0.12
  }}
@@ -391,7 +421,7 @@ def axle(i):
  Tyre Tyre {I(f"tyre{i}")} : "{{753E4702500A4043}}{CORE}Configs/VehicleSimulationTire_Truck_Offroad.conf" {{
  }}
  Swaybar Swaybar {I(f"swaybar{i}")} {{
-  Stiffness {(12000, 8000)[i]}
+  Stiffness {TRUCK.sway[i]}
  }}
  WheelPositions {{
   WheelPosition Wheel_L0{n} {{
@@ -404,11 +434,11 @@ def axle(i):
 }}'''
 
 
-# 188 kW from the source; the speeds of the engine, torque and ratios are estimates: 90 km/h at 2650 rpm in the last gear
 FINAL_DRIVE = 7.0
 GEARS = "6.9 4.1 2.6 1.7 1.25 1"
-MASS = 9600      # empty weight with crew and fuel, source 9.15 to 9.6 t
-WHEEL_SOUNDS = (("L_01", "l01", "{58B4EAD8230C865B}", "l_1"), ("R_01", "r01", "{18D4C82EFFAAFD6D}", "r_1"), ("L_02", "l02", "{C1AA53413EEBB7CB}", "l_2"), ("R_02", "r02", "{81CA71B7E24DCCFD}", "r_2"))
+WHEEL_SOUNDS = (("L_01", "l01", "{58B4EAD8230C865B}", "l_1"), ("R_01", "r01", "{18D4C82EFFAAFD6D}", "r_1"), ("L_02", "l02", "{C1AA53413EEBB7CB}", "l_2"), ("R_02", "r02", "{81CA71B7E24DCCFD}", "r_2"))      # only four, also on three axles, as on the game's Ural
+
+
 sounds = nl.join(f'''VehicleWheelSound {n} {{
  Filename "{g}Sounds/Vehicles/_SharedData/Wheels/Vehicles_Truck_Wheel_{f}.acp"
  SoundPoint PointInfo {I("wheelsound" + n)} {{
@@ -422,9 +452,33 @@ zones = nl.join(f'''{k} : "{g}{CORE}Configs/HitZones/{c}.conf" {{
   "UCX_FG_{b}"
  }}
 }}''' for k, g, c, b in HIT)
-slots = nl.join(wheel(s, i) for i in range(1, len(AXLES) + 1) for s in "LR")
 
-BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_Truck_Base.et" {{
+def base():
+    slots, (light_slots, surfaces), axles = nl.join(wheel(s, i) for i in range(1, len(TRUCK.axles) + 1) for s in "LR"), lamps(), len(TRUCK.axles)
+    centre = '''Differential Diff_Centre {
+ Parent "Gearbox"
+ Type LSD
+ Ratio 1
+ Strength 0.8
+ Output0 "Diff_01"
+ Output1 "Diff_02"
+}''' if axles == 2 else '''Differential Diff_Centre {
+ Parent "Gearbox"
+ Type LSD
+ Ratio 1
+ Strength 0.8
+ Output0 "Diff_01"
+ Output1 "Diff_Rear"
+}
+Differential Diff_Rear {
+ Parent "Diff_Centre"
+ Type LSD
+ Ratio 1
+ Strength 0.8
+ Output0 "Diff_02"
+ Output1 "Diff_03"
+}'''
+    return prefab(TRUCK.base, "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_Truck_Base.et" {{
  ID "@ID@"
  components {{
   SCR_VehicleSoundComponent "{{55C2E66AD4EF2CA6}}" {{
@@ -451,10 +505,10 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
   }}
   BaseLightManagerComponent "{{51E210F17D2534F7}}" {{
    LightSlots {{
-{indent(nl.join(light_slots), 4)}
+{indent(light_slots, 4)}
    }}
    EmissiveSurfaceSlots {{
-{indent(nl.join(surfaces), 4)}
+{indent(surfaces, 4)}
    }}
    LightAction {{
 {indent(nl.join(LIGHT_ACTIONS), 4)}
@@ -467,10 +521,10 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
    }}
   }}
   MeshObject "{{51DAA09FEFBFC0E7}}" {{
-   Object {ref(XOB["Body"])}
+   Object {ref(XOB[(TRUCK.key + "_Body")[5:]])}
   }}
   RigidBody "{{51DAA09FECF52BBF}}" {{
-   Mass {MASS}
+   Mass {TRUCK.mass}
   }}
   SCR_BaseCompartmentManagerComponent "{{20FB66C5DCB8DF72}}" {{
    DoorInfoList {{
@@ -494,7 +548,7 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
   }}
   SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
    m_UIInfo SCR_EditableVehicleUIInfo "{{5298E609432D192D}}" {{
-    Name "MAN KAT1 5 t"
+    Name "{TRUCK.name}"
     Icon "{{9EBE212C91B36BBE}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck.edds"
     m_sFaction "{FACTION}"
     m_aAuthoredLabels + {{
@@ -525,7 +579,7 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
    ParametersCollection {{
     FlattenGrassParametersObject "{{55FCDD804A371EA5}}" {{
      SizeX 3.6
-     SizeZ 8.6
+     SizeZ {TRUCK.length}
     }}
    }}
   }}
@@ -552,7 +606,7 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
    m_fMaxWeight 5000
   }}
   SCR_FuelConsumptionComponent "{{512CC5B0F07DA8F9}}" {{
-   m_fFuelConsumption 45
+   m_fFuelConsumption {TRUCK.fuel}
    m_fFuelConsumptionIdle 1.8
   }}
   SCR_FuelManagerComponent "{{5622A70CD78A9E2C}}" {{
@@ -577,9 +631,9 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
   VehicleWheeledSimulation "{{731B26FCA2F19855}}" {{
    Simulation Wheeled "{{4D8B26DEA5F25978}}" {{
     Engine Engine Engine {{
-     Inertia 1.9
-     MaxPower 188
-     MaxTorque 820
+     Inertia {TRUCK.inertia}
+     MaxPower {TRUCK.kw}
+     MaxTorque {TRUCK.torque}
      RpmMaxPower 2500
      RpmMaxTorque 1600
      Steepness 20
@@ -588,7 +642,7 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
      Output "Clutch"
     }}
     Clutch Clutch Clutch {{
-     MaxClutchTorque 1800
+     MaxClutchTorque {TRUCK.clutch}
      Output "Gearbox"
     }}
     Gearbox Gearbox Gearbox {{
@@ -599,20 +653,13 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
      Output "Diff_Centre"
     }}
     Differentials {{
-     Differential Diff_Centre {{
-      Parent "Gearbox"
-      Type LSD
-      Ratio 1
-      Strength 0.8
-      Output0 "Diff_01"
-      Output1 "Diff_02"
-     }}
+{indent(centre, 5)}
     }}
     Axles {{
-{indent(nl.join(axle(i) for i in range(len(AXLES))), 5)}
+{indent(nl.join(axle(i) for i in range(axles)), 5)}
     }}
     TyreModel Pacejka2002 {I("pacejka")} : "{{3A2522678B881097}}{CORE}Configs/Pacejka/Pacejka2002_Truck_80s.conf" {{
-     NominalLoad {MASS * 9.81 / 4:.0f}
+     NominalLoad {TRUCK.mass * 9.81 / axles / 2:.0f}
      NominalRadius {RADIUS}
     }}
    }}
@@ -638,7 +685,7 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
   }}
   CarProcAnimComponent "{{A201E6A6F82F2CDA}}" {{
    Parameters {{
-{indent(nl.join(PROCS), 4)}
+{indent(nl.join(PROCS + ROLL3 * (axles > 2)), 4)}
    }}
   }}
   Andx_KAT1MarkingsComponent {I("markings")} {{
@@ -673,7 +720,7 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
     RegisteringComponentSlotInfo Cargo {{
      PivotID "v_root"
      MergePhysics 1
-     Prefab {ref(BENCHES)}
+     Prefab {ref(BENCHES[TRUCK.key])}
      DisablePhysicsInteraction 1
      RegisterActions 1
      RegisterDamage 1
@@ -684,7 +731,7 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
   }}
   ActionsManagerComponent "{{C97BE5489221AE18}}" {{
    ActionContexts {{
-{indent(nl.join(CONTEXTS), 4)}
+{indent(nl.join(contexts()), 4)}
    }}
    additionalActions {{
     SCR_ToggleHandbrakeAction "{{60DE778F7045386D}}" : "{{42CDFCACBE35291A}}{CORE}Configs/ToggleHandBrakeFromInsideAction.conf" {{
@@ -695,6 +742,12 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
   }}
  }}
 }}''')
+
+
+BASE = {}
+for TRUCK in TRUCKS:
+    BASE[TRUCK.key] = base()
+
 # ---------------------------------------------------------------- MG3 on the ring over the hatch. The ring turns with the gunner like the one of the game's HMMWV, the gunner's pose is that of the PKM on the UAZ-469: both only referenced
 GROUND = -2.9      # below the ring
 
@@ -960,12 +1013,13 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
 
 
 # ---------------------------------------------------------------- versions
-def variant(name, title, canvas=False, gun=False):
+def variant(truck, canvas=False, gun=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
+    more = ["canvas"] * canvas + ["MG3"] * gun; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})" if more else "")
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
-    slots = [slot("EntitySlotInfo", "Canvas", CANVAS)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun
     middle = "" if gun else f'''  SCR_BaseCompartmentManagerComponent "{{20FB66C5DCB8DF72}}" {{
    CompartmentSlots {{
 {indent(cargo("Passenger_m01", "r01", "passenger_m_idle", 4, "Passenger, middle"), 4)}
@@ -996,7 +1050,7 @@ def variant(name, title, canvas=False, gun=False):
    }}
   }}
 ''' if slots else ""
-    return prefab(name, "", f'''Vehicle : {ref(BASE)} {{
+    return prefab(name, "", f'''Vehicle : {ref(BASE[truck.key])} {{
  ID "@ID@"
  components {{
 {middle}  SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
@@ -1008,8 +1062,7 @@ def variant(name, title, canvas=False, gun=False):
 }}''')
 
 
-VARIANTS = [variant("KAT1_5t", "MAN KAT1 5 t"), variant("KAT1_5t_canvas", "MAN KAT1 5 t (canvas)", canvas=True),
-            variant("KAT1_5t_MG3", "MAN KAT1 5 t (MG3)", gun=True), variant("KAT1_5t_canvas_MG3", "MAN KAT1 5 t (canvas, MG3)", canvas=True, gun=True)]
+VARIANTS = [variant(k, *v) for k in TRUCKS for v in ((False, False), (True, False), (False, True), (True, True))]
 
 # ---------------------------------------------------------------- saved games: one more line in the game's list for cars (same path and ID = change). Vehicles without this component skip it
 SAVE = "Configs/Systems/Persistence/Configuration/Vehicle/Car.conf"

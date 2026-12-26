@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "190FCD3921481C26"
+ components {
+  MeshObject "{1E025CA4B0567CC8}" {
+   Object "{590F99A9A5480734}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Canvas.xob"
+  }
+  Hierarchy "{E42223507B0AB880}" {
+  }
+ }
+}

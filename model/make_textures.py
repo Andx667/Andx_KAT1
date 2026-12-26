@@ -1,4 +1,4 @@
-"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Gear] [Cab] [Dials]     (nothing named: all, one after the other)
+"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Truck7] [Gear] [Cab] [Dials]     (nothing named: all, one after the other)
 Paint: KAT1_Paint_Flecktarn_BCR, the traced camouflage for the first UV set (layout in camo_pattern.py), and KAT1_Paint_NMO, its fine grain.
 Dials: instruments and labels of the cab.
 Truck, Gear, Cab: from the baked maps of bake_surface.py, second UV set: _BCR colour + roughness of the plain-colour parts, _NMO normals, metal, shading, _Metal_NMO only the metal, _MCR tint of painted parts (grey = no change),
@@ -7,7 +7,7 @@ import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True; import camo_pattern as CP
-Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Gear', 'Cab', 'Dials']
+Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Truck7', 'Gear', 'Cab', 'Dials']
 fx = np.fft.fftfreq(T, 1 / T)[:, None]; fy = np.fft.rfftfreq(T, 1 / T)[None]; R = np.hypot(fx, fy)
 
 

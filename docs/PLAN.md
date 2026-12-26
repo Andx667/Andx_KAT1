@@ -17,7 +17,9 @@
 7. [x] Functions: MG3, number plates with tape, tactical signs (below)
    - Later, optional: winch (type 461)
    - Later: working mirrors (wish of 2026-12-26, also for the Fennek). Not looked into yet: what a live picture per mirror costs in performance
-8. [ ] **Next:** test on a server, guide, Workshop texts
+8. [x] 7 t, type 452 (below)
+9. [ ] **Next:** test on a server, guide, Workshop texts
+10. [ ] 10 t
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
 Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t-mil-gl/
@@ -109,6 +111,27 @@ Versions: `KAT1_5t`, `KAT1_5t_canvas`, `KAT1_5t_MG3`, `KAT1_5t_canvas_MG3`.
 Tested in Workbench on 2026-12-26 (single player, Arland, by day), partly with the player's inputs held by a script: aiming down the sights, turning the ring past the limit, firing, reloading, getting in from both sides, getting out, switching between driver and gunner, tape on and off at both plates, all four versions from outside. Not tested: a real player's keys, multiplayer, night, saved games, wreck, AI gunner, other numbers and signs than the default.
 
 Estimates: box for the belt and its bracket (none is visible on the pictures of the mount), stand under the gunner, how the lid opens (it lies on the left of the roof on a picture, no hinge is visible: taken as swivelling flat), size and place of the sign on the tailgate. On purpose different: roller, brake and clamp sit further from the gun, to leave room for the box. The hatch lid does not move: closed in versions without gun, open in the others.
+
+## 7 t (2026-12-27)
+Lkw 7 t mil gl, MAN type 452, 6x6. Versions: `KAT1_7t`, `KAT1_7t_canvas`, `KAT1_7t_MG3`, `KAT1_7t_canvas_MG3`. Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-7t-mil-gl/
+
+| | source | in the game |
+| --- | --- | --- |
+| Length, width | 8.62 m, 2.50 m | the same |
+| Height | cab 2.90 m, canvas 3.52 m | canvas 3.48 m, as on the 5 t |
+| Wheelbase | 3.80 + 1.40 m | the same |
+| Bed inside | 5.61 x 2.38 m | 5.67 x 2.40 m |
+| Weight | 11.3 t empty (11.7 t with winch), 18.7 t loaded | 11.75 t with crew and fuel |
+| Engine | Deutz BF8L413F, 253 kW / 320 PS (the two do not fit together) | 235 kW, which is 320 PS |
+| Speed, tank | 90 km/h, 270 l | 87 km/h in a wide curve and still rising, 270 l |
+
+Same cab, wheels, gun, plates and signs as the 5 t. Different after photos (`refs/ulrich7`): third axle, longer bed, short storage box on the right, silencer further ahead, second exhaust pipe behind the tank, cylinder ahead of the second axle, lamps between the rear wheels, rear plate on the left mudflap, no jerrycans on the left, no spade.
+
+Tested in Workbench on 2026-12-27 (single player): stands level within 2 cm on flat ground, 0 to 60 km/h in 12 s, from 87 km/h to a stop in 33 m, turning circle about 18 m (centre of the truck), all 19 seats filled and driving with them, in and out at the bed and as gunner, firing, tape on both plates, tailgate, rear lamps at night. The 5 t was looked at again: its prefab has not changed in content. Not tested: multiplayer, a real player's keys, saved games, damage, wreck, off-road driving with load, the look from more than 50 m.
+
+Estimates: torque 1080 Nm, share of the axles in the torque (40/30/30), springs and dampers, centre of mass, 16 seats on the benches, course of the right exhaust pipe below the truck, places of air tanks and drive shafts. The camouflage is that of the 5 t, stretched by a tenth along the bed: the photos of the 7 t show nearly the same scheme.
+
+Fixed for both types: the sign on the tailgate now moves with it. Before, it stayed in the air when the tailgate was open.
 
 ## Missing references
 Box for the belt on the ring mount, benches in the bed, bed from above, reversing lamp.

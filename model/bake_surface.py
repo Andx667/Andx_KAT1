@@ -1,17 +1,19 @@
 """Gives every part its own place on a sheet (second UV set) and bakes edges, recesses and rounded normals. After the Fennek's script of the same name.
 Three sheets: Truck (outside of the body), Cab (inside of the cab) and Gear (wheel, canvas, benches). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
-Run after export_kat1.py: blender -b export/kat1_export.blend -P bake_surface.py   -> export/surf_*.png, the .fbx files again, pixels per metre in manifest.json"""
+Run after export_kat1.py: blender -b export/kat1_export.blend -P bake_surface.py   -> export/surf_*.png, the .fbx files again, pixels per metre in manifest.json
+The same with export/kat1_export_7t.blend, after the 5 t: one sheet of its own (Truck7); the inside of the cab takes its places on the sheet Cab from the 5 t (export/cab_uv.npz)"""
 import bpy, bmesh, json, math, os, re, sys, time
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
-SHEETS = ('Truck', 'Cab', 'Gear'); LODS = {}
+TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; MANIFEST = os.path.join(OUT, f'manifest{TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz')
+SHEETS = ('Truck', 'Cab', 'Gear') if FIVE else ('Truck' + TAIL[1:-1],); LODS = {}
 for o in O:
-    m = re.match(r'(KAT1_(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch))_LOD(\d)$', o.name)
+    m = re.match(r'(KAT1_(?:\d+t_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch))_LOD(\d)$', o.name)
     if o.type == 'MESH' and m: LODS.setdefault(m[1], {})[int(m[2])] = o
-BASE = {n: LODS[n][0] for n in ('KAT1_Body', 'KAT1_Wheel', 'KAT1_Canvas', 'KAT1_Benches', 'KAT1_Mount', 'KAT1_MG3', 'KAT1_Hatch')}; LIFT = json.load(open(os.path.join(OUT, 'manifest.json')))['lift']
+BASE = {n: LODS[n][0] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch') for n in LODS if n.endswith('_' + k)}; LIFT = json.load(open(MANIFEST))['lift']; BODY = next(iter(BASE))
 PICTURE = ('Glass', 'Dials', 'Number_Plate', 'Plate_Digit', 'Sign_')      # not on the sheets
 for o in bpy.context.view_layer.objects: o.hide_set(False); o.select_set(False)
 
@@ -62,7 +64,7 @@ area3 = lambda v, lv: np.linalg.norm(np.cross(v[lv[:, 1]] - v[lv[:, 0]], v[lv[:,
 def area2(uv): a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
 
 
-ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4}      # everybody looks at the wheels, and four of them share one place
+ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4}      # everybody looks at the wheels, and four of them share one place
 for s in SHEETS:
     G = [(n, o) for n, o in BASE.items() if geometry(o.data, '_' + s)[3].any()]; bpy.ops.object.select_all(action='DESELECT')
     for n, o in G:
@@ -81,12 +83,29 @@ for s in SHEETS:
     say(s, 'sheet used %.0f %%' % (fill * 100))
 
 # ---- lower detail levels: every face goes to the piece of the nearest face that looks the same way
-for (n, s), (isl, cnt) in ISL.items():
-    d = LODS[n]; v0, lv0, no0, sh0 = geometry(d[0].data, '_' + s); uv0 = getuv(d[0].data, 'UV_Metres'); f = np.nonzero(sh0)[0]
+def swatches(me): a = np.empty(len(me.polygons), 'i4'); me.attributes['swatch'].data.foreach_get('value', a); return a
+
+
+def pattern(n, s): me = LODS[n][0].data; return *geometry(me, '_' + s), getuv(me, 'UV_Metres'), swatches(me), *ISL[n, s]
+
+
+if FIVE: np.savez(CABUV, *pattern(BODY, 'Cab'))
+else:      # the cab is the same: take over the places face by face, by the corners
+    q = np.load(CABUV); q = [q[f'arr_{i}'] for i in range(8)]; q[7] = int(q[7]); ISL[BODY, 'Cab'] = q; me = BASE[BODY].data; v, lv, no, sh = geometry(me, '_Cab'); uv = getuv(me, 'UV_Metres'); key = lambda p: tuple(int(x) for x in np.round(p * 5000)); there = {}
+    for i in np.nonzero(q[3])[0]: k = [key(q[0][c]) for c in q[1][i]]; there.setdefault(tuple(sorted(k)), dict(zip(k, q[4][i])))
+    miss = 0
+    for i in np.nonzero(sh)[0]:
+        k = [key(v[c]) for c in lv[i]]; g = there.get(tuple(sorted(k)))
+        if g: uv[i] = [g[c] for c in k]
+        else: miss += 1
+    setuv(me, 'UV_Metres', uv); say('cab: faces', int(sh.sum()), 'without a twin on the 5 t', miss)
+    if miss > sh.sum() * .03: raise SystemExit('the cab differs from that of the 5 t: run its export and bake first')
+for (n, s) in ISL:
+    d = LODS[n]; v0, lv0, no0, sh0, uv0, s0, isl, cnt = ISL[n, s] if len(ISL[n, s]) == 8 else pattern(n, s); f = np.nonzero(sh0)[0]
     A = np.zeros((cnt, 4, 2)); order = f[np.argsort(isl[f])]; cut = np.searchsorted(isl[order], np.arange(cnt + 1))
     for i in range(cnt):
         q = order[cut[i]:cut[i + 1]]; X = v0[lv0[q]].reshape(-1, 3).astype('f8'); m = X.mean(0); Y = uv0[q].reshape(-1, 2).astype('f8'); my = Y.mean(0); B = np.linalg.lstsq(X - m, Y - my, rcond=1e-5)[0]; A[i, :3] = B; A[i, 3] = my - m @ B
-    tree = BVHTree.FromPolygons([tuple(x) for x in v0], [tuple(int(k) for k in lv0[i]) for i in f]); s0 = np.empty(len(lv0), 'i4'); d[0].data.attributes['swatch'].data.foreach_get('value', s0)
+    tree = BVHTree.FromPolygons([tuple(x) for x in v0], [tuple(int(k) for k in lv0[i]) for i in f])
     for k, o in d.items():
         if not k: continue
         v, lv, no, sh = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres'); c = v[lv].mean(1); sw = np.empty(len(lv), 'i4'); o.data.attributes['swatch'].data.foreach_get('value', sw)
@@ -147,7 +166,7 @@ for q in B: q.hide_render = False; q.select_set(True)
 bpy.context.view_layer.objects.active = B[0]; bpy.ops.object.join(); B = bpy.context.view_layer.objects.active; B.data.uv_layers.active = B.data.uv_layers['UV_Metres']
 for k, samples in (('A', 8), ('B', 1), ('N', 8)):
     for T, t, s, a, b, em, pr, out in NODE:
-        t.image = img[s, k]; T.nodes.active = t
+        t.image = img.get((s, k), dummy); T.nodes.active = t
         for l in list(out.inputs[0].links) + list(em.inputs[0].links): T.links.remove(l)
         if k == 'N': T.links.new(pr.outputs[0], out.inputs[0])
         else: T.links.new((a if k == 'A' else b).outputs[0], em.inputs[0]); T.links.new(em.outputs[0], out.inputs[0])
@@ -169,4 +188,4 @@ for n in LODS:
     f = os.path.join(FBX, n + '.fbx'); bpy.context.view_layer.update()
     bpy.ops.export_scene.fbx(filepath=f, collection=n, global_scale=1.0, check_existing=False, use_selection=False, object_types={'MESH', 'OTHER', 'EMPTY', 'ARMATURE'}, use_custom_props=True, add_leaf_bones=False, bake_anim=False)
     u = os.path.basename(os.path.expanduser('~')).encode(); d = open(f, 'rb').read(); open(f, 'wb').write(d.replace(b'Users\\' + u, b'Users\\' + b'x' * len(u)).replace(b'Users/' + u, b'Users/' + b'x' * len(u)))
-f = os.path.join(OUT, 'manifest.json'); M = json.load(open(f)); M['sheets'] = METRES; json.dump(M, open(f, 'w'), indent=1); say('done', METRES)
+f = MANIFEST; M = json.load(open(f)); M['sheets'] = METRES; json.dump(M, open(f, 'w'), indent=1); say('done', METRES)

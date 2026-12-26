@@ -7,6 +7,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 ROOT = REPO / "addon"
 MAN = json.loads((REPO / "model" / "export" / "manifest.json").read_text())
+for _m in sorted((REPO / "model" / "export").glob("manifest_*t.json")):      # the other types: names of their own, except the sheets
+    _d = json.loads(_m.read_text()); MAN["sheets"].update(_d.pop("sheets")); MAN[_m.stem[9:]] = _d.pop("wheel"); _d.pop("lift"); MAN.update(_d)
 A = "Assets/Vehicles/Wheeled/KAT1"
 P = "Prefabs/Vehicles/Wheeled/KAT1"
 PLATFORMS = ("XBOX_ONE", "XBOX_SERIES", "PS4", "PS5", "HEADLESS")

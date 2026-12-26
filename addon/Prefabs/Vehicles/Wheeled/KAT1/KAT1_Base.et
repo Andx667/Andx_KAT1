@@ -142,11 +142,24 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      LightType 514
      EmissiveOnMultiplier 120
     }
+    SCR_EmissiveLightSurfaceSlot Light_Head_R {
+     Prefab "{8A07B137FE6BEB1E}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Head_R.et"
+     RegisterDamage 1
+     LightType 514
+     EmissiveOnMultiplier 120
+    }
     SCR_EmissiveLightSurfaceSlot Light_Indicator_FL {
      Prefab "{5CC1760E9B71C64C}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Indicator_FL.et"
      RegisterDamage 1
      LightType 256
      LightSide 0
+     EmissiveOnMultiplier 15
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Indicator_FR {
+     Prefab "{07E062DA3BD70939}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Indicator_FR.et"
+     RegisterDamage 1
+     LightType 256
+     LightSide 1
      EmissiveOnMultiplier 15
     }
     SCR_EmissiveLightSurfaceSlot Light_Indicator_RL {
@@ -156,31 +169,18 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      LightSide 0
      EmissiveOnMultiplier 15
     }
-    SCR_EmissiveLightSurfaceSlot Light_Rear_L {
-     Prefab "{B7557303E825187B}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Rear_L.et"
-     RegisterDamage 1
-     LightType 82
-     EmissiveOnMultiplier 30
-    }
-    SCR_EmissiveLightSurfaceSlot Light_Head_R {
-     Prefab "{8A07B137FE6BEB1E}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Head_R.et"
-     RegisterDamage 1
-     LightType 514
-     EmissiveOnMultiplier 120
-    }
-    SCR_EmissiveLightSurfaceSlot Light_Indicator_FR {
-     Prefab "{07E062DA3BD70939}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Indicator_FR.et"
-     RegisterDamage 1
-     LightType 256
-     LightSide 1
-     EmissiveOnMultiplier 15
-    }
     SCR_EmissiveLightSurfaceSlot Light_Indicator_RR {
      Prefab "{05AC1A11AAE13FC4}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Indicator_RR.et"
      RegisterDamage 1
      LightType 256
      LightSide 1
      EmissiveOnMultiplier 15
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Rear_L {
+     Prefab "{B7557303E825187B}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Rear_L.et"
+     RegisterDamage 1
+     LightType 82
+     EmissiveOnMultiplier 30
     }
     SCR_EmissiveLightSurfaceSlot Light_Rear_R {
      Prefab "{C429F2692504DCEB}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Rear_R.et"

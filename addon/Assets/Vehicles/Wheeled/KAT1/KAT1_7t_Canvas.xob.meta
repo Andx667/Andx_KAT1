@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{590F99A9A5480734}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Canvas.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_7t_Canvas.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{E5F8454C6FB1B8B6}" {
+     SourceMaterial "Parts_Truck7"
+     AssignedMaterial "{8053E0C8BF0A3615}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck7.emat"
+    }
+   }
+   MeshParams {
+    MeshParam KAT1_7t_Canvas {
+    }
+   }
+   Common TXOCommonClass "{59C1A4EDE391F0F3}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{58D88E93561EF626}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{1CB0B8644B580178}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{10EE8C6F9A5842A6}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{1AC2840D8DC70596}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}
