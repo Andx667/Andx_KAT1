@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{B660AD56B556FDC7}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Head_L.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

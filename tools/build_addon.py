@@ -19,14 +19,21 @@ for name, colour, rough, metal in (("Paint_Green", "0.075 0.105 0.05", 0.75, 0),
                                    ("Lamp", "0.7 0.7 0.66", 0.15, 0), ("Light_Orange", "0.7 0.15 0.01", 0.3, 0), ("Light_Red", "0.5 0.01 0.01", 0.3, 0), ("Plate_White", "0.6 0.6 0.6", 0.6, 0)):
     MATERIAL[name] = emat(name, Color=colour + " 1", RoughnessScale=rough, MetalnessScale=metal)
 MATERIAL["Glass"] = emat("Glass", "MatPBRBasicGlass", Color="0.13 0.17 0.165 1", ZWrite=0, Sort="translucent", CastShadow=0, Cull="none", AlphaMul=0.3, BlendMode="AlphaBlend", RoughnessScale=0.12, DielectricReflectance=0.05, FresnelPower=1.7, FresnelBias=0.1)
-XOB = {n: model("KAT1_" + n) for n in ("Body", "Wheel", "Canvas")}
+LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
+XOB = {n: model("KAT1_" + n) for n in ("Body", "Wheel", "Canvas", "Benches")}
+PLAIN = dict(MATERIAL)
+MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
+LIGHTS = {n[len("KAT1_Light_"):]: model(n, "Lights") for n in MAN if n.startswith("KAT1_Light_")}
+MATERIAL.update(PLAIN)
 
 # ---------------------------------------------------------------- moving parts driven by a signal: bone, kind, axis (0 right, 1 up, 2 forward), range, seconds
 MOVES = {"Door_L": ("v_door_l01", "Rotation", 1, 75, 0.7), "Door_R": ("v_door_r01", "Rotation", 1, -75, 0.7)}
 PAP = {n: animation(n, *v, XOB["Body"]) for n, v in MOVES.items()}
+STEERING = '"{84561BB9FB6B180F}anims/proc/steering_wheel_placeholder.pap"'      # turns the wheel six times as far as the tyres
 SUSPENSION, ROLL = '"{FEFBB47B33FB500F}anims/proc/wheel_suspension.pap"', '"{21E337B6F88155D7}anims/proc/wheel.pap"'
 PROCS = [proc(s + "01", SUSPENSION, [f"v_wheel_{s}01", f"v_suspension_{s}01", f"v_rotator_{s}01"]) for s in "lr"]
 PROCS += [proc(f"{s}0{i}", ROLL, [f"v_wheel_{s}0{i}"]) for i in range(2, len(AXLES) + 1) for s in "lr"] + [proc(n, ref(PAP[n]), [v[0]]) for n, v in MOVES.items()]
+PROCS.append(proc("steering", STEERING, ["v_steering_wheel"]))
 
 # ---------------------------------------------------------------- parts
 WHEEL = prefab("KAT1_wheel", "VehParts", f'''GenericEntity : "{{8DB4EEC64B2C8A08}}Prefabs/Vehicles/Core/VehicleWheel_base.et" {{
@@ -57,6 +64,43 @@ CANVAS = prefab("KAT1_canvas", "VehParts", f'''GenericEntity {{
   }}
  }}
 }}''')
+
+SURFACE = {n: prefab(f"KAT1_ES_{n}", "Lights", f'''GameEntity : "{{A50B7F75B249F351}}{CORE}Lights/VehicleEmissiveSurface_Base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{54DEF48745980A1F}}" {{
+   Object {ref(x)}
+  }}
+ }}
+}}''') for n, x in LIGHTS.items()}
+
+# ---------------------------------------------------------------- lights
+def light(key, conf, lamp, angles, sound=False):
+    x, y, z = MAN["KAT1_Light_" + lamp]["centre"]
+    clicks = '\n m_sLightOnEventName "SOUND_TURNSIGNAL_ON"\n m_sLightOffEventName "SOUND_TURNSIGNAL_OFF"' if sound else ""
+    return f'''SCR_LightSlot {I("light" + key)} : "{conf}" {{
+ LightPositionInfo EntitySlotInfo {I("lightpos" + key)} {{
+  Offset {x} {z} {y}
+  Angles {angles}
+ }}
+ ParentSurface "Light_{lamp}"{clicks}
+}}'''
+
+
+HEAD, HIGH, REAR, BRAKE = (f"{{{g}}}{CORE}Lights/Light_{n}.conf" for g, n in (("89853FD0B72E39A1", "Head"), ("FCCBB28A48232EE4", "HiBeam"), ("88DADCB91DCE5E4A", "Rear"), ("3F796555FD10152A", "Brake")))
+HAZARD = {"L": f"{{2F2322478D3C2660}}{CORE}Lights/Light_HazardLeft.conf", "R": f"{{40762EC709F75183}}{CORE}Lights/Light_HazardRight.conf"}
+light_slots, surfaces = [], []
+for s, yaw in (("L", -3), ("R", 3)):
+    light_slots += [light("low" + s, HEAD, "Head_" + s, f"-22 {yaw} 0"), light("high" + s, HIGH, "Head_" + s, f"-10 {yaw / 2} 0"), light("rear" + s, REAR, "Rear_" + s, "0 180 0"), light("brake" + s, BRAKE, "Rear_" + s, "0 180 0"),
+                    light("indF" + s, HAZARD[s], "Indicator_F" + s, "0 0 0", s == "L"), light("indR" + s, HAZARD[s], "Indicator_R" + s, "0 180 0")]
+for n in SURFACE:      # light types: 2 low, 16 rear, 64 brake, 256 hazard and indicator, 512 high
+    kind, on = {"Head": (514, 120), "Rear": (82, 30), "Indicator": (256, 15)}[n.split("_")[0]]
+    side = f"\n LightSide {int(n.endswith('R'))}" if n.startswith("Indicator") else ""
+    surfaces.append(f"SCR_EmissiveLightSurfaceSlot Light_{n} {{\n Prefab {ref(SURFACE[n])}\n RegisterDamage 1\n LightType {kind}{side}\n EmissiveOnMultiplier {on}\n}}")
+LIGHT_ACTIONS = [      # own classes: the game offers them to the whole crew
+    game_action("Andx_KAT1LightsAction", "lights", f'"{{543FB4FCD60B1B36}}{CORE}Lights/UA_Lights.conf"', ["light_switch"]), game_action("Andx_KAT1HighBeamAction", "highbeam", f'"{{0B4038621E89171C}}{CORE}Lights/UA_HiBeam.conf"', ["light_switch"]),
+    game_action("Andx_KAT1HazardAction", "hazard", f'"{{89078886B54A5AED}}{CORE}Lights/UA_Hazard.conf"', ["light_hazard"], "\n m_eLightType Hazard"),
+    game_action("SCR_LightsTurnLeftUserAction", "turnleft", f'"{{C451F5D275621FB9}}{CORE}Lights/UA_TurnLeft.conf"'), game_action("SCR_LightsTurnRightUserAction", "turnright", f'"{{875343A307E854B4}}{CORE}Lights/UA_TurnRight.conf"')]
 
 # ---------------------------------------------------------------- doors, seats, action points
 SIDES = {"l01": (0, "driver_getin", -1), "r01": (1, "passenger_getin", 1)}
@@ -111,8 +155,89 @@ def cargo(key, bone, idle, seat, label):
 
 CONTEXTS = [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.55", 0.7, "0 90 0"),
             context("door_l01_int", "v_door_l01", "0.1 0.1 -0.5", 0.35, "0 90 0"), context("door_r01_int", "v_door_r01", "-0.1 0.1 -0.5", 0.35, "0 -90 0"),
-            *(context(p, p, "0 0.15 0.1", 0.3) for p in ("driver_idle", "passenger_m_idle", "passenger_r_idle"))]
+            *(context(p, p, "0 0.15 0.1", 0.3) for p in ("driver_idle", "passenger_m_idle", "passenger_r_idle")),
+            context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12)]
 ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{CORE}Configs/Actions/EngineOnAction.conf"'), game_action("SCR_EngineAction", "engineoff", f'"{{B67160046438840C}}{CORE}Configs/Actions/EngineOffAction.conf"')]
+
+# ---------------------------------------------------------------- benches in the bed: seats as in the game's Ural 4320, people climb in and out at the tailgate
+TROOPS = sorted(p[len("passenger_"):-len("_idle")] for p in MAN["KAT1_Benches"]["points"] if p.endswith("_idle"))
+POSES = {"l": (2, 6, 7, 8, 9, 6, 7), "r": (7, 9, 3, 9, 3, 8, 9)}      # sitting poses of the Ural's seats
+
+
+def troop(seat):
+    ctx, side = "passenger_" + seat, seat[0]
+    return f'''CargoCompartmentSlot Passenger_{seat} : "{{37948103A66BDE7B}}Prefabs/Vehicles/Wheeled/Ural4320/CargoCompartment_Ural4320.conf" {{
+{indent(seat_actions(CARGO_IDS, "door_rear", "door_rear_int", ctx), 1)}
+ PassengerPositionInfo EntitySlotInfo "{{699366C6D607AD06}}" {{
+  PivotID "{ctx}_idle"
+ }}
+ SeatType {POSES[side][int(seat[1:]) - 1]}
+ DoorInfoList {{
+  {int(side == "l")}
+ }}
+ OverrideExitPositionInfo PointInfo {I("exit" + seat)} {{
+  PivotID "{ctx}_idle"
+  Offset 0 0 0.25
+ }}
+ ContextName "{ctx}"
+{indent(occupant(seat), 1)}
+}}'''
+
+
+def rear_door(side, index):
+    return f'''CompartmentDoorInfo {I("doorrear" + side)} {{
+ AnimDoorIndex {index}
+ ContextName "Passenger{side.upper()}"
+ EntryPositionInfo PointInfo {I("entryrear" + side)} {{
+  PivotID "passenger_getin"
+ }}
+ ExitPositionInfo PointInfo {I("exitrear" + side)} {{
+  PivotID "passenger_getout_{side}"
+ }}
+ ExitTeleportPositionInfo PointInfo {I("exittelerear" + side)} {{
+  PivotID "passenger_getout_{side}"
+ }}
+ GetInAligningTeleport 1
+ FakeDoor 1
+ AccessibilitySettings CompartmentAccessibilityContext {I("accessrear" + side)} : "{{FB02B55D34E3C2F2}}Prefabs/Vehicles/Wheeled/Ural4320/CompartmentAccess_Ural4320_cargo.conf" {{
+ }}
+}}'''
+
+
+BENCHES = prefab("KAT1_benches", "VehParts", f'''GenericEntity : "{{278E487E19D82680}}{CORE}Vehicle_Cargo_Base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{4B42E716914465B9}}" {{
+   Object {ref(XOB["Benches"])}
+  }}
+  SCR_BaseCompartmentManagerComponent "{{2CD4A765A7D52986}}" {{
+   DoorInfoList {{
+{indent(rear_door("r", 2), 4)}
+{indent(rear_door("l", 3), 4)}
+   }}
+   CompartmentSlots {{
+{indent(nl.join(troop(s) for s in TROOPS), 4)}
+   }}
+  }}
+  ActionsManagerComponent "{{2CD4A765B4482F53}}" {{
+   ActionContexts {{
+{indent(nl.join([context("door_rear", "door_rear", "0 0 0", 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", "0 0.05 0", 0.3) for s in TROOPS)]), 4)}
+   }}
+   additionalActions {{
+{indent(game_action("SCR_OpenVehicleStorageAction", "storage", f'"{{4758882BA3638A5D}}{CORE}Configs/Actions/OpenVehicleStorageAction.conf"', ["door_rear"], chr(10) + ' "Sort Priority" 16'), 4)}
+   }}
+  }}
+  VehicleAnimationComponent "{{50B812962B17E60B}}" {{
+   AnimGraph "{{509522ED511E9EFE}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
+   AnimInstance "{{20E1A6B9A07E4CFD}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL_vehicle.asi"
+   StartNode "VehicleMasterControl"
+   AnimInjection AnimationAttachmentInfo "{{50B812961A339FD2}}" {{
+    AnimGraph "{{509522ED511E9EFE}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
+    AnimInstance "{{D8F84469B3F2854B}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL_player.asi"
+   }}
+  }}
+ }}
+}}''')
 
 # ---------------------------------------------------------------- wheels and axles. Axles must use the engine's own IDs for the first two, or the empty default ones stop the simulation
 AXLE_IDS = "4D8B26DF957A8E1C", "4D8B26DF8CF2F3D8"
@@ -231,6 +356,17 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
 {indent(sounds, 4)}
    }}
   }}
+  BaseLightManagerComponent "{{51E210F17D2534F7}}" {{
+   LightSlots {{
+{indent(nl.join(light_slots), 4)}
+   }}
+   EmissiveSurfaceSlots {{
+{indent(nl.join(surfaces), 4)}
+   }}
+   LightAction {{
+{indent(nl.join(LIGHT_ACTIONS), 4)}
+   }}
+  }}
   VehicleAnimationComponent "{{50B803EAA459B0AF}}" {{
    AnimInjection AnimationAttachmentInfo "{{50B803EA8AD25BC8}}" {{
     AnimGraph "{{509522ED511E9EFE}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
@@ -300,6 +436,28 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
      SizeZ 8.6
     }}
    }}
+  }}
+  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
+   Attributes SCR_ItemAttributeCollection "{{5916C58172622508}}" {{
+    ItemDisplayName SCR_InventoryUIInfo "{{5916C5816FDAFC22}}" {{
+     Name "#AR-Inventory_Trunk"
+    }}
+    CustomAttributes {{
+     PreviewRenderAttributes "{{5916C5816492028E}}" {{
+      CameraOrbitAngles -15 -35 0
+      CameraDistanceToItem 12
+      CameraOffset -0.75 0 0
+      FOV 40
+     }}
+    }}
+    m_Size SLOT_3x3
+    m_bStackable 0
+    m_bRefundable 0
+   }}
+   UseCapacityCoefficient 0
+   MaxCumulativeVolume 1000000
+   MaxItemSize 200 200 200
+   m_fMaxWeight 5000
   }}
   SCR_FuelManagerComponent "{{5622A70CD78A9E2C}}" {{
    FuelNodes {{
@@ -398,6 +556,16 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
      PivotID "v_root"
      Prefab ""
     }}
+    RegisteringComponentSlotInfo Cargo {{
+     PivotID "v_root"
+     MergePhysics 1
+     Prefab {ref(BENCHES)}
+     DisablePhysicsInteraction 1
+     RegisterActions 1
+     RegisterDamage 1
+     RegisterControllers 1
+     RegisterCompartments 1
+    }}
    }}
   }}
   ActionsManagerComponent "{{C97BE5489221AE18}}" {{
@@ -439,7 +607,7 @@ for f in ROOT.rglob("*.meta"):
     if m.group(1) in names:
         bad.append(f"duplicate ID {m.group(1)}: {f}")
     names[m.group(1)] = m.group(2)
-bones = {*BODY["bones"], *BODY["points"]}
+bones = {b for m in MAN.values() for k in ("bones", "points") for b in m.get(k, ())}
 for path in sorted(written):
     text = (ROOT / path).read_text(encoding="utf-8")
     if text.count("{") != text.count("}"):

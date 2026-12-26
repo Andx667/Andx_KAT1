@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{DB4BCF0E96F5F732}Assets/Vehicles/Wheeled/KAT1/Lights/Data/Lamp_White.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

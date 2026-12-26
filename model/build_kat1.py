@@ -160,13 +160,27 @@ for s in (-1, 1):
         tube(f'Rail_{n}{i}', [(s * 1.2, a - .1, 2.3), (s * 1.2, a - .1, 2.49), (s * 1.2, b + .12, 2.49), (s * 1.2, b + .12, 2.3)], .016)
         box(f'Post_{n}{i}', (s * 1.18, s * 1.25), (b - .04, b + .04), (1.42, 2.36), GREEN)
     box('Mudflap_' + n, (s * .82, s * 1.2), (T['axles'][-1] - .80, T['axles'][-1] - .78), (.62, 1.4), BLACK, 0)
-    box('Rear_Light_' + n, (s * .82, s * 1.12), (BR + .02, BR + .12), (1.32, 1.39), RED); box('Light_Bracket_' + n, (s * .84, s * 1.10), (BR + .06, BR + .09), (1.36, 1.51), DARK, 0)
+    # lamp bar from open_41: indicator outside, tail and brake light inside, reflector below
+    box('Rear_Turn_' + n, (s * 1.05, s * 1.17), (BR + .02, BR + .12), (1.32, 1.40), ORANGE); box('Rear_Light_' + n, (s * .84, s * 1.045), (BR + .02, BR + .12), (1.32, 1.40), RED); box('Light_Bracket_' + n, (s * .86, s * 1.12), (BR + .06, BR + .09), (1.38, 1.51), DARK, 0)
+    lathe('Reflector_' + n, [(.045, -.01), (.045, .01), (.01, .012)], (s * 1.12, BR + .07, 1.265), RED, 20, 'y')
 box('Plate_Rear', (-1.10, -.80), (T['axles'][-1] - .82, T['axles'][-1] - .81), (.98, 1.16), WHITE, 0)
 lathe('Tow_Coupling', [(.05, -.16), (.09, -.1), (.09, .1), (.05, .16)], (0, BR + .45, 1.08), DARK, 20, 'y')
+# ---- benches for troops: own part, dimensions are estimates (no photo shows them)
+SEATS, PITCH, BENCH = 7, .68, 2.03
+for s in (-1, 1):
+    n = 'L' if s < 0 else 'R'; y1 = BF - .12; y0 = y1 - SEATS * PITCH
+    for i in range(3): box(f'Bench_Slat_{n}{i}', (s * (.76 + i * .14), s * (.88 + i * .14)), (y0, y1), (BENCH - .03, BENCH), GREEN, .006)
+    for i in range(5):
+        y = y0 + .15 + i * (y1 - y0 - .3) / 4; box(f'Bench_Leg_{n}{i}', (s * .79, s * .82), (y - .02, y + .02), (1.58, BENCH - .03), DARK, 0); box(f'Bench_Arm_{n}{i}', (s * .79, s * 1.19), (y - .02, y + .02), (BENCH - .06, BENCH - .03), DARK, 0)
+    for i in range(SEATS): point(f'S_{n}{i + 1}', (s * .95, y1 - (i + .5) * PITCH, BENCH))
+point('S_rear', (0, BR, 1.5))
 # ---- canvas on bows
 if not OPEN:
     arc = [(1.235, 2.10), (1.235, 2.72)] + [(1.235 * math.cos(a), 2.72 + .75 * math.sin(a) ** .85) for a in (math.radians(d) for d in range(12, 90, 13))]
-    prism('Canvas', arc + [(0, 3.47)] + [(-x, z) for x, z in reversed(arc)], 'y', BR - .01, BF + .01, CANVAS)
+    around = lambda d: [(x - d, z - (d if z > 2.8 else 0)) for x, z in arc] + [(0, 3.47 - d)] + [(d - x, z - (d if z > 2.8 else 0)) for x, z in reversed(arc)]
+    cover = prism('Canvas', around(0), 'y', BR - .01, BF + .01, CANVAS); inner = around(.02); inner[0] = (inner[0][0], 1.9); inner[-1] = (inner[-1][0], 1.9)
+    cut(cover, prism('t', inner, 'y', BR - .1, BF - .02), 'DIFFERENCE')      # open at the rear, as in canvas_43
+    for i in range(5): tube(f'Canvas_Bow_{i}', [(x, BR + .06 + i * (BF - BR - .14) / 4, z) for x, z in around(.045)], .018, DARK)
 
 # ---- report ----
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()

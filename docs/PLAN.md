@@ -10,7 +10,7 @@
 1. [x] References and measurements
 2. [x] Rough model to scale
 3. [x] Skeleton, colliders, first drive in Workbench
-4. [ ] Cab interior after pictures (now a placeholder: hollow cab, doors, three seats, steering wheel), cargo bed for troops, lights, turning steering wheel
+4. [ ] Cab interior after pictures (now a placeholder). Done on 2026-12-26: 14 seats on benches in the bed, canvas open at the rear with bows, front and rear lamps, turning steering wheel
 5. [ ] Detail, surfaces (second UV set from the start), Flecktarn
 6. [ ] Functions: canvas, supplies, winch, MG3, plates and signs
 7. [ ] Test on a server, guide, Workshop texts
@@ -45,9 +45,11 @@ Measured from photos (error about 5 cm): bumper 1.41 m ahead of the front axle, 
 | Stance | wheels within 2 cm of the model |
 | Seats | driver and two passengers get in and out through the doors |
 
-Not tested: a real player's key presses, AI drivers, multiplayer, damage, a loaded truck, winch.
+Also tested: all 17 seats filled, a man in and out at the tailgate (he then stands in the bed, as on the Ural), low and high beam, rear lights and indicators at night, 27 to 33 km/h off road with 17 people. The driver's hands follow the steering wheel.
 
-Estimates in `tools/build_addon.py`: engine torque 820 Nm at 1600 rpm and rated speed 2500 rpm, gear ratios, final drive 7.0, springs and dampers, centre of mass, places of tank and battery. Engine sound and crew poses are those of the game's Ural 4320.
+Not tested: switches used by a player, storage at the tailgate, a real player's key presses, AI drivers, multiplayer, damage, a loaded truck, winch.
+
+Estimates in `tools/build_addon.py`: engine torque 820 Nm at 1600 rpm and rated speed 2500 rpm, gear ratios, final drive 7.0, springs and dampers, centre of mass, places of tank and battery. The benches (14 seats, 45 cm high) are a part of their own; no photo shows them. No reversing lamp yet: not found on the photos. Engine sound and crew poses are those of the game's Ural 4320.
 
 ## Missing references
-Cab interior (dashboard, seats, roof hatch from inside), view from above, underside.
+Benches in the bed, reversing lamp. Cab interior (dashboard, seats, roof hatch from inside), view from above, underside.

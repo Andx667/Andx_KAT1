@@ -9,7 +9,7 @@ P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPT
 AXLES = sorted({round((min(v.co.y for v in o.data.vertices) + max(v.co.y for v in o.data.vertices)) / 2, 3) for o in SRC if o.name.startswith('Tyre_R')}, reverse=True)
 tyre = O['Tyre_R1'].data.vertices; mid = lambda i: (min(v.co[i] for v in tyre) + max(v.co[i] for v in tyre)) / 2
 TX, RADIUS = round(mid(0), 3), round(mid(2), 3)
-GM = {k: bpy.data.materials.new(k) for k in ('metal_1mm_BF7032579F3C450F', 'engine_0B9EB7B9C8DCC6A5', 'fuel_tank_2E934203697527B6', 'vehicle_battery_5D38201F93B9DE65', 'differential_427C6C77966E41CB', 'rubber_tire_8F1BCCA995D7FA4B', 'rubber_tire_4mm_min_C2BF4F9689827271')}
+GM = {k: bpy.data.materials.new(k) for k in ('metal_1mm_BF7032579F3C450F', 'engine_0B9EB7B9C8DCC6A5', 'fuel_tank_2E934203697527B6', 'vehicle_battery_5D38201F93B9DE65', 'differential_427C6C77966E41CB', 'rubber_tire_8F1BCCA995D7FA4B', 'rubber_tire_4mm_min_C2BF4F9689827271', 'glass_4mm_979682359EDD197C')}
 METAL = 'metal_1mm_BF7032579F3C450F'
 # ---- bones: name, parent, matrix
 T = Matrix.Translation
@@ -24,7 +24,7 @@ SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
 
 def asset(o):
     if re.match(r'(Tyre|Rim)_[LR]\d', o.name): return 'Wheel' if o.name.endswith('R1') else None
-    return 'Canvas' if o.name.startswith('Canvas') else 'Body'
+    return 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
 def bone(o):
@@ -111,13 +111,13 @@ plain = lambda n: re.sub(r'(_used)?(\.\d{3})?$', '', n)
 MAN = {}
 
 
-def save(col):
+def save(col, folder=''):
     for o in list(col.all_objects):                                    # free the plain name for this file
         b = re.sub(r'\.\d{3}$', '', o.name)
         if b != o.name:
             if b in O: O[b].name = b + '_used'
             o.name = b
-    f = os.path.join(OUT, col.name + '.fbx'); bpy.context.view_layer.update()
+    f = os.path.join(OUT, folder, col.name + '.fbx'); os.makedirs(os.path.dirname(f), exist_ok=True); bpy.context.view_layer.update()
     bpy.ops.export_scene.fbx(filepath=f, collection=col.name, global_scale=1.0, check_existing=False, use_selection=False, object_types={'MESH', 'OTHER', 'EMPTY', 'ARMATURE'}, use_custom_props=True, add_leaf_bones=False, bake_anim=False)
     u = os.path.basename(os.path.expanduser('~')).encode(); d = open(f, 'rb').read(); open(f, 'wb').write(d.replace(b'Users\\' + u, b'Users\\' + b'x' * len(u)).replace(b'Users/' + u, b'Users/' + b'x' * len(u)))   # no user name in shared files
     m = MAN[col.name] = {'meshes': {}, 'colliders': {}, 'materials': [], 'points': {}, 'bones': {}}
@@ -133,7 +133,7 @@ def save(col):
     print('FBX', col.name, round(os.path.getsize(f) / 1e6, 2), 'MB', len(m['colliders']), 'colliders')
 
 
-LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas')}
+LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas', 'Benches')}
 F = AXLES[0]; bb = lambda n: [(min((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices), max((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices)) for i in range(3)]
 C = coll('KAT1_Body'); A = armature('KAT1_Body', C)
 for k in range(LEVELS): lod('KAT1_Body', by['Body'], Matrix(), A, k, C)
@@ -163,5 +163,27 @@ save(C)
 C = coll('KAT1_Canvas')
 for k in range(LEVELS): lod('KAT1_Canvas', by['Canvas'], Matrix(), None, k, C)
 save(C)
+# benches with their seats; people on them look inwards
+C = coll('KAT1_Benches')
+for k in range(LEVELS): lod('KAT1_Benches', by['Benches'], Matrix(), None, k, C)
+b0, b1 = bb('Bench_Slat_L0'), bb('Bench_Slat_L2')
+for s, n in ((-1, 'L'), (1, 'R')): cube('UCX_FG_Bench_' + n, (s * .76, s * 1.16), b0[1], b0[2], C, None, None, 'FireGeo')
+
+
+def empty(name, p, turn=0):
+    e = O.new(name, None); e.empty_display_size = .1; e.matrix_world = T(p) @ Matrix.Rotation(math.radians(turn), 4, 'Z'); C.objects.link(e)
+
+
+S = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('S_')}
+for n, p in S.items():
+    if n != 'rear': empty(f'passenger_{n.lower()}_idle', p, -90 if n[0] == 'L' else 90)
+y = S['rear'].y; empty('passenger_getin', (0, y - .75, 0)); empty('passenger_getout_l', (-.5, y - .7, 0), 180); empty('passenger_getout_r', (.5, y - .7, 0), 180); empty('door_rear', (0, y, 1.9)); save(C)
+# lamps: a thin shell over each lens that glows, with hit box and repair point as the game's lamp prefab needs them
+for side in 'LR':
+    for n, src in (('Head', 'Headlight_'), ('Indicator_F', 'Indicator_'), ('Indicator_R', 'Rear_Turn_'), ('Rear', 'Rear_Light_')):
+        name = f'KAT1_Light_{n}' + ('' if n.startswith('Ind') else '_') + side; C = coll(name); q = raw([src + side]); bmesh.ops.recalc_face_normals(q, faces=q.faces); q.normal_update()
+        for v in q.verts: v.co += v.normal * .0015
+        bmesh.ops.triangulate(q, faces=q.faces); me = bpy.data.meshes.new(name); q.to_mesh(me); q.free(); me.materials.append(O[src + side].data.materials[0]); me.uv_layers.new(name='UV_Metres'); C.objects.link(O.new(name + '_LOD0', me))
+        r = bb(src + side); cube('UCX_FG_Light', *r, C, None, None, 'FireGeo', 'glass_4mm_979682359EDD197C'); centre = [(a + b) / 2 for a, b in r]; empty('interaction_point', centre); save(C, 'Lights'); MAN[name]['centre'] = [round(v, 3) for v in centre]
 MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}
 json.dump(MAN, open(os.path.join(HERE, 'export', 'manifest.json'), 'w'), indent=1)

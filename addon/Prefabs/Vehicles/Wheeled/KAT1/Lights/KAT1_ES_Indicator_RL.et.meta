@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{3A3176BF043C71BA}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Indicator_RL.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}
