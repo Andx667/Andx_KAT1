@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{BA2E6D76B0E7B5DD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

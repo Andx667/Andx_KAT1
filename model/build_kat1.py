@@ -1,7 +1,7 @@
 """Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
 Sizes: docs/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
-Run: blender -b --factory-startup -P build_kat1.py [-- open]   -> kat1_5t.blend, renders/*.png"""
+Run: blender -b --factory-startup -P build_kat1.py [-- open|fast]   -> kat1_5t.blend, renders/*.png"""
 import bpy, bmesh, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
@@ -259,11 +259,11 @@ for s in (-1, 1):
     # tow hook
     prism('Tow_Hook_' + n, [(F0 - .24, 1.10), (F0 + .02, 1.10), (F0 + .035, 1.06), (F0 - .02, 1.02), (F0 - .05, .94), (F0 - .11, .87), (F0 - .24, .87)], 'x', s * .30, s * .345, DARK, .006)
 BUMP = [(F0 - .24, 1.11), (F0 - .03, 1.11), (F0, 1.145), (F0, 1.31), (F0 - .02, 1.33), (F0 - .24, 1.33)]
-prism('Bumper', BUMP, 'x', -1.25, 1.25, GREEN, .008); box('Plate_Front', (-.27, .27), (F0, F0 + .006), (1.165, 1.275), WHITE, 0)
+prism('Bumper', BUMP, 'x', -1.25, 1.25, GREEN, .008); box('Plate_Front', (-.27, .27), (F0, F0 + .006), (1.165, 1.275), DARK, 0)
 prism('Tow_Bracket', [(-.72, 1.11), (.72, 1.11), (.52, .80), (-.52, .80)], 'y', F0 - .28, F0 - .24, DARK, .005); tube('Tow_Loop', bend([(-.20, F0 - .24, .93), (-.17, F0 - .06, 1.05), (.17, F0 - .06, 1.05), (.20, F0 - .24, .93)], .05), .014, DARK, res=1)
 box('Tow_Jaw', (-.05, .05), (F0 - .24, F0 - .12), (.86, .95), DARK, .01); tube('Tow_Jaw_Hook', bend([(0, F0 - .12, .92), (0, F0 - .03, .90), (0, F0 - .05, .81), (0, F0 - .12, .83)], .04), .018, DARK, res=1)
 # roof: ring for the MG, hatch, square frame on posts
-RY = F + .75; lathe('Roof_Ring', [(.42, -.02), (.42, .05), (.36, .05), (.36, -.02)], (0, RY, 2.83), GREEN, 40, 'z'); lathe('Roof_Hatch', [(.435, .052), (.445, .060), (.445, .100), (.435, .110), (.10, .114)], (0, RY, 2.80), GREEN, 48, 'z')
+RY = F + .75; lathe('Roof_Ring', [(.42, -.02), (.42, .05), (.36, .05), (.36, -.06)], (0, RY, 2.83), GREEN, 40, 'z', False); cut(cab, lathe('t', [(.362, -.2), (.362, .2)], (0, RY, 2.80), GREEN, 40, 'z'), 'DIFFERENCE')      # the lid is in roof_gun.py
 tube('Roof_Frame', [(x, RY + y, 2.955) for x, y in ((-.33, -.47), (.33, -.47), (.47, -.33), (.47, .33), (.33, .47), (-.33, .47), (-.47, .33), (-.47, -.33))], .015, GREEN, True, 1)
 for x in (-.47, .47):
     for y in (-.47, .47): tube(f'Roof_Frame_Post_{x}{y}', [(x * .85, RY + y * .85, 2.78), (x * .85, RY + y * .85, 2.955)], .014, GREEN, res=1)
@@ -339,7 +339,7 @@ for s in (-1, 1):
 # outside of the tailgate, from open_26
 prism('Gate_Swage', [(BR - .015, 2.32), (BR - .034, 2.315), (BR - .034, 2.21), (BR - .017, 2.19), (BR - .017, 2.12), (BR - .034, 2.10), (BR - .034, 2.02), (BR - .017, 2.0), (BR - .017, 1.94), (BR - .034, 1.92), (BR - .034, 1.87), (BR - .015, 1.85)], 'x', -1.15, 1.15, GREEN)
 boxes('Gate_Stiffeners', [((x - .03, x + .03), (BR - .05, BR - .012), (1.42, 1.80)) for x in (-.42, .42)] + [((-1.19, 1.19), (BR - .034, BR - .012), (1.50, 1.545))])
-RA = T['axles'][-1]; box('Plate_Rear', (-1.12, -.84), (-3.512, -3.502), (.735, .915), WHITE, 0); box('Plate_Holder', (-1.14, -.82), (-3.502, -3.488), (.72, .96), DARK, .004)      # below the carrier of the jerrycans (8399)
+RA = T['axles'][-1]; box('Plate_Rear', (-1.12, -.84), (-3.512, -3.502), (.735, .915), DARK, 0); box('Plate_Holder', (-1.14, -.82), (-3.502, -3.488), (.72, .96), DARK, .004)      # below the carrier of the jerrycans (8399)
 # rear of the frame: cross member, coupling, shackles, couplings for the trailer, marker cross for the convoy light
 YR = BR + .35; box('Rear_Member', (-.62, .62), (YR - .04, YR + .02), (.97, 1.27), DARK, .01); lathe('Tow_Coupling', [(.06, -.16), (.085, -.12), (.085, -.02), (.12, 0), (.12, .06)], (0, YR - .06, 1.08), DARK, 24, 'y')
 for s in (-1, 1):
@@ -348,6 +348,7 @@ for s in (-1, 1):
 for x, z in ((-.25, 1.20), (.25, 1.20), (.33, 1.12)): lathe(f'Air_Coupling_{x}', [(.035, -.05), (.035, 0), (.025, 0)], (x, YR - .04, z), RED if x > .3 else DARK, 14, 'y')
 lathe('Convoy_Plate', [(.11, -.004), (.11, .004)], (-.27, YR - .06, .82), GREEN, 28, 'y'); boxes('Convoy_Cross', [((-.27 - a, -.27 + a), (YR - .068, YR - .063), (.82 - b, .82 + b)) for a, b in ((.105, .030), (.030, .105))], WHITE, .15); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
+for n in ('roof_gun', 'markings'): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = 7, .68, 2.03
 for s in (-1, 1):
@@ -395,6 +396,7 @@ def size(names):
 print('SIZE length', size(('Bumper', 'Board_Rear'))[0][1], 'width', size(('Bumper',))[0][0], 'cab top', size(('Cab', 'Roof'))[1], 'canvas top', size(('Canvas',))[1] if not OPEN else '-', 'bed inside', round(BF - BR - .09, 2), 'x', 2.4)
 print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh().polygons) for o in col.objects if o.type != 'EMPTY'))
 if not OPEN: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'kat1_5t.blend'))
+if 'fast' in sys.argv: sys.exit()      # without the pictures
 # ---- pictures ----
 g = bpy.data.objects.new('Ground', bpy.data.meshes.new('g')); g.data.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)]); g.data.materials.append(mat('Ground', (.32, .31, .29))); sc.collection.objects.link(g)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (.55, .62, .7, 1)
@@ -407,7 +409,7 @@ for e in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
 sc.render.resolution_x, sc.render.resolution_y = 1000, 560; os.makedirs(os.path.join(HERE, 'renders'), exist_ok=True)
 for n, p, t, lens in (('front', (-6.5, 9.5, 2.2), (0, .1, 1.45), 45), ('rear', (6.5, -10, 2.6), (0, -.2, 1.5), 45), ('right', (17, -.3, 1.6), (0, -.35, 1.6), 62), ('left', (-17, -.3, 1.6), (0, -.35, 1.6), 62)):
     cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', n + ('_open' if OPEN else '') + '.png'); bpy.ops.render.render(write_still=True)
-for n, p, t, lens in (('close_front', (-3.0, 7.0, 1.7), (-.3, 3.3, 1.55), 40), ('close_left', (-5.2, 3.0, 1.7), (-1.0, 1.75, 1.55), 40), ('close_right', (4.6, 3.6, 2.1), (1.0, 1.9, 1.75), 38), ('close_bed', (5.0, -1.2, 1.5), (1.0, -1.9, 1.4), 38), ('close_rear', (-1.9, -8.0, 1.5), (-.1, -4.0, 1.35), 42), ('close_roof', (-1.9, .4, 4.1), (0, 2.3, 2.75), 32), ('close_tank', (3.6, .3, 2.0), (1.1, .85, 1.35), 36), ('close_cans', (3.4, -4.4, 1.7), (1.1, -3.6, 1.45), 34), ('close_left_rear', (-3.6, -4.2, 1.5), (-1.1, -3.1, 1.3), 34), ('close_battery', (-3.2, 1.0, 1.4), (-1.1, 1.5, 1.15), 34), ('close_latch', (2.3, -4.1, 1.95), (1.2, -3.9, 1.72), 40), ('close_under', (-3.6, .6, .55), (-.4, -1.4, .95), 32)):
+for n, p, t, lens in (('close_front', (-3.0, 7.0, 1.7), (-.3, 3.3, 1.55), 40), ('close_left', (-5.2, 3.0, 1.7), (-1.0, 1.75, 1.55), 40), ('close_right', (4.6, 3.6, 2.1), (1.0, 1.9, 1.75), 38), ('close_bed', (5.0, -1.2, 1.5), (1.0, -1.9, 1.4), 38), ('close_rear', (-1.9, -8.0, 1.5), (-.1, -4.0, 1.35), 42), ('close_roof', (-1.9, .4, 4.1), (0, 2.3, 2.75), 32), ('close_tank', (3.6, .3, 2.0), (1.1, .85, 1.35), 36), ('close_cans', (3.4, -4.4, 1.7), (1.1, -3.6, 1.45), 34), ('close_left_rear', (-3.6, -4.2, 1.5), (-1.1, -3.1, 1.3), 34), ('close_battery', (-3.2, 1.0, 1.4), (-1.1, 1.5, 1.15), 34), ('close_latch', (2.3, -4.1, 1.95), (1.2, -3.9, 1.72), 40), ('close_gun', (-1.9, 4.6, 3.75), (0, 3.2, 3.05), 38), ('close_plate', (.5, 6.3, 1.5), (-.2, 3.6, 1.45), 45), ('close_sign', (-.2, -6.8, 1.5), (-.1, -4.2, 1.3), 34), ('close_under', (-3.6, .6, .55), (-.4, -1.4, .95), 32)):
     cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', n + '.png'); bpy.ops.render.render(write_still=True)
 cam.location = (-1.6, 4.9, 2.7); cam.data.lens = 30; cam.rotation_euler = (Vector((-.2, 2.9, 1.8)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', 'cab.png')
 for o in col.objects:

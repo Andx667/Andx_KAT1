@@ -1,0 +1,173 @@
+Turret : "{4AD877DEA242E512}Prefabs/Weapons/Core/Turret_Base.et" {
+ ID "B1DA60FC85CA42C1"
+ components {
+  MeshObject "{51ACD09C4E0B7D16}" {
+   Object "{7D1AB7ADE40DC562}Assets/Vehicles/Wheeled/KAT1/KAT1_Mount.xob"
+   PixelSizeScale 1
+  }
+  RigidBody "{51ACD09C423F175F}" {
+   Static 0
+   Kinematic 1
+  }
+  ProcAnimComponent "{51ACD09DB14C45C0}" {
+   Parameters {
+    ProcAnimParams "{F382A2E86C0F7817}" {
+     ResourceName "{6D4CF2EAD22A4D26}Prefabs/Vehicles/Wheeled/M998/ProcAnims/TurretHUMVEE.pap"
+     BoneNames {
+      "v_turret_01" "gunner_idle"
+     }
+     SimulationDistance 1000
+     AlwaysSimulateOwner 1
+    }
+   }
+  }
+  SCR_BaseCompartmentManagerComponent "{51ACFBB07A14CFA6}" {
+   DoorInfoList {
+    CompartmentDoorInfo "{AD6C2E6A732F0A12}" {
+     AnimDoorIndex 2
+     EntryPositionInfo PointInfo "{DA24BDC1371F0E22}" {
+      PivotID "hatch_top"
+      Offset -1.9 -2.9 0
+     }
+     ExitPositionInfo PointInfo "{21F055D88BF667EA}" {
+      PivotID "hatch_top"
+      Offset -1.9 -2.9 0
+     }
+     ExitTeleportPositionInfo PointInfo "{7934354054E9EFB4}" {
+      PivotID "hatch_top"
+      Offset -1.9 -2.9 0
+     }
+     FakeDoor 1
+     AccessibilitySettings CompartmentAccessibilityContext "{4D0A616A57F46EAA}" {
+     }
+    }
+    CompartmentDoorInfo "{4FE64E5BC98F1577}" {
+     AnimDoorIndex 3
+     EntryPositionInfo PointInfo "{E6316DAE1D65FB34}" {
+      PivotID "hatch_top"
+      Offset 1.9 -2.9 0
+     }
+     ExitPositionInfo PointInfo "{9ABBCEDC389035AD}" {
+      PivotID "hatch_top"
+      Offset 1.9 -2.9 0
+     }
+     ExitTeleportPositionInfo PointInfo "{000D1E59B5461CB6}" {
+      PivotID "hatch_top"
+      Offset 1.9 -2.9 0
+     }
+     FakeDoor 1
+     AccessibilitySettings CompartmentAccessibilityContext "{FD06293ED0AE3364}" {
+     }
+    }
+   }
+   CompartmentSlots {
+    TurretCompartmentSlot TurretCompartment {
+     CompartmentAction SCR_GetInUserAction "{5086CC2CFDD3A05A}" {
+      ParentContextList {
+       "door_l01" "door_r01" "gunner"
+      }
+      "Sort Priority" 5
+     }
+     GetOutAction SCR_GetOutAction "{509D56664FF79DDB}" {
+      ParentContextList {
+       "gunner"
+      }
+      "Sort Priority" 12
+     }
+     JumpOutAction SCR_JumpOutAction "{5D0B1D47DC1C5730}" {
+      ParentContextList {
+       "gunner"
+      }
+      "Sort Priority" 12
+     }
+     SwitchSeatAction SCR_SwitchSeatAction "{509D566648F37562}" {
+      ParentContextList {
+       "gunner" "passenger_m_idle"
+      }
+      "Sort Priority" 5
+     }
+     AdditionalActions {
+      SCR_RemoveCasualtyUserAction "{5D56867A46DBE769}" {
+       ParentContextList {
+        "gunner"
+       }
+      }
+      SCR_RemoveCasualtyUserAction "{61089D59F48D7BD2}" {
+       ParentContextList {
+        "door_l01" "door_r01"
+       }
+      }
+     }
+     PassengerPositionInfo EntitySlotInfo "{B1CB25848A3D93A8}" {
+      PivotID "gunner_idle"
+      Offset 0 0 -0.17
+     }
+     ForcedFreeLook 0
+     SkipCharacterDoorAnimationsFromSeat 1
+     DoorInfoList {
+      0 1
+     }
+     UIInfo SCR_ActionUIInfo "{50870A10DCCDED83}" {
+      Name "Gunner (MG3)"
+      m_sIconName "veh_gunner"
+     }
+     BaseCoverage 0.1
+     AllowAiming 1
+     m_DefaultOccupantData SCR_DefaultOccupantData "{A80FD4A59F59EFBD}" {
+      m_sDefaultOccupantPrefab "{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"
+     }
+    }
+   }
+  }
+  SCR_BaseHUDComponent "{51ACD09C5E194510}" {
+   InfoDisplays {
+    SCR_WeaponInfoVehicle "{5194B831C2F89FB5}" {
+    }
+   }
+  }
+  SCR_VehicleCameraDataComponent "{51AE850D79DDB1F5}" {
+   m_fHeight 1.6
+   m_fDist_Max 5.4
+   m_fDist_Min 1.5
+   m_fDist_Desired 4.5
+  }
+  SCR_TurretControllerComponent "{51ACD09C61C183E4}" {
+   HasMoveableBase 1
+   LimitsHoriz -20 20
+   LimitsVert -12 45
+   TurretReloadPosition 500 5
+   TurretUnconsciousPosition 500 40
+  }
+  WeaponSlotComponent "{51ACD09C6BFEEE6A}" {
+   AttachType InventoryStorageSlot "{0AACE7470E421D82}" {
+    PivotID "gun_slot"
+    Offset 0 0 0
+   }
+   WeaponTemplate "{39E221664253F19D}Prefabs/Vehicles/Wheeled/KAT1/Weapons/KAT1_MG3.et"
+  }
+  ActionsManagerComponent "{51ACD09C7181BA0B}" {
+   ActionContexts {
+    UserActionContext "{9B4816AAEB50D8DD}" {
+     ContextName "gunner"
+     Position PointInfo "{3A7D21DF280E4425}" {
+      PivotID "v_turret_01"
+      Offset 0 0.1 -0.1
+     }
+     Radius 0.6
+     Omnidirectional 1
+    }
+   }
+   AllowCrossHierarchy 1
+  }
+  CompartmentAnimationComponent "{5242E42C7B4B2CEE}" {
+   AnimGraph "{8EC9E92474351691}Assets/Weapons/MachineGuns/workspaces/pkm_UAZ469.agr"
+   AnimInstance "{63A3BCFF683C447F}Assets/Weapons/MachineGuns/workspaces/pkm_UAZ469.asi"
+   AnimInjection AnimationAttachmentInfo "{5242E42C74AC2BF7}" {
+    AnimGraph "{8EC9E92474351691}Assets/Weapons/MachineGuns/workspaces/pkm_UAZ469.agr"
+    AnimInstance "{EFFB75D7141DBBEF}Assets/Weapons/MachineGuns/workspaces/pkm_Player_UAZ469.asi"
+   }
+   AutoCommandBind 1
+   AutoVariablesBind 1
+  }
+ }
+}

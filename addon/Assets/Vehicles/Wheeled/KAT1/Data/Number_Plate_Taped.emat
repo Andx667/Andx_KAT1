@@ -1,0 +1,4 @@
+MatPBRBasic {
+ BCRMap "{9A761CDFDFD997B4}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Plate_Tape_BCR.edds"
+ NMOMap "{BF55D46E5BB7CB00}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Plate_Tape_NMO.edds"
+}

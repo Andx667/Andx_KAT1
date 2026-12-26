@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{0528235DFAE867C9}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_B_Dark.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

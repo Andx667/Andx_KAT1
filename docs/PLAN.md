@@ -3,7 +3,8 @@
 ## Decisions (2026-12-26)
 - Name `Andx_KAT1`, title "Andx' MAN KAT1". The Bundeswehr Mod is required (faction, crew).
 - Order: 5 t, then 7 t, then 10 t. All share the cab.
-- Suggested for the first release: flatbed with and without canvas, troop seats, supplies, winch, MG3 on the roof ring, Flecktarn.
+- First release: flatbed with and without canvas, troop seats, MG3 on the roof ring, plates and signs, Flecktarn. No supplies.
+- Winch: not now, an optional addition for later. Realistic only as type 461.
 - The tanker is out of service (lack of ABS, see source): only as an older version, if at all.
 
 ## Steps
@@ -13,9 +14,10 @@
 4. [x] Cab interior (below), 14 seats on benches in the bed, canvas open at the rear with bows, front and rear lamps, turning steering wheel, tailgate that opens with fold-out steps
 5. [x] Detailed outside and surfaces with Flecktarn (below)
 6. [x] Corrections of the outside after `refs/mns` (below)
-7. [ ] **Next:** functions: supplies, winch, MG3, plates and signs
+7. [x] Functions: MG3, number plates with tape, tactical signs (below)
+   - Later, optional: winch (type 461)
    - Later: working mirrors (wish of 2026-12-26, also for the Fennek). Not looked into yet: what a live picture per mirror costs in performance
-8. [ ] Test on a server, guide, Workshop texts
+8. [ ] **Next:** test on a server, guide, Workshop texts
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
 Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t-mil-gl/
@@ -32,7 +34,7 @@ Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t
 | Engine | Deutz F8L413F, air cooled V8, 188 kW (256 hp) at 1600 rpm as the source has it (check, looks low for the rated speed) |
 | Speed, tank | 90 km/h, 270 l |
 | Tyres | 14.00 R 20 |
-| Winch | Rotzler, 49 kN, 40 m |
+| Winch | only type 461: Rotzler, 49 kN, 30 to 40 m by source, cable to front or rear, drum on the right between rear wheel and storage box |
 | Crew | 2 to 3 |
 
 Measured from photos (error about 5 cm): bumper 1.41 m ahead of the front axle, bed ends 2.11 m behind the rear axle, side boards from 1.50 to 2.32 m. Track width is an estimate.
@@ -51,7 +53,7 @@ Also tested: all 17 seats filled, a man in and out at the tailgate (he then stan
 
 The tailgate opens and closes by its action, swings outwards, its collision moves along, boarding works with it open, 35 km/h with it open.
 
-Not tested: switches used by a player, the tailgate in multiplayer, storage at the tailgate, a real player's key presses, AI drivers, multiplayer, damage, a loaded truck, winch.
+Not tested: switches used by a player, the tailgate in multiplayer, storage at the tailgate, a real player's key presses, AI drivers, multiplayer, damage, a loaded truck.
 
 Estimates in `tools/build_addon.py`: engine torque 820 Nm at 1600 rpm and rated speed 2500 rpm, gear ratios, final drive 7.0, springs and dampers, centre of mass, places of tank and battery. The benches (14 seats, 45 cm high) are a part of their own; no photo shows them. No reversing lamp yet: not found on the photos. Engine sound and crew poses are those of the game's Ural 4320.
 
@@ -92,7 +94,21 @@ In `model/outside_details.py`, after "MAN 5to/1" and the roof of a 7 t: hatch li
 
 Tested in Workbench on Arland by day: views from all sides, tailgate open, canvas version, driving. Not tested: night, rain, damage zones, refuelling at the new point (no action was listed there for a soldier without a fuel source).
 
-Still different: eyelets around the windows are round studs instead of loops, the steps' steel ropes are plain rods, no markings (tactical signs, plate numbers: step 7), roof parts taken from a 7 t.
+Still different: eyelets around the windows are round studs instead of loops, the steps' steel ropes are plain rods, roof parts taken from a 7 t.
+
+## Functions (2026-12-26)
+Versions: `KAT1_5t`, `KAT1_5t_canvas`, `KAT1_5t_MG3`, `KAT1_5t_canvas_MG3`.
+
+- **MG3** on a ring over the roof hatch. The gunner stands where the middle passenger sits, so the MG3 versions have no middle seat. The gun swings 20 degrees to each side, then the ring turns along; -12 to 45 degrees up and down; 200-round belts, four spare. Getting in and out at both cab doors, switching from the other cab seats.
+- **Ring** after `refs/ring`: Bundeswehr pictures of KAT1 trucks with the mount, one of them manned, the same mount on the MULTI, and a kit of it. Gun on a post at the edge of the ring, bore 0.33 m above the plate, roller, brake lever, clamp, holder, rail and back rest. No part of gun or box touches ring or roof at 20 degrees to each side and -12 to 45 degrees (checked in Blender in steps of 10 to 15 degrees).
+- **Sights of the MG3** checked against the Bundeswehr's close-ups (`refs/mg3`): range leaf with flared plate and V-notch, folding front stem with a roof-shaped bead and no ears, anti-aircraft sight folded down. Sight radius 430 mm ([Wikipedia](https://en.wikipedia.org/wiki/MG3)); line 88 mm above the bore, measured from two side views (82 to 91 mm). Notch and bead are a little wider than the real ones, so that they show on a screen. The range cannot be set, the anti-aircraft sight cannot be raised.
+- **Number plates** front and rear (default Y-201 955). One action at either plate tapes over both or removes the tape, 5 seconds.
+- **Tactical signs** on the cab front and the tailgate: symbol, unit size, two characters left, three right.
+- Number, signs and tape can be set per vehicle and are written to saved games.
+
+Tested in Workbench on 2026-12-26 (single player, Arland, by day), partly with the player's inputs held by a script: aiming down the sights, turning the ring past the limit, firing, reloading, getting in from both sides, getting out, switching between driver and gunner, tape on and off at both plates, all four versions from outside. Not tested: a real player's keys, multiplayer, night, saved games, wreck, AI gunner, other numbers and signs than the default.
+
+Estimates: box for the belt and its bracket (none is visible on the pictures of the mount), stand under the gunner, how the lid opens (it lies on the left of the roof on a picture, no hinge is visible: taken as swivelling flat), size and place of the sign on the tailgate. On purpose different: roller, brake and clamp sit further from the gun, to leave room for the box. The hatch lid does not move: closed in versions without gun, open in the others.
 
 ## Missing references
-Benches in the bed, bed from above, reversing lamp.
+Box for the belt on the ring mount, benches in the bed, bed from above, reversing lamp.

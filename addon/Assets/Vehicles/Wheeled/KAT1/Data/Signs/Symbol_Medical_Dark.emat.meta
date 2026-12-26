@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{CCC35E1F53441D79}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Medical_Dark.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

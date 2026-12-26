@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{FE745CF4A6156F91}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Headquarters_Dark.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

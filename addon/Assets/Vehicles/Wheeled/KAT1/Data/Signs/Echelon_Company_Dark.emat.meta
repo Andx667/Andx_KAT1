@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{7CC3DE5FFF1F01A5}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Company_Dark.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

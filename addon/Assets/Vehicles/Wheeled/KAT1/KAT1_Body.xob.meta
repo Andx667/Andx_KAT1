@@ -14,6 +14,10 @@ MetaFileClass {
      SourceMaterial "Glass"
      AssignedMaterial "{A78C811D19268C14}Assets/Vehicles/Wheeled/KAT1/Data/Glass.emat"
     }
+    MaterialAssignClass "{1F91C3986AF7B979}" {
+     SourceMaterial "Number_Plate"
+     AssignedMaterial "{D2213A8B72F5CA9E}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate.emat"
+    }
     MaterialAssignClass "{0E671AFE64C5B353}" {
      SourceMaterial "Paint_Cab"
      AssignedMaterial "{478767A117AFA711}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Cab.emat"
@@ -30,7 +34,59 @@ MetaFileClass {
      SourceMaterial "Parts_Truck"
      AssignedMaterial "{735370FB62752250}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck.emat"
     }
-    MaterialAssignClass "{6B355B1C037E6CA5}" {
+    MaterialAssignClass "{8F14195C31DF7FD0}" {
+     SourceMaterial "Plate_Digit1"
+     AssignedMaterial "{E3C329AB1298959F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_2_Dark.emat"
+    }
+    MaterialAssignClass "{260218CB71C15968}" {
+     SourceMaterial "Plate_Digit2"
+     AssignedMaterial "{7E11B8E51C6ECBFA}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_0_Dark.emat"
+    }
+    MaterialAssignClass "{14FDC40609ECC22B}" {
+     SourceMaterial "Plate_Digit3"
+     AssignedMaterial "{50F21B81A5FE30D5}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_1_Dark.emat"
+    }
+    MaterialAssignClass "{398D8D4EC4E2C1C6}" {
+     SourceMaterial "Plate_Digit4"
+     AssignedMaterial "{932577AFE7ABC12F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_9_Dark.emat"
+    }
+    MaterialAssignClass "{18D46FA71E98B9CC}" {
+     SourceMaterial "Plate_Digit5"
+     AssignedMaterial "{6A1BF76C908442A4}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_5_Dark.emat"
+    }
+    MaterialAssignClass "{F0D6D49FA9A41FDB}" {
+     SourceMaterial "Plate_Digit6"
+     AssignedMaterial "{6A1BF76C908442A4}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_5_Dark.emat"
+    }
+    MaterialAssignClass "{DCC12185177CFE27}" {
+     SourceMaterial "Sign_Echelon"
+     AssignedMaterial "{8F574FF908482648}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Company.emat"
+    }
+    MaterialAssignClass "{9208EAA784DF1DE7}" {
+     SourceMaterial "Sign_Left1"
+     AssignedMaterial "{C586EE532A05E550}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_Blank.emat"
+    }
+    MaterialAssignClass "{1E449A09EEC5EF06}" {
+     SourceMaterial "Sign_Left2"
+     AssignedMaterial "{36C3B5EA6242FBF3}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_2.emat"
+    }
+    MaterialAssignClass "{74F3E4077EB1F7AC}" {
+     SourceMaterial "Sign_Right1"
+     AssignedMaterial "{B3ABD19D9D3020B5}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_7.emat"
+    }
+    MaterialAssignClass "{265CDFFE9847D364}" {
+     SourceMaterial "Sign_Right2"
+     AssignedMaterial "{C586EE532A05E550}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_Blank.emat"
+    }
+    MaterialAssignClass "{DF1AA351FF7BFE35}" {
+     SourceMaterial "Sign_Right3"
+     AssignedMaterial "{C586EE532A05E550}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_Blank.emat"
+    }
+    MaterialAssignClass "{9712067F252269F1}" {
+     SourceMaterial "Sign_Symbol"
+     AssignedMaterial "{BA2E6D76B0E7B5DD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport.emat"
+    }
+    MaterialAssignClass "{6B356ECC1B393549}" {
      SourceMaterial "DefaultGeneratedMaterial"
      AssignedMaterial "{64C595986A6DFDCE}system/materials/meshObjectDefault.emat"
     }
