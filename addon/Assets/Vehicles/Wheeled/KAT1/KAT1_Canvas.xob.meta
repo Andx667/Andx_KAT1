@@ -6,24 +6,13 @@ MetaFileClass {
    MergeMeshes 0
    ExportSceneHierarchy 1
    MaterialAssigns {
-    MaterialAssignClass "{06329EE6A97D3AB3}" {
-     SourceMaterial "Canvas"
-     AssignedMaterial "{DCDA82C2E3C2A418}Assets/Vehicles/Wheeled/KAT1/Data/Canvas.emat"
-    }
-    MaterialAssignClass "{D347F9A46AD25A82}" {
-     SourceMaterial "Dark_Steel"
-     AssignedMaterial "{FEEAD5DC65B898EC}Assets/Vehicles/Wheeled/KAT1/Data/Dark_Steel.emat"
-    }
-   }
-   MeshParams {
-    MeshParam KAT1_Canvas {
+    MaterialAssignClass "{C07BAE8F759A3E38}" {
+     SourceMaterial "Parts_Gear"
+     AssignedMaterial "{90B9A71508463FB4}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Gear.emat"
     }
    }
    Common TXOCommonClass "{48DCB687C17B5E8E}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
-   ApplicationVendor "Blender Foundation"
-   ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{F992E20FF3C214F7}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {

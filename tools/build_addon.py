@@ -14,17 +14,48 @@ BODY = MAN["KAT1_Body"]
 RADIUS, AXLES = MAN["wheel"]["radius"], MAN["wheel"]["axles"]
 
 
-# ---------------------------------------------------------------- materials: plain colours until step 5 of the plan
-for name, colour, rough, metal in (("Paint_Green", "0.075 0.105 0.05", 0.75, 0), ("Rubber", "0.02 0.02 0.021", 0.9, 0), ("Dark_Steel", "0.035 0.037 0.035", 0.6, 0.3), ("Canvas", "0.085 0.095 0.06", 0.95, 0),
-                                   ("Lamp", "0.7 0.7 0.66", 0.15, 0), ("Light_Orange", "0.7 0.15 0.01", 0.3, 0), ("Light_Red", "0.5 0.01 0.01", 0.3, 0), ("Plate_White", "0.6 0.6 0.6", 0.6, 0)):
-    MATERIAL[name] = emat(name, Color=colour + " 1", RoughnessScale=rough, MetalnessScale=metal)
+# ---------------------------------------------------------------- textures of model/make_textures.py
+COLOR = {"PC": "EAB5DE3219F9CBA8", "XBOX_ONE": "91D862F89991BFBE", "XBOX_SERIES": "5FEAED1642ECE679", "PS4": "12273E1A0928F0C4", "HEADLESS": "BEAF5CD0C438676E"}
+NORMAL = {"PC": "A968DA7F9A1E3A3E", "XBOX_ONE": "7F6A4D372443A88D", "PS4": "29DF4A6CBBABE916", "HEADLESS": "AFD658E4D0EB5FBC"}
+for tif in sorted((ROOT / A / "Data").glob("*.tif")):
+    kind = tif.stem.rsplit("_", 1)[1]
+    table, conf = (NORMAL, "TextureNType") if kind == "NMO" else (COLOR, "TextureColorMap") if kind == "BCR" else ({}, "")
+    meta(tif.with_suffix(".edds").relative_to(ROOT).as_posix(), "TIFFResourceClass", f'   SourceFile "{tif.name}"', {p: f' : "{{{g}}}Configs/System/ResourceTypes/{p}/{conf}.conf"' for p, g in table.items()})
+
+
+# ---------------------------------------------------------------- materials. Every part has its own place on one of two sheets, the second UV set (model/bake_surface.py): Truck = body, Gear = wheels, canvas, benches
+def tex(name):
+    return ref(f"{A}/Data/{name}.edds")
+
+
+SHARED = {"steel": ("{FA742FE6A11B2766}Assets/_SharedData/Metal/ST_Steel_Base_01_BCR.edds", "{C2AC9474786C75F8}Assets/_SharedData/Metal/ST_Steel_Base_01_NMO.edds"),
+          "rubber": ("{B141E00CC94C086A}Assets/_SharedData/Rubber/ST_Rubber_Aged01_1m_BCR.edds", "{89995B9E103B5AF4}Assets/_SharedData/Rubber/ST_Rubber_Aged01_1m_NMO.edds")}      # textures of the game
+
+
+def surface(sheet, seed, base, dirt, mud, rough, over, tint):
+    """Material with baked edges, recesses, wear and dirt, as on the Fennek. base = colour and normal/metal texture of layer 1, over = (layer, kind, colour, tiles over the sheet, roughness, metalness, strength of its grain)"""
+    size = MAN["sheets"][sheet]
+    uv = lambda key, scale: f'MatUVTransform "{{{guid(seed + sheet + key)}}}" {{\n  TilingU {scale:g}\n  TilingV {scale:g}\n }}'
+    out = dict(DisablePriorityProbes=1, Color_1="1 1 1 1", BCR_1=tex(base[0]), NMO_1=tex(base[1]), Roughness_1=rough, UVSrcGlobalMaps='"UV set 2"', UVSrcGlobNormal='"UV set 2"', GlobalNMOMap=tex(f"KAT1_{sheet}_NMO"), VFXMap=tex(f"KAT1_{sheet}_VFX"), MaskMap=tex(f"KAT1_{sheet}_MASK"))
+    if tint:
+        out["GlobalMCRMap"] = tex(f"KAT1_{sheet}_MCR")
+    i, kind, colour, scale, ro, metal, grain = over
+    out.update({f"Enabled_{i}": 1, f"Color_{i}": colour + " 1", f"BCR_{i}": f'"{SHARED[kind][0]}"', f"NMO_{i}": f'"{SHARED[kind][1]}"', f"UVTransform_{i}": uv(f"layer{i}", scale), f"Roughness_{i}": ro, f"Metalness_{i}": metal, f"DetNormal_{i}": grain})
+    out.update(UVSrcDirt='"UV set 2"', DirtOpacity=dirt, DirtLayerSharpness=0.8, DirtColor="0.16 0.135 0.1 1", DirtRoughness=1.6,
+               DirtBCRMap='"{366028E90066FC57}Assets/_SharedData/Dirt/ST_Dirt_Sand_BCR.edds"', DirtMaskMap='"{B62129F4BA24B2EA}Assets/_SharedData/DetailMask/ST_Concrete_04_Mask1.edds"', DirtUVTransform=uv("dirt", round(0.7 * size, 2)),
+               UVSrcMud='"UV set 2"', MudOpacity=mud, MudColor="0.11 0.098 0.08 1", MudRoughness=2, MudMetalness=0,
+               MudBCRMap='"{AE37874A11911124}Assets/_SharedData/Dirt/ST_Mud_01_BCR.edds"', MudNMOMap='"{96EF3CD8C8E643BA}Assets/_SharedData/Dirt/ST_Mud_01_NMO.edds"', MudMaskMap='"{816ABEBED1A52FF3}Assets/_SharedData/DetailMask/ST_Mud_01_Mask.edds"', MudUVTransform=uv("mud", round(0.8 * size, 2)))
+    return out
+
+
+for s in ("Truck", "Gear"):
+    MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
+    MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), 0.2, 0.25, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
 MATERIAL["Glass"] = emat("Glass", "MatPBRBasicGlass", Color="0.13 0.17 0.165 1", ZWrite=0, Sort="translucent", CastShadow=0, Cull="none", AlphaMul=0.3, BlendMode="AlphaBlend", RoughnessScale=0.12, DielectricReflectance=0.05, FresnelPower=1.7, FresnelBias=0.1)
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
 XOB = {n: model("KAT1_" + n) for n in ("Body", "Wheel", "Canvas", "Benches")}
-PLAIN = dict(MATERIAL)
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
 LIGHTS = {n[len("KAT1_Light_"):]: model(n, "Lights") for n in MAN if n.startswith("KAT1_Light_")}
-MATERIAL.update(PLAIN)
 
 # ---------------------------------------------------------------- moving parts driven by a signal: bone, kind, axis (0 right, 1 up, 2 forward), range, seconds
 MOVES = {"Door_L": ("v_door_l01", "Rotation", 1, 75, 0.7), "Door_R": ("v_door_r01", "Rotation", 1, -75, 0.7),

@@ -19,7 +19,7 @@ def mat(n, c, r=.8):
 
 
 GREEN = mat('Paint_Green', (.075, .105, .05)); BLACK = mat('Rubber', (.012, .012, .013)); GLASS = mat('Glass', (.02, .035, .04), .12); DARK = mat('Dark_Steel', (.03, .032, .03), .6)
-CANVAS = mat('Canvas', (.085, .095, .06), .95); LAMP = mat('Lamp', (.75, .75, .7), .15); ORANGE = mat('Light_Orange', (.7, .15, .01), .3); RED = mat('Light_Red', (.5, .01, .01), .3); WHITE = mat('Plate_White', (.7, .7, .7))
+WOOD = mat('Wood', (.16, .11, .065), .85); CANVAS = mat('Canvas', (.085, .095, .06), .95); LAMP = mat('Lamp', (.75, .75, .7), .15); ORANGE = mat('Light_Orange', (.7, .15, .01), .3); RED = mat('Light_Red', (.5, .01, .01), .3); WHITE = mat('Plate_White', (.7, .7, .7))
 
 
 def mesh(name, v, f, m, bevel=0):
@@ -304,7 +304,7 @@ o = bpy.data.objects['Exhaust_Flex']; o.data.transform(Matrix.Translation((-.955
 lathe('Exhaust_End', [(.085, -.26), (.085, 0), (.078, 0), (.078, -.26)], (-1.0, -.79, .78), GREEN, 28, 'y', False)
 for s, y in ((1, (-1.32, -.98)), (-1, (-1.75, -1.40)), (1, (-1.75, -1.40))): lathe(f'Air_Tank_{s}{y[0]}', [(.02, y[0]), (.08, y[0] + .015), (.10, y[0] + .05), (.10, y[1] - .05), (.08, y[1] - .015), (.02, y[1])], (s * .62, 0, 1.10), DARK, 24, 'y')
 # ---- bed
-box('Bed_Floor', (-1.22, 1.22), (BR + .03, BF - .03), (1.50, 1.58), GREEN); box('Board_Front', (-1.25, 1.25), (BF - .05, BF), (1.42, 2.53), GREEN); box('Board_Rear', (-1.19, 1.19), (BR, BR + .04), (1.50, 2.32), GREEN)
+box('Bed_Floor', (-1.22, 1.22), (BR + .03, BF - .03), (1.50, 1.565), GREEN); boxes('Bed_Planks', [((-1.188 + i * .1485, -1.188 + i * .1485 + .143), (BR + .045, BF - .055), (1.56, 1.58)) for i in range(16)], WOOD, 1.2); box('Board_Front', (-1.25, 1.25), (BF - .05, BF), (1.42, 2.53), GREEN); box('Board_Rear', (-1.19, 1.19), (BR, BR + .04), (1.50, 2.32), GREEN)
 boxes('Board_Front_Ribs', [((-1.25, 1.25), (BF, BF + .025), (z, z + .05)) for z in (1.42, 1.95, 2.48)] + [((x - .03, x + .03), (BF, BF + .025), (1.47, 2.48)) for x in (-1.22, -.62, 0, .62, 1.22)])
 L = (BF - .06 - BR - .06) / T['panels']
 # pressed side boards: section from the photo side_right, (how far in from the outer face, height)
@@ -329,7 +329,7 @@ for s in (-1, 1):
         tube(f'Rail_{n}{i}', bend([(s * 1.2, a - .1, 2.3), (s * 1.2, a - .1, 2.49), (s * 1.2, b + .12, 2.49), (s * 1.2, b + .12, 2.3)], .06), .016); tube(f'Rail_Mid_{n}{i}', [(s * 1.2, (a + b) / 2, 2.32), (s * 1.2, (a + b) / 2, 2.49)], .012, res=1)
         boxes(f'Rail_Foot_{n}{i}', [((s * 1.17, s * 1.23), ((a + b) / 2 - .045, (a + b) / 2 + .045), (2.318, 2.35))], GREEN, .1)
         box(f'Post_{n}{i}', (s * 1.18, s * 1.262), (b - .045, b + .045), (1.36, 2.36), GREEN)
-    box(f'Post_Front_{n}', (s * 1.18, s * 1.262), (BF - .075, BF + .015), (1.36, 2.53), GREEN); boxes('Board_Hooks_' + n, H, DARK, .1)
+    box(f'Post_Front_{n}', (s * 1.18, s * 1.262), (BF - .075, BF + .015), (1.36, 2.53), GREEN); boxes('Board_Hooks_' + n, H, GREEN, .1)
     for k, (c, h) in enumerate(hinges): small(lathe(f'Board_Hinge_{n}{k}', [(.016, -h), (.016, h)], c, DARK, 10, 'y'), .1)
     # below the bed: plate with holes, mudguard with flap
     plate = prism('Subframe_' + n, [(-2.62, 1.42), (-.92, 1.42), (-1.12, 1.27), (-2.40, 1.27)], 'x', s * 1.0, s * 1.012, DARK)
@@ -352,7 +352,7 @@ for x in (-.85, 0, .85): lathe(f'Gate_Hinge_{x}', [(.02, -.07), (.02, .07)], (x,
 for s in (-1, 1):
     n = 'L' if s < 0 else 'R'; X = s * .65; HZ, HY = 2.13, BR + .06
     tube('Gate_Hoop_' + n, [(s * 1.12, BR + .02, 2.30), (s * 1.12, BR + .02, 2.46), (s * 1.09, BR + .02, 2.49), (s * .91, BR + .02, 2.49), (s * .88, BR + .02, 2.46), (s * .88, BR + .02, 2.30)], .016)
-    box('Gate_Reflector_' + n, (s * .93, s * 1.13), (BR + .038, BR + .043), (2.11, 2.15), RED, 0); box('Gate_Latch_' + n, (s * 1.02, s * 1.16), (BR - .035, BR - .015), (1.64, 1.68), DARK, .006)
+    box('Gate_Reflector_' + n, (s * .93, s * 1.13), (BR + .038, BR + .043), (2.11, 2.15), RED, 0); box('Gate_Latch_' + n, (s * 1.02, s * 1.16), (BR - .035, BR - .015), (1.64, 1.68), GREEN, .006)
     for e in (-1, 1): box(f'Gate_Bracket_{n}{e}', (X + e * .205, X + e * .215), (BR + .04, BR + .085), (1.92, 2.17), DARK, 0)
     point('P_step_' + n.lower(), (X, HY, HZ))
     for i in range(11): box(f'Step_{n}_Bar_{i}', (X - .195 + i * .038, X - .185 + i * .038), (HY - .01, HY + .01), (HZ - .19, HZ - .01), DARK, 0)

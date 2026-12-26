@@ -10,10 +10,11 @@
 1. [x] References and measurements
 2. [x] Rough model to scale
 3. [x] Skeleton, colliders, first drive in Workbench
-4. [ ] Cab interior after pictures (now a placeholder). Done on 2026-12-26: 14 seats on benches in the bed, canvas open at the rear with bows, front and rear lamps, turning steering wheel, tailgate that opens with fold-out steps
-5. [ ] Detailed outside done on 2026-12-26 (below). Open: surfaces (second UV set from the start), Flecktarn
-6. [ ] Functions: canvas, supplies, winch, MG3, plates and signs
-7. [ ] Test on a server, guide, Workshop texts
+4. [ ] **Next:** cab interior after the pictures in `refs/mns` (list below), now a placeholder. Done on 2026-12-26: 14 seats on benches in the bed, canvas open at the rear with bows, front and rear lamps, turning steering wheel, tailgate that opens with fold-out steps
+5. [x] Detailed outside and surfaces with Flecktarn (below)
+6. [ ] Corrections of the outside after `refs/mns` (below)
+7. [ ] Functions: supplies, winch, MG3, plates and signs
+8. [ ] Test on a server, guide, Workshop texts
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
 Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t-mil-gl/
@@ -64,5 +65,29 @@ Modelled after the photos: tyre tread, rims with nuts and hubs, wheel arch trim,
 
 Estimates, hardly visible on the photos: springs, arms, dampers, drive shafts, air tanks, coupling, carrier of the spare wheel. Axles do not move with the wheels yet. The mirror for the kerb (right door) and louvres on the rear wall of the cab are missing.
 
+## Surfaces (2026-12-26)
+Flecktarn traced from rectified photos of four trucks (right, left, front, rear); the roof by eye after pictures of a 7 t. Two baked sheets of 4096 pixels: Truck (body) and Gear (wheels, canvas, benches), for rounded edges, dirt in recesses, dust low down and on top, chipped edges. Tested in Workbench on Arland by day: near, 45 m, about 115 m, from above, tailgate open, driving. Not tested: night, rain, the wreck, other maps.
+
+Estimates: colour and wear of the bed's planks from above (the photos show them from below), amount of dirt, plain olive canvas. The new pictures of the 5 t show a camouflaged canvas, most others a plain one. Decided on 2026-12-26: it stays plain.
+
+## What the pictures in `refs/mns` are good for
+| Subject | Pictures (file number) |
+| --- | --- |
+| Dashboard, steering wheel, pedals, floor | 7 t Kipper/2: 4758 to 4764, 4770 to 4774, 4895 to 4899; 10 t 3: IMG_0214, 0840, 0841 |
+| Seats, rear wall, roof hatch from inside | Kipper/2: 4759, 4765 to 4767, 4797; 10 t 3: 0842, 0847 |
+| Doors from inside, passenger side | Kipper/2: 4756, 4768, 4769, 4800 to 4808; 10 t 3: 0839, 0856 |
+| Engine bay behind the cab, batteries | Kipper/2: 4740 to 4750, 4873 to 4891 |
+| Roof from above | 7 t FSB 1: 5103 to 5109, 5124, 5125 |
+| Underside, axles, springs | 5 t 1: 8351 to 8358, 8416; Kipper/2: 4705 to 4711, 4843 to 4848; FSB 1: 5118 to 5123, 5132 to 5138 |
+| Every part of the 5 t outside | 5 t 1: 8303 to 8444 |
+
+## Known differences outside, seen on these pictures
+- Roof: grille behind the hatch, two rows of louvres, lid on hinges with levers, hatch lid larger
+- Long cast latches with chains on the side boards and tailgate, diamond-shaped lashing eyes, hinges below the boards
+- Boarding steps hang on steel ropes, kerb mirror above the right door, eyelets around the windows
+- Right side: box for the wheel chocks between storage box and exhaust pipe, filler cap of the tank, step below the cab
+- Rear: jerrycans on both sides, plate `Y-20 / 1955` in two lines on the left mudguard, lamps with a separate small round one and round reflector, spade behind the rear mudguard
+- Batteries are in the lower box behind the left front wheel; the damage zone in `export_kat1.py` still sits at the guessed place
+
 ## Missing references
-Benches in the bed, reversing lamp. Cab interior (dashboard, seats, roof hatch from inside), view from above, underside.
+Benches in the bed, bed from above, reversing lamp.
