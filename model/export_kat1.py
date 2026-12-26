@@ -1,8 +1,9 @@
-"""Export the KAT1 for the game: body with skeleton, wheel, canvas; detail levels, colliders, points. Writes export/manifest.json for tools/build_addon.py.
+"""Export the KAT1 for the game: body with skeleton, wheel, canvas; detail levels, colliders, points. Writes export/manifest.json for tools/build_addon.py and export/kat1_export.blend for bake_surface.py, which has to run afterwards.
 Run: blender -b --factory-startup kat1_5t.blend -P export_kat1.py"""
-import bpy, bmesh, json, math, os, re
+import bpy, bmesh, json, math, os, re, sys
 from mathutils import Matrix, Vector
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import camo_pattern as CP
+OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
 O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY']
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'export'), exist_ok=True); bpy.context.view_layer.update()
 P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('P_')}
@@ -21,6 +22,13 @@ for i, y in enumerate(AXLES, 1):
         if i == 1: BONES.append(('v_rotator_' + n, 'v_suspension_' + n, m))      # steered
         BONES.append(('v_wheel_' + n, ('v_rotator_' if i == 1 else 'v_suspension_') + n, m))
 SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
+
+
+# surfaces: two sheets, both with painted parts (camouflage in the first UV set) and plain-colour parts, whose colour is baked into the sheet
+SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear'}
+SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood'); PAINT = 40
+# painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
+GREEN = re.compile(r'(Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle)'); PLAIN = bpy.data.materials.new('Paint_Plain')
 
 
 def asset(o):
@@ -61,6 +69,9 @@ def lod(name, objs, inv, arm, k, col):
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg); me.transform(inv @ o.matrix_world)
         if not me.polygons or o.get('size', Vector(o.dimensions).length) < (0, .12, .5, 1)[k]: continue
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+        if GREEN.match(o.name):
+            for i, m in enumerate(me.materials):
+                if m.name == 'Paint_Green': me.materials[i] = PLAIN      # survives the joining and thinning out
         n = O.new('tmp', me); col.objects.link(n)
         if arm: n.vertex_groups.new(name=bone(o)).add(range(len(me.vertices)), 1, 'REPLACE')
         new.append(n)
@@ -69,10 +80,18 @@ def lod(name, objs, inv, arm, k, col):
     bpy.context.view_layer.objects.active = new[0]; bpy.ops.object.join(); n = bpy.context.view_layer.objects.active; n.name = f'{name}_LOD{k}'; me = n.data; me.name = n.name
     b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_degenerate(b, dist=.0002, edges=b.edges); bmesh.ops.triangulate(b, faces=b.faces, ngon_method='EAR_CLIP'); b.to_mesh(me); b.free()
     if k: m = n.modifiers.new('d', 'DECIMATE'); m.ratio = (1, .6, .35, .2)[k]; bpy.ops.object.modifier_apply(modifier='d')
-    u = me.uv_layers.new(name='UV_Metres').data                       # placeholder until the surfaces are made: box projection in metres
+    me.uv_layers.new(name='UVMap'); me.uv_layers.new(name='UV_Metres'); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
+    sw = me.attributes.new('swatch', 'INT', 'FACE').data; s = SHEET[name]; used = [m.name for m in me.materials]; final = ['Paint_' + s, 'Parts_' + s, 'Glass']; new = []
     for p in me.polygons:
-        ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]
-        for l in p.loop_indices: c = me.vertices[me.loops[l].vertex_index].co; u[l].uv = (c[i], c[j])
+        ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m = used[p.material_index]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
+        f = CP.place(CP.view(p.center, p.normal) if m == 'Paint_Green' and s == 'Truck' else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
+        new.append(0 if paint else 2 if m == 'Glass' else 1)
+        for l, c in zip(p.loop_indices, at): u[l].uv = f(c); w[l].uv = (c[i], c[j])
+    me.materials.clear()
+    for q in final: me.materials.append(bpy.data.materials.get(q) or bpy.data.materials.new(q))
+    me.polygons.foreach_set('material_index', new)
+    for i in (2, 1, 0):
+        if i not in new: me.materials.pop(index=i)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
     if arm: n.parent = arm; n.modifiers.new('Armature', 'ARMATURE').object = arm
     print('LOD', n.name, 'tris', len(me.polygons), 'materials', len(me.materials))
@@ -143,7 +162,7 @@ for k in range(LEVELS): lod('KAT1_Body', by['Body'], Matrix(), A, k, C)
 # what the truck bumps into things with
 for n, y, z in (('Cab_Upper', (-9, 9), (1.55, 9)), ('Cab_Front', (F + .75, 9), (.9, 1.6)), ('Cab_Rear', (-9, F - .55), (.9, 1.6))): collider('UCX_' + n, hull(raw(['Cab']), y, z), C, A, 'v_body', 'Vehicle')
 floor, front, rear = bb('Bed_Floor'), bb('Board_Front'), bb('Board_Rear'); fr = bb('Frame_1')
-BED = {'Floor': (floor[0], (rear[1][0], front[1][1]), (1.42, floor[2][1])), 'Front': front, 'Rear': rear, 'Left': ((-1.25, -1.20), (rear[1][0], front[1][1]), (1.5, 2.32)), 'Right': ((1.20, 1.25), (rear[1][0], front[1][1]), (1.5, 2.32))}
+BED = {'Floor': (floor[0], (rear[1][0], front[1][1]), (1.42, bb('Bed_Planks')[2][1])), 'Front': front, 'Rear': rear, 'Left': ((-1.25, -1.20), (rear[1][0], front[1][1]), (1.5, 2.32)), 'Right': ((1.20, 1.25), (rear[1][0], front[1][1]), (1.5, 2.32))}
 PARTS = {'Frame': ((-.46, .46), fr[1], (.98, 1.42)), 'Bumper': bb('Bumper'), 'Storage_L': bb('Storage_-1'), 'Storage_R': bb('Storage_1'), **{'Bed_' + k: v for k, v in BED.items()}}
 for n, r in PARTS.items():
     b = 'v_tailgate' if n == 'Bed_Rear' else 'v_body'; cube('UCX_' + n, *r, C, A, b, 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, b, 'FireGeo')
@@ -189,4 +208,5 @@ for side in 'LR':
         bmesh.ops.triangulate(q, faces=q.faces); me = bpy.data.meshes.new(name); q.to_mesh(me); q.free(); me.materials.append(O[src + side].data.materials[0]); me.uv_layers.new(name='UV_Metres'); C.objects.link(O.new(name + '_LOD0', me))
         r = bb(src + side); cube('UCX_FG_Light', *r, C, None, None, 'FireGeo', 'glass_4mm_979682359EDD197C'); centre = [(a + b) / 2 for a, b in r]; empty('interaction_point', centre); save(C, 'Lights'); MAN[name]['centre'] = [round(v, 3) for v in centre]
 MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', 'kat1_export.blend'))
 json.dump(MAN, open(os.path.join(HERE, 'export', 'manifest.json'), 'w'), indent=1)

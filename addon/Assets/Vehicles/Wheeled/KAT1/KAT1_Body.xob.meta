@@ -6,52 +6,17 @@ MetaFileClass {
    MergeMeshes 0
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{247CD9ABF17645CB}" {
-     SourceMaterial "Dark_Steel"
-     AssignedMaterial "{FEEAD5DC65B898EC}Assets/Vehicles/Wheeled/KAT1/Data/Dark_Steel.emat"
-    }
     MaterialAssignClass "{913AE940E5463EB5}" {
      SourceMaterial "Glass"
      AssignedMaterial "{A78C811D19268C14}Assets/Vehicles/Wheeled/KAT1/Data/Glass.emat"
     }
-    MaterialAssignClass "{B532032867A6F924}" {
-     SourceMaterial "Lamp"
-     AssignedMaterial "{D15CE886FB989CE0}Assets/Vehicles/Wheeled/KAT1/Data/Lamp.emat"
+    MaterialAssignClass "{EC839D3BAA86D3D3}" {
+     SourceMaterial "Paint_Truck"
+     AssignedMaterial "{60FFB7EE6DD2103D}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Truck.emat"
     }
-    MaterialAssignClass "{AD8E512A2522D5B4}" {
-     SourceMaterial "Light_Orange"
-     AssignedMaterial "{CEBB9095CF127F4D}Assets/Vehicles/Wheeled/KAT1/Data/Light_Orange.emat"
-    }
-    MaterialAssignClass "{E879C27CB18C5F11}" {
-     SourceMaterial "Light_Red"
-     AssignedMaterial "{E067C9E6739DCCC9}Assets/Vehicles/Wheeled/KAT1/Data/Light_Red.emat"
-    }
-    MaterialAssignClass "{C1D38606AB84E185}" {
-     SourceMaterial "Paint_Green"
-     AssignedMaterial "{A95B9FDB857FF9D1}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Green.emat"
-    }
-    MaterialAssignClass "{76FD33AD7C3486E3}" {
-     SourceMaterial "Plate_White"
-     AssignedMaterial "{50407A9B65E402C9}Assets/Vehicles/Wheeled/KAT1/Data/Plate_White.emat"
-    }
-    MaterialAssignClass "{3DDD16C9BE4DF8CD}" {
-     SourceMaterial "Rubber"
-     AssignedMaterial "{6671F7B8D9467142}Assets/Vehicles/Wheeled/KAT1/Data/Rubber.emat"
-    }
-    MaterialAssignClass "{6B353312103CDCB4}" {
-     SourceMaterial "DefaultGeneratedMaterial"
-     AssignedMaterial "{64C595986A6DFDCE}system/materials/meshObjectDefault.emat"
-    }
-   }
-   VolumeParams {
-    VolumeParam BOXVOL_Cabin {
-     Lerp 0
-     Ev 0
-     FarEvBias 0
-    }
-   }
-   MeshParams {
-    MeshParam KAT1_Body {
+    MaterialAssignClass "{A409504122693CB9}" {
+     SourceMaterial "Parts_Truck"
+     AssignedMaterial "{735370FB62752250}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck.emat"
     }
    }
    GeometryParams {
@@ -314,9 +279,6 @@ MetaFileClass {
    }
    Common TXOCommonClass "{6BA4803443D98B13}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
-   ApplicationVendor "Blender Foundation"
-   ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{0F0DA8BCAAC16204}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {

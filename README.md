@@ -2,7 +2,7 @@
 
 Arma Reforger mod in the making: the Bundeswehr's MAN KAT1 trucks (Lkw 5 t, 7 t and 10 t mil gl). The 5 t 4x4 comes first.
 
-**Status:** rough model of the 5 t. Not in the game yet.
+**Status:** the 5 t drives in the game, with troop seats, canvas and Flecktarn. The cab interior is still a placeholder. Not released yet.
 
 Requires the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B087BFF710C).
 
@@ -13,4 +13,4 @@ Requires the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B0
 | `tools` | Generator and Workbench tools |
 | `docs` | Data and plan |
 
-Build the rough model: `blender -b --factory-startup -P model/build_kat1.py`
+How to build it: `CLAUDE.md`, section Build and test
