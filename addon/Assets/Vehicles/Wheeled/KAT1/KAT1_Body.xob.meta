@@ -6,13 +6,25 @@ MetaFileClass {
    MergeMeshes 0
    ExportSkinning 1
    MaterialAssigns {
+    MaterialAssignClass "{5C2B2BB4F1D67DFC}" {
+     SourceMaterial "Dials"
+     AssignedMaterial "{9EA9671C5E0EBD0A}Assets/Vehicles/Wheeled/KAT1/Data/Dials.emat"
+    }
     MaterialAssignClass "{913AE940E5463EB5}" {
      SourceMaterial "Glass"
      AssignedMaterial "{A78C811D19268C14}Assets/Vehicles/Wheeled/KAT1/Data/Glass.emat"
     }
+    MaterialAssignClass "{0E671AFE64C5B353}" {
+     SourceMaterial "Paint_Cab"
+     AssignedMaterial "{478767A117AFA711}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Cab.emat"
+    }
     MaterialAssignClass "{EC839D3BAA86D3D3}" {
      SourceMaterial "Paint_Truck"
      AssignedMaterial "{60FFB7EE6DD2103D}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Truck.emat"
+    }
+    MaterialAssignClass "{FC5D50407E266BE2}" {
+     SourceMaterial "Parts_Cab"
+     AssignedMaterial "{BB61268A930F1D66}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Cab.emat"
     }
     MaterialAssignClass "{A409504122693CB9}" {
      SourceMaterial "Parts_Truck"

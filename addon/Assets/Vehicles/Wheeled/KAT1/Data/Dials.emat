@@ -1,0 +1,5 @@
+MatPBRBasic {
+ DisableInteriorProbes 0
+ DisablePriorityProbes 0
+ BCRMap "{E92C04B2866625C8}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Dials_BCR.edds"
+}

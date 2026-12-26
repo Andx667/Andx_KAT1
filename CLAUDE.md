@@ -17,13 +17,14 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Metres, +Y forward, +X the truck's right, ground at Z 0, origin midway between first and last axle.
 - Small parts carry the property `size` (metres): the export drops parts below 0.12, 0.5 and 1 m from detail levels 1, 2 and 3. Set it by hand for many bolts in one mesh, and for parts that must stay visible from afar.
 - Everything on a door is called `Door_..._L` or `Door_..._R`, on the tailgate `Gate_...`: the name decides which bone moves it.
+- The cab interior is `model/cab_interior.py`, run by `build_kat1.py` with its variables. Parts are called `In_...`, on a door `Door_In_...`, on the wheel `Steering_...`: the name puts them on the baked sheet Cab. Instruments and labels use the drawn atlas `Dials`: areas in `ATLAS` (`camo_pattern.py`), drawing in `dials()` (`make_textures.py`).
 - `model/build_kat1.py` takes its sizes from `TYPES`, so that the 7 t and 10 t can share cab, bed and wheels.
 
 ## Build and test
 1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders`
 2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`
-3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py` always after 2: second UV set, baked maps, FBX files again (about 1.5 minutes)
-4. `python model/make_textures.py [Paint] [Truck] [Gear]` writes the textures; the three can run side by side
+3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py` always after 2: second UV set, baked maps, FBX files again (about 3 minutes)
+4. `python model/make_textures.py [Paint] [Truck] [Gear] [Cab] [Dials]` writes the textures; the five can run side by side
 5. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
 6. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
 
@@ -38,4 +39,6 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
 
 ## Engine
+Signals the game sets on a vehicle, for `animation(..., game=...)`: `speed` in km/h, `fuel1` in litres, `engineOn` 0 or 1, `engineRPM`. There is none for temperatures or air pressure. `tool signal <name>` reads one. A tank without `m_fInitialFuelTankState` starts with 30 litres.
+
 The game has examples for more axles: M923A1 and Ural 4320 (three), LAV-25 (four). The first two axles use the engine's fixed IDs `4D8B26DF957A8E1C` and `4D8B26DF8CF2F3D8`, further ones have IDs of their own. The base for trucks is `Prefabs/Vehicles/Core/Wheeled_Truck_Base.et`.

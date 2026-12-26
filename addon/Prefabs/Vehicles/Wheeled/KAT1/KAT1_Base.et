@@ -499,11 +499,16 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    MaxItemSize 200 200 200
    m_fMaxWeight 5000
   }
+  SCR_FuelConsumptionComponent "{512CC5B0F07DA8F9}" {
+   m_fFuelConsumption 45
+   m_fFuelConsumptionIdle 1.8
+  }
   SCR_FuelManagerComponent "{5622A70CD78A9E2C}" {
    FuelNodes {
     SCR_FuelNode "{5622A70CD4036C5A}" {
      FuelType Diesel
      MaxFuel 270
+     m_fInitialFuelTankState 202.5
      FuelCapPosition EntitySlotInfo Fuel {
       PivotID "v_fuel_cap"
      }
@@ -739,6 +744,24 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      ResourceName "{13CF932A085CF1D0}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Step_R.pap"
      BoneNames {
       "v_step_r"
+     }
+    }
+    ProcAnimParams "{802EC993B43F4284}" {
+     ResourceName "{14BDF8F35889E334}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Needle_Speed.pap"
+     BoneNames {
+      "v_needle_speed"
+     }
+    }
+    ProcAnimParams "{9143729FB18DD3CD}" {
+     ResourceName "{1B4952C455039599}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Needle_Tank.pap"
+     BoneNames {
+      "v_needle_tank"
+     }
+    }
+    ProcAnimParams "{7B2507C86C0B98D3}" {
+     ResourceName "{77A6D1D017C8F51B}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Needle_Oil.pap"
+     BoneNames {
+      "v_needle_oil"
      }
     }
     ProcAnimParams "{C1DD03D12FF60F62}" {

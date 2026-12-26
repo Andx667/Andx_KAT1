@@ -450,12 +450,21 @@ class Andx_KAT1Tool : NetApiHandler
 	}
 
 	protected static IEntity s_User;
-	//! "name value [name value ...]": sets animation signals of the vehicle
+	//! "name value [name value ...]": sets animation signals of the vehicle; one name alone reads it
 	protected string Signal(string arg)
 	{
 		array<string> words = {};
 		arg.Split(" ", words, true);
 		SignalsManagerComponent signals = SignalsManagerComponent.Cast(s_Vehicle.FindComponent(SignalsManagerComponent));
+		if (words.Count() < 2)
+		{
+			int index = -1;
+			if (!words.IsEmpty())
+				index = signals.FindSignal(words[0]);
+			if (index < 0)
+				return "no such signal";
+			return signals.GetSignalValue(index).ToString();
+		}
 		for (int i = 0; i + 1 < words.Count(); i += 2)
 			signals.SetSignalValue(signals.AddOrFindSignal(words[i]), words[i + 1].ToFloat());
 		return "ok";

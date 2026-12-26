@@ -15,7 +15,7 @@ METAL = 'metal_1mm_BF7032579F3C450F'
 # ---- bones: name, parent, matrix
 T = Matrix.Translation
 BONES = [('v_root', None, Matrix()), ('v_body', 'v_root', T((0, 0, 1))), ('v_door_l01', 'v_body', T(P['door_l'])), ('v_door_r01', 'v_body', T(P['door_r'])), ('v_steering_wheel', 'v_body', O['Steering_Rim'].matrix_world.copy()),
-         ('v_tailgate', 'v_body', T(P['tailgate'])), ('v_step_l', 'v_tailgate', T(P['step_l'])), ('v_step_r', 'v_tailgate', T(P['step_r']))]
+         ('v_tailgate', 'v_body', T(P['tailgate'])), ('v_step_l', 'v_tailgate', T(P['step_l'])), ('v_step_r', 'v_tailgate', T(P['step_r']))] + [('v_needle_' + n.lower(), 'v_body', O['Needle_' + n].matrix_world.copy()) for n in ('Speed', 'Oil', 'Tank')]
 for i, y in enumerate(AXLES, 1):
     for s, side in ((-1, 'l'), (1, 'r')):
         n = f'{side}0{i}'; m = T((s * TX, y, RADIUS)); BONES.append(('v_suspension_' + n, 'v_body', m))
@@ -26,7 +26,8 @@ SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
 
 # surfaces: two sheets, both with painted parts (camouflage in the first UV set) and plain-colour parts, whose colour is baked into the sheet
 SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear'}
-SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood'); PAINT = 40
+SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat'); PAINT = 40
+INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
 GREEN = re.compile(r'(Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle)'); PLAIN = bpy.data.materials.new('Paint_Plain')
 
@@ -40,7 +41,24 @@ def bone(o):
     m = re.match(r'Door_(?:\w+_)?([LR])$', o.name)
     if o.name == 'Board_Rear' or o.name.startswith('Gate_'): return 'v_tailgate'
     if o.name.startswith('Step_'): return 'v_step_' + o.name[5].lower()
+    if o.name in ('Needle_Speed', 'Needle_Oil', 'Needle_Tank'): return 'v_' + o.name.lower()
     return SIDE[m.group(1)] if m else 'v_steering_wheel' if o.name.startswith('Steering_') else 'v_body'
+
+
+def of_cab(name):
+    """the same material on the sheet of the cab"""
+    n = ('Paint_Plain' if name == 'Paint_Green' else name) + '@Cab'; return bpy.data.materials.get(n) or bpy.data.materials.new(n)
+
+
+def tag_cab(o, me):
+    if INSIDE.match(o.name):
+        for i, m in enumerate(me.materials):
+            if m.name != 'Dials': me.materials[i] = of_cab(m.name)
+    elif o.name in ('Cab', 'Door_L', 'Door_R'):            # inner faces of the shell
+        k = len(me.materials); me.materials.append(of_cab('Paint_Green')); mid = Vector((0, AXLES[0] + .75, 2.0))
+        for p in me.polygons:
+            c = p.center
+            if AXLES[0] + .1 < c.y < P['door_l'].y + .02 and c.z > 1.355 and abs(c.x) < 1.235 - .13 * max(c.z - 1.86, 0) and p.normal.dot(mid - c) > 0 and not (c.z > 2.77): p.material_index = k
 
 
 def coll(n):
@@ -68,11 +86,11 @@ def lod(name, objs, inv, arm, k, col):
     for o in objs:
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg); me.transform(inv @ o.matrix_world)
         if not me.polygons or o.get('size', Vector(o.dimensions).length) < (0, .12, .5, 1)[k]: continue
-        while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
+        for q in [q.name for q in me.uv_layers if q.name != 'dial']: me.uv_layers.remove(me.uv_layers[q])
         if GREEN.match(o.name):
             for i, m in enumerate(me.materials):
                 if m.name == 'Paint_Green': me.materials[i] = PLAIN      # survives the joining and thinning out
-        n = O.new('tmp', me); col.objects.link(n)
+        tag_cab(o, me); n = O.new('tmp', me); col.objects.link(n)
         if arm: n.vertex_groups.new(name=bone(o)).add(range(len(me.vertices)), 1, 'REPLACE')
         new.append(n)
     bpy.ops.object.select_all(action='DESELECT')
@@ -80,17 +98,19 @@ def lod(name, objs, inv, arm, k, col):
     bpy.context.view_layer.objects.active = new[0]; bpy.ops.object.join(); n = bpy.context.view_layer.objects.active; n.name = f'{name}_LOD{k}'; me = n.data; me.name = n.name
     b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_degenerate(b, dist=.0002, edges=b.edges); bmesh.ops.triangulate(b, faces=b.faces, ngon_method='EAR_CLIP'); b.to_mesh(me); b.free()
     if k: m = n.modifiers.new('d', 'DECIMATE'); m.ratio = (1, .6, .35, .2)[k]; bpy.ops.object.modifier_apply(modifier='d')
+    dial = [tuple(q.uv) for q in me.uv_layers['dial'].data] if 'dial' in me.uv_layers else None
+    while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     me.uv_layers.new(name='UVMap'); me.uv_layers.new(name='UV_Metres'); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
-    sw = me.attributes.new('swatch', 'INT', 'FACE').data; s = SHEET[name]; used = [m.name for m in me.materials]; final = ['Paint_' + s, 'Parts_' + s, 'Glass']; new = []
+    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] if name == 'KAT1_Body' else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass']; new = []
     for p in me.polygons:
-        ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m = used[p.material_index]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
+        ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m, _, s = used[p.material_index]; s = s or SHEET[name]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
         f = CP.place(CP.view(p.center, p.normal) if m == 'Paint_Green' and s == 'Truck' else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
-        new.append(0 if paint else 2 if m == 'Glass' else 1)
-        for l, c in zip(p.loop_indices, at): u[l].uv = f(c); w[l].uv = (c[i], c[j])
+        new.append(final.index(m if m in ('Glass', 'Dials') else ('Paint_' if paint else 'Parts_') + s))
+        for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if m == 'Dials' else f(c); w[l].uv = w[l].uv if m == 'Dials' else (c[i], c[j])
     me.materials.clear()
     for q in final: me.materials.append(bpy.data.materials.get(q) or bpy.data.materials.new(q))
     me.polygons.foreach_set('material_index', new)
-    for i in (2, 1, 0):
+    for i in reversed(range(len(final))):
         if i not in new: me.materials.pop(index=i)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
     if arm: n.parent = arm; n.modifiers.new('Armature', 'ARMATURE').object = arm

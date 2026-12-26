@@ -10,10 +10,11 @@
 1. [x] References and measurements
 2. [x] Rough model to scale
 3. [x] Skeleton, colliders, first drive in Workbench
-4. [ ] **Next:** cab interior after the pictures in `refs/mns` (list below), now a placeholder. Done on 2026-12-26: 14 seats on benches in the bed, canvas open at the rear with bows, front and rear lamps, turning steering wheel, tailgate that opens with fold-out steps
+4. [x] Cab interior (below), 14 seats on benches in the bed, canvas open at the rear with bows, front and rear lamps, turning steering wheel, tailgate that opens with fold-out steps
 5. [x] Detailed outside and surfaces with Flecktarn (below)
-6. [ ] Corrections of the outside after `refs/mns` (below)
+6. [ ] **Next:** corrections of the outside after `refs/mns` (below)
 7. [ ] Functions: supplies, winch, MG3, plates and signs
+   - Later: working mirrors (wish of 2026-12-26, also for the Fennek). Not looked into yet: what a live picture per mirror costs in performance
 8. [ ] Test on a server, guide, Workshop texts
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
@@ -65,8 +66,13 @@ Modelled after the photos: tyre tread, rims with nuts and hubs, wheel arch trim,
 
 Estimates, hardly visible on the photos: springs, arms, dampers, drive shafts, air tanks, coupling, carrier of the spare wheel. Axles do not move with the wheels yet. The mirror for the kerb (right door) and louvres on the rear wall of the cab are missing.
 
+## Cab interior (2026-12-26)
+Built after the pictures of a 5 t and a 10 t in `refs/mns` (list below): instrument panel, warning lights, heater, steering column, pedals, driver's seat, bench, lockers, roof hatch from below, door linings, first-aid box, extinguisher. The speedometer follows the speed, the fuel gauge the tank, the oil temperature rises within about 15 seconds after the engine starts (the game has no temperature); air pressure stands at a fixed value.
+
+Estimates: sizes measured by eye from pictures without a scale; floor and seats up to 10 cm off, because the crew sits in the pose of the Ural; underside of the hatch; layout and wording of the warning lights where the pictures are not readable; fuel consumption 45. On purpose different from the original: white cross on green on the first-aid box (the red cross is a protected sign), no maker's names on the plates. Missing: switches do nothing, warning lights and instruments do not light up at night, hatch and windows do not open.
+
 ## Surfaces (2026-12-26)
-Flecktarn traced from rectified photos of four trucks (right, left, front, rear); the roof by eye after pictures of a 7 t. Two baked sheets of 4096 pixels: Truck (body) and Gear (wheels, canvas, benches), for rounded edges, dirt in recesses, dust low down and on top, chipped edges. Tested in Workbench on Arland by day: near, 45 m, about 115 m, from above, tailgate open, driving. Not tested: night, rain, the wreck, other maps.
+Flecktarn traced from rectified photos of four trucks (right, left, front, rear); the roof by eye after pictures of a 7 t. Three baked sheets of 4096 pixels: Truck (outside of the body), Cab (inside of the cab) and Gear (wheels, canvas, benches), for rounded edges, dirt in recesses, dust low down and on top, chipped edges. Tested in Workbench on Arland by day: near, 45 m, about 115 m, from above, tailgate open, driving. Not tested: night, rain, the wreck, other maps.
 
 Estimates: colour and wear of the bed's planks from above (the photos show them from below), amount of dirt, plain olive canvas. The new pictures of the 5 t show a camouflaged canvas, most others a plain one. Decided on 2026-12-26: it stays plain.
 
