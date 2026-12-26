@@ -24,12 +24,12 @@ SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
 
 
 def asset(o):
-    if re.match(r'(Tyre|Rim)_[LR]\d', o.name): return 'Wheel' if o.name.endswith('R1') else None
+    if re.match(r'(Tyre|Tread|Rim|Hub|Hub_\w+)_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') else None
     return 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
 def bone(o):
-    m = re.match(r'Door_(?:Glass_|Handle_)?([LR])$', o.name)
+    m = re.match(r'Door_(?:\w+_)?([LR])$', o.name)
     if o.name == 'Board_Rear' or o.name.startswith('Gate_'): return 'v_tailgate'
     if o.name.startswith('Step_'): return 'v_step_' + o.name[5].lower()
     return SIDE[m.group(1)] if m else 'v_steering_wheel' if o.name.startswith('Steering_') else 'v_body'
@@ -59,7 +59,7 @@ def lod(name, objs, inv, arm, k, col):
     dg.update()
     for o in objs:
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg); me.transform(inv @ o.matrix_world)
-        if not me.polygons or Vector(o.dimensions).length < (0, .12, .5, 1)[k]: continue
+        if not me.polygons or o.get('size', Vector(o.dimensions).length) < (0, .12, .5, 1)[k]: continue
         while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
         n = O.new('tmp', me); col.objects.link(n)
         if arm: n.vertex_groups.new(name=bone(o)).add(range(len(me.vertices)), 1, 'REPLACE')
@@ -161,7 +161,7 @@ for n, (p, r) in FACE.items():
 save(C)
 C = coll('KAT1_Wheel'); inv = T((-TX, -AXLES[0], -RADIUS))
 for k in range(LEVELS): lod('KAT1_Wheel', by['Wheel'], inv, None, k, C)
-for n, u in (('VC', 'VehicleComplex'), ('FG', 'FireGeo')): collider(f'UCX_{n}_Wheel', hull(raw(['Tyre_R1'], inv)), C, None, None, u, 'rubber_tire_4mm_min_C2BF4F9689827271')
+for n, u in (('VC', 'VehicleComplex'), ('FG', 'FireGeo')): collider(f'UCX_{n}_Wheel', hull(raw(['Tyre_R1', 'Tread_R1'], inv)), C, None, None, u, 'rubber_tire_4mm_min_C2BF4F9689827271')
 save(C)
 C = coll('KAT1_Canvas')
 for k in range(LEVELS): lod('KAT1_Canvas', by['Canvas'], Matrix(), None, k, C)

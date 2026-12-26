@@ -78,7 +78,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
     SCR_LightSlot "{17C074409CAB6A21}" : "{2F2322478D3C2660}Prefabs/Vehicles/Core/Lights/Light_HazardLeft.conf" {
      LightPositionInfo EntitySlotInfo "{5688B7D63F9F803D}" {
-      Offset -1.245 1.44 3.56
+      Offset -1.234 1.44 3.625
       Angles 0 0 0
      }
      ParentSurface "Light_Indicator_FL"
@@ -122,7 +122,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
     SCR_LightSlot "{FD92AE370F91974B}" : "{40762EC709F75183}Prefabs/Vehicles/Core/Lights/Light_HazardRight.conf" {
      LightPositionInfo EntitySlotInfo "{3273CDD3B5A7B447}" {
-      Offset 1.245 1.44 3.56
+      Offset 1.234 1.44 3.625
       Angles 0 0 0
      }
      ParentSurface "Light_Indicator_FR"

@@ -15,6 +15,8 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 
 ## Model
 - Metres, +Y forward, +X the truck's right, ground at Z 0, origin midway between first and last axle.
+- Small parts carry the property `size` (metres): the export drops parts below 0.12, 0.5 and 1 m from detail levels 1, 2 and 3. Set it by hand for many bolts in one mesh, and for parts that must stay visible from afar.
+- Everything on a door is called `Door_..._L` or `Door_..._R`, on the tailgate `Gate_...`: the name decides which bone moves it.
 - `model/build_kat1.py` takes its sizes from `TYPES`, so that the 7 t and 10 t can share cab, bed and wheels.
 
 ## Build and test
