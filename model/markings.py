@@ -15,7 +15,7 @@ slot = lambda n: bpy.data.materials.get(n) or mat(n, (.6, .6, .55)); PLATE = slo
 FRONT, REAR = (0, 1 - .11 / .54, 1, .11 / .54), (0, .10, .28 / .54, .18 / .27); REAR = (0, 1 - (.12 + .18) / .54, .28 / .54, .18 / .54)
 R, U = Vector((-1, 0, 0)), Vector((0, 0, 1)); c = Vector((0, F0 + .006, 1.22)); mark('Mark_Plate_Front', c, R, U, .54, .11, PLATE, FRONT, .001)
 for i, x in enumerate((.385, .485, .580, .725, .820, .918)): mark(f'Mark_Front_{i + 1}', c + R * (x - .5) * .54, R, U, .052, .084, slot(f'Plate_Digit{i + 1}'), lift=.002)
-R = Vector((1, 0, 0)); c = Vector((-.98, -3.512, .825)); mark('Mark_Plate_Rear', c, R, U, .28, .18, PLATE, REAR, .001)
+R = Vector((1, 0, 0)); c = Vector((-.98, PY, .825)); mark('Mark_Plate_Rear', c, R, U, .28, .18, PLATE, REAR, .001)
 for i, (x, y) in enumerate(((.65, .28), (.87, .28), (.29, .72), (.49, .72), (.69, .72), (.89, .72))): mark(f'Mark_Rear_{i + 1}', c + R * (x - .5) * .28 + U * (.5 - y) * .18, R, U, .047, .076, slot(f'Plate_Digit{i + 1}'), lift=.002)
 
 

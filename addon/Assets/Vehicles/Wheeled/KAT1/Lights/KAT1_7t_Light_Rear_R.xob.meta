@@ -1,0 +1,53 @@
+MetaFileClass {
+ Name "{78658A1081673D6C}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_7t_Light_Rear_R.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_7t_Light_Rear_R.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{07E7CF36EB0EF31F}" {
+     SourceMaterial "Light_Red"
+     AssignedMaterial "{CC83EFF535627C10}Assets/Vehicles/Wheeled/KAT1/Lights/Data/Lamp_Red.emat"
+    }
+   }
+   MeshParams {
+    MeshParam KAT1_7t_Light_Rear_R {
+    }
+   }
+   GeometryParams {
+    GeometryParam UCX_FG_Light {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{979682359EDD197C}Common/Materials/Game/Glass/glass_4mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{E95E87121CB1744E}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{F5136A6F0D617D6B}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{FC3F1B103AD9F784}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{10BBCB01CE0E73A2}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{7428A0FF34B1FEBD}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

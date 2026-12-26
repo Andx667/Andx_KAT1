@@ -20,13 +20,15 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - The cab interior is `model/cab_interior.py`, run by `build_kat1.py` with its variables. Parts are called `In_...`, on a door `Door_In_...`, on the wheel `Steering_...`: the name puts them on the baked sheet Cab. Instruments and labels use the drawn atlas `Dials`: areas in `ATLAS` (`camo_pattern.py`), drawing in `dials()` (`make_textures.py`).
 - Small outside parts are in `model/outside_details.py`, run the same way.
 - MG3, ring and hatch lid: `model/roof_gun.py`. Plates and signs: `model/markings.py`, pictures by `model/make_sign_textures.py`; the materials are slots that `Andx_KAT1MarkingsComponent` exchanges.
-- `model/build_kat1.py` takes its sizes from `TYPES`, so that the 7 t and 10 t can share cab, bed and wheels.
+- `model/build_kat1.py` takes its sizes from `TYPES`: 5 t and 7 t so far, `SIX` marks parts only the 7 t has. The front axle is at y = 2.25 in every type, so cab, gun, camouflage, seats and action points in front are the same numbers everywhere; only what lies behind differs.
+- The 7 t adds only its own models: body, canvas, benches, rear lamps (`KAT1_7t_...`), on one sheet `Truck7`. Wheel, gun, ring, hatch, the sheets Cab and Gear come from the 5 t. The inside of the cab takes its places on the sheet Cab face by face from the 5 t (`model/export/cab_uv.npz`), so after a change to the cab both types have to be exported and baked, the 5 t first.
+- `TRUCKS` in `tools/build_addon.py` holds what differs in the game: axles, mass, engine, springs, dampers, share of the torque.
 
 ## Build and test
-1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out)
-2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`
-3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py` always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7)
-4. `python model/make_textures.py [Paint] [Truck] [Gear] [Cab] [Dials]` writes the textures; the five can run side by side; `python model/make_sign_textures.py` for plates and signs
+1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out, `-- 7t` builds the 7 t)
+2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`; the same with `kat1_7t.blend` writes `manifest_7t.json`
+3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py`, then the same with `kat1_export_7t.blend`, always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7)
+4. `python model/make_textures.py [Paint] [Truck] [Truck7] [Gear] [Cab] [Dials]` writes the textures; the six can run side by side; `python model/make_sign_textures.py` for plates and signs
 5. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
 6. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
 
