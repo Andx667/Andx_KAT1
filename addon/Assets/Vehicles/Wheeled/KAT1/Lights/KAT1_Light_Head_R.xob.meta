@@ -11,6 +11,10 @@ MetaFileClass {
      AssignedMaterial "{DB4BCF0E96F5F732}Assets/Vehicles/Wheeled/KAT1/Lights/Data/Lamp_White.emat"
     }
    }
+   MeshParams {
+    MeshParam KAT1_Light_Head_R {
+    }
+   }
    GeometryParams {
     GeometryParam UCX_FG_Light {
      LayerPreset "FireGeo"
@@ -23,6 +27,9 @@ MetaFileClass {
    }
    Common TXOCommonClass "{DE0FEC542EAD2F2B}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{002E561A04CE6CCA}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
