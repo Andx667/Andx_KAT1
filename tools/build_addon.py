@@ -32,11 +32,12 @@ SHARED = {"steel": ("{FA742FE6A11B2766}Assets/_SharedData/Metal/ST_Steel_Base_01
           "rubber": ("{B141E00CC94C086A}Assets/_SharedData/Rubber/ST_Rubber_Aged01_1m_BCR.edds", "{89995B9E103B5AF4}Assets/_SharedData/Rubber/ST_Rubber_Aged01_1m_NMO.edds")}      # textures of the game
 
 
-def surface(sheet, seed, base, dirt, mud, rough, over, tint):
+def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     """Material with baked edges, recesses, wear and dirt, as on the Fennek. base = colour and normal/metal texture of layer 1, over = (layer, kind, colour, tiles over the sheet, roughness, metalness, strength of its grain)"""
     size = MAN["sheets"][sheet]
     uv = lambda key, scale: f'MatUVTransform "{{{guid(seed + sheet + key)}}}" {{\n  TilingU {scale:g}\n  TilingV {scale:g}\n }}'
     out = dict(DisablePriorityProbes=1, Color_1="1 1 1 1", BCR_1=tex(base[0]), NMO_1=tex(base[1]), Roughness_1=rough, UVSrcGlobalMaps='"UV set 2"', UVSrcGlobNormal='"UV set 2"', GlobalNMOMap=tex(f"KAT1_{sheet}_NMO"), VFXMap=tex(f"KAT1_{sheet}_VFX"), MaskMap=tex(f"KAT1_{sheet}_MASK"))
+    out.update(more)
     if tint:
         out["GlobalMCRMap"] = tex(f"KAT1_{sheet}_MCR")
     i, kind, colour, scale, ro, metal, grain = over
@@ -51,6 +52,10 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint):
 for s in ("Truck", "Gear"):
     MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), 0.2, 0.25, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
+CABIN = dict(DisableInteriorProbes=0, DisablePriorityProbes=0)      # lit by the probe of the cabin, needs BOXVOL_Cabin in the model
+MATERIAL["Paint_Cab"] = emat("Paint_Cab", "MatPBRMulti", **surface("Cab", "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.04, 0.02, 1.2, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True, **CABIN))
+MATERIAL["Parts_Cab"] = emat("Parts_Cab", "MatPBRMulti", **surface("Cab", "parts", ("KAT1_Cab_BCR", "KAT1_Cab_Metal_NMO"), 0.06, 0.03, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"]["Cab"], 1.2, 0, 0.25), False, **CABIN))
+MATERIAL["Dials"] = emat("Dials", **CABIN, BCRMap=tex("KAT1_Dials_BCR"))
 MATERIAL["Glass"] = emat("Glass", "MatPBRBasicGlass", Color="0.13 0.17 0.165 1", ZWrite=0, Sort="translucent", CastShadow=0, Cull="none", AlphaMul=0.3, BlendMode="AlphaBlend", RoughnessScale=0.12, DielectricReflectance=0.05, FresnelPower=1.7, FresnelBias=0.1)
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
 XOB = {n: model("KAT1_" + n) for n in ("Body", "Wheel", "Canvas", "Benches")}
@@ -60,7 +65,11 @@ LIGHTS = {n[len("KAT1_Light_"):]: model(n, "Lights") for n in MAN if n.startswit
 # ---------------------------------------------------------------- moving parts driven by a signal: bone, kind, axis (0 right, 1 up, 2 forward), range, seconds
 MOVES = {"Door_L": ("v_door_l01", "Rotation", 1, 75, 0.7), "Door_R": ("v_door_r01", "Rotation", 1, -75, 0.7),
          "Tailgate": ("v_tailgate", "Rotation", 0, 180, 1.6), "Step_L": ("v_step_l", "Rotation", 0, 90, 2.2), "Step_R": ("v_step_r", "Rotation", 0, 90, 2.2)}      # the steps follow the signal of the tailgate
-PAP = {n: animation(n, *v, XOB["Body"], "Tailgate" if n.startswith("Step") else None) for n, v in MOVES.items()}
+TANK = 270      # litres
+# needles: signals of the game, degrees per unit. Speed in km/h, fuel in litres; the oil warms up after the start, in about 15 s in spite of the 60
+MOVES.update({"Needle_Speed": ("v_needle_speed", "Rotation", 1, 2.25, 0.1), "Needle_Tank": ("v_needle_tank", "Rotation", 1, round(120 / TANK, 5), 1.5), "Needle_Oil": ("v_needle_oil", "Rotation", 1, 50, 60)})
+SIGNAL = {"Needle_Speed": "speed", "Needle_Tank": "fuel1", "Needle_Oil": "engineOn"}
+PAP = {n: animation(n, *v, XOB["Body"], "Tailgate" if n.startswith("Step") else None, SIGNAL.get(n)) for n, v in MOVES.items()}
 STEERING = '"{84561BB9FB6B180F}anims/proc/steering_wheel_placeholder.pap"'      # turns the wheel six times as far as the tyres
 SUSPENSION, ROLL = '"{FEFBB47B33FB500F}anims/proc/wheel_suspension.pap"', '"{21E337B6F88155D7}anims/proc/wheel.pap"'
 PROCS = [proc(s + "01", SUSPENSION, [f"v_wheel_{s}01", f"v_suspension_{s}01", f"v_rotator_{s}01"]) for s in "lr"]
@@ -500,11 +509,16 @@ BASE = prefab("KAT1_Base", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_
    MaxItemSize 200 200 200
    m_fMaxWeight 5000
   }}
+  SCR_FuelConsumptionComponent "{{512CC5B0F07DA8F9}}" {{
+   m_fFuelConsumption 45
+   m_fFuelConsumptionIdle 1.8
+  }}
   SCR_FuelManagerComponent "{{5622A70CD78A9E2C}}" {{
    FuelNodes {{
     SCR_FuelNode "{{5622A70CD4036C5A}}" {{
      FuelType Diesel
-     MaxFuel 270
+     MaxFuel {TANK}
+     m_fInitialFuelTankState {TANK * .75}
      FuelCapPosition EntitySlotInfo Fuel {{
       PivotID "v_fuel_cap"
      }}

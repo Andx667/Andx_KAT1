@@ -1,10 +1,10 @@
-"""Model of the MAN KAT1: detailed outside, hollow cab with doors, placeholder interior (no reference pictures yet). Metres, +Y forward, +X right, ground at Z=0.
+"""Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
 Sizes: docs/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
 Run: blender -b --factory-startup -P build_kat1.py [-- open]   -> kat1_5t.blend, renders/*.png"""
 import bpy, bmesh, math, os, re, sys
 from mathutils import Matrix, Vector
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 # axles (y), front of the bumper, bed from/to
 TYPES = {'5t': dict(axles=(2.25, -2.25), front=3.66, bed=(.80, -4.36), panels=2)}
 T = TYPES['5t']; OPEN = 'open' in sys.argv
@@ -176,7 +176,7 @@ cab = prism('Cab', side, 'x', -1.4, 1.4); cut(cab, prism('t', section(0), 'y', C
 cut(cab, box('t', (-.78, .78), (CB - .1, F + .42), (.5, 1.54), bevel=0), 'DIFFERENCE')      # engine tunnel
 cut(cab, box('t', (.74, 1.5), (CB - .1, F + .05), (1.64, 3.2), bevel=0), 'DIFFERENCE')        # place of the spare wheel, right
 FLOOR, STEP, WALL, BACK = 1.36, 1.60, .05, F + .12      # footwell, floor above the wheels, thickness of the walls, rear wall of the room. Fits the crew pose of the Ural
-room = prism('t', [(BACK, STEP), (F + .50, STEP), (F + .50, FLOOR), (CF - WALL, FLOOR), (CF - WALL, 3), (BACK, 3)], 'x', -1.4, 1.4)
+room = prism('t', [(BACK, STEP), (F + .42, STEP), (F + .60, FLOOR), (CF - WALL, FLOOR), (CF - WALL, 3), (BACK, 3)], 'x', -1.4, 1.4)
 cut(room, prism('t2', section(WALL), 'y', CB, CF + .1), 'INTERSECT'); cut(cab, room, 'DIFFERENCE')
 WY, WZ = (F + .38, CF - .16), (1.97, 2.52)      # side windows
 SCREEN = fillet([(.055, 1.95), (1.10, 1.95), (1.055, 2.50), (.88, 2.69), (.055, 2.69)], [.09, .09, .07, .07, .09]); WINDOW = rect(WY, WZ, .06)
@@ -200,9 +200,14 @@ def seam(name, s, pts, r=.005, out=.0, m=BLACK, res=0):
 for s in (-1, 1): cut(cab, prism('t', [(s * x, z) for x, z in SCREEN], 'y', CF - .2, CF + .1), 'DIFFERENCE'); cut(cab, prism('t', WINDOW, 'x', s * .95, s * 1.5), 'DIFFERENCE')
 DY = (F + .25, CF - .06); DOOR = fillet([(DY[0], 2.61), (DY[0], 1.855), (F + .72, 1.16), (DY[1], 1.16), (DY[1], 2.61)], [.05, .12, .05, .05, .05])
 mid = Vector((sum(p[0] for p in DOOR) / len(DOOR), sum(p[1] for p in DOOR) / len(DOOR))); inner = [tuple(mid + (Vector(p) - mid) * .991) for p in DOOR]
+def opening(name, pts, s):
+    """tool for the door: from the floor down only the outer skin, or the door takes a piece of floor along"""
+    o = prism(name, pts, 'x', s * 1.0, s * 1.5); cut(o, box('t3', (s * .9, s * 1.195), (F, CF), (1.0, FLOOR), bevel=0), 'DIFFERENCE'); return o
+
+
 for s, n in ((-1, 'L'), (1, 'R')):
     d = cab.copy(); d.data = cab.data.copy(); d.name = 'Door_' + n; col.objects.link(d)
-    cut(d, prism('t', inner, 'x', s * 1.0, s * 1.5), 'INTERSECT'); cut(cab, prism('t', DOOR, 'x', s * 1.0, s * 1.5), 'DIFFERENCE')
+    cut(d, opening('t', inner, s), 'INTERSECT'); cut(cab, opening('t', DOOR, s), 'DIFFERENCE')
     pocket(d, s, fillet([(F + .53, 1.66), (F + 1.20, 1.66), (F + 1.20, 1.82), (F + .42, 1.82)], .025, 3), .014); pocket(d, s, fillet([(F + .67, 1.44), (F + 1.20, 1.44), (F + 1.20, 1.62), (F + .55, 1.62)], .025, 3), .014)
     q = d.modifiers.new('Bevel', 'BEVEL'); q.width = .005; q.segments = 2; q.limit_method = 'ANGLE'
 # left side behind the door, from open_40 and canvas_34: fixed panel, engine door, battery box
@@ -223,7 +228,7 @@ mesh('Roof_Brow', [(x, y, z) for y in (CF - .05, CF + .035) for x, z in brow], [
 for s in (-1, 1):
     n = 'L' if s < 0 else 'R'; Y0 = CB if s < 0 else F + .05
     prism('Roof_Lip_' + n, [(s * x, z) for x, z in ((1.14, 2.588), (1.166, 2.578), (1.170, 2.592), (1.075, 2.712), (1.06, 2.70))], 'y', Y0, CF, GREEN, .003)
-    box('Roof_Vent_' + n, (s * .20, s * .52), (CF - .01, CF + .045), (2.755, 2.80), GREEN, .01); box('Wheel_House_' + n, (s * .70, s * .72), (CB + .05, CF - .1), (1.0, 1.56), DARK, 0)
+    box('Roof_Vent_' + n, (s * .20, s * .52), (CF - .01, CF + .045), (2.755, 2.80), GREEN, .01); boxes('Wheel_House_' + n, [((s * .70, s * .72), (CB + .05, F + .42), (1.0, 1.56)), ((s * .70, s * .72), (F + .42, CF - .1), (1.0, 1.30))], DARK)
     mesh('Windscreen_' + n, [(s * x, CF - .02, z) for x, z in SCREEN], [tuple(range(len(SCREEN)))], GLASS); tube('Screen_Seal_' + n, [(s * x, CF + .002, z) for x, z in SCREEN], .016, BLACK, True, 1)
     mesh('Door_Glass_' + n, [(s * (sx(z) - .02), y, z) for y, z in WINDOW], [tuple(range(len(WINDOW)))], GLASS); seam('Door_Seal_' + n, s, WINDOW, .013, -.004, res=1)
     prism('Door_Divider_' + n, [(s * (sx(WZ[0]) - .035), WZ[0]), (s * (sx(WZ[0]) - .004), WZ[0]), (s * (sx(WZ[1]) - .004), WZ[1]), (s * (sx(WZ[1]) - .035), WZ[1])], 'y', sum(WY) / 2 - .012, sum(WY) / 2 + .012, DARK)
@@ -266,18 +271,7 @@ tube('Roof_Frame', [(x, RY + y, 2.955) for x, y in ((-.47, -.47), (.47, -.47), (
 for x in (-.47, .47):
     for y in (-.47, .47): tube(f'Roof_Frame_Post_{x}{y}', [(x, RY + y, 2.78), (x, RY + y, 2.955)], .014, GREEN, res=1)
 studs('Roof_Frame_Studs', [((x * .47, RY + y * .47, 2.965), (0, 0, 1)) for x, y in ((-1, -.4), (-1, .4), (1, -.4), (1, .4), (-.4, 1), (.4, 1), (-.4, -1), (.4, -1))], .012, .045)
-# ---- interior: placeholder until there are pictures; positions estimated from refs/ulrich/open_31
-SX = -.62; SY = F + .45; SZ = 1.67      # driver's seat
-for n, x, w in (('Driver', SX, .50), ('Bench', .50, 1.10)):
-    box('Seat_' + n, (x - w / 2, x + w / 2), (SY - .24, SY + .24), (STEP, SZ), BLACK, .03); box('Seat_Back_' + n, (x - w / 2, x + w / 2), (SY - .32, SY - .22), (SZ - .02, 2.34), BLACK, .03)
-    box('Seat_Base_' + n, (x - w / 2 + .05, x + w / 2 - .05), (F + .50, SY + .18), (FLOOR, STEP), DARK)
-box('Dash', (-1.13, 1.13), (CF - .27, CF - .05), (1.56, 1.93), DARK, .03)
-SW = Vector((SX + .02, SY + .42, SZ + .47)); TILT = math.radians(28)
-bpy.ops.mesh.primitive_torus_add(major_radius=.235, minor_radius=.014, major_segments=36, minor_segments=8); o = bpy.context.active_object; o.name = 'Steering_Rim'; o.data.materials.append(BLACK)
-for c in list(o.users_collection): c.objects.unlink(o)
-col.objects.link(o); spokes = [o] + [box(f'Steering_Spoke_{i}', (-.012, .012), (0, .23), (-.008, .008), BLACK, 0) for i in range(3)]
-for i, q in enumerate(spokes): q.matrix_world = Matrix.Translation(SW) @ Matrix.Rotation(TILT, 4, 'X') @ Matrix.Rotation(math.radians(120 * max(i - 1, 0)), 4, 'Z')
-tube('Column', [SW, (SX, F + 1.22, 1.55), (SX, F + 1.26, FLOOR)], .03, BLACK)
+exec(compile(open(os.path.join(HERE, 'cab_interior.py'), encoding='utf-8').read(), 'cab_interior.py', 'exec'))
 # ---- points and pivots for the export
 def point(name, p):
     e = bpy.data.objects.new(name, None); e.empty_display_size = .1; e.location = p; col.objects.link(e)
@@ -400,7 +394,8 @@ if not OPEN:
 
 # seen from afar: how long parts stay in the detail levels (0.5 and more: third, 1 and more: last)
 for o in col.objects:
-    if o.name.startswith(('Mirror_L', 'Mirror_R', 'Pod_', 'Headlight_L', 'Headlight_R')): o['size'] = .9
+    if o.name.startswith('Needle_'): o['size'] = .3
+    elif o.name.startswith(('Mirror_L', 'Mirror_R', 'Pod_', 'Headlight_L', 'Headlight_R')): o['size'] = .9
     elif o.name.startswith(('Door_Glass', 'Plate_', 'Silencer')) or re.match(r'Hub_([LR]\d|Spare)$', o.name): o['size'] = 2
     elif o.name.startswith('Roof_Frame') and 'size' not in o: o['size'] = .9
 
@@ -432,5 +427,8 @@ for n, p, t, lens in (('close_front', (-3.0, 7.0, 1.7), (-.3, 3.3, 1.55), 40), (
     cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', n + '.png'); bpy.ops.render.render(write_still=True)
 cam.location = (-1.6, 4.9, 2.7); cam.data.lens = 30; cam.rotation_euler = (Vector((-.2, 2.9, 1.8)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', 'cab.png')
 for o in col.objects:
-    if o.name.startswith(('Windscreen', 'Wiper', 'Mirror', 'Door', 'Screen')): o.hide_render = True
+    if o.name.startswith(('Windscreen', 'Wiper', 'Mirror', 'Door_Glass')): o.hide_render = True
 bpy.ops.render.render(write_still=True)
+light = bpy.data.objects.new('Cabin', bpy.data.lights.new('Cabin', 'POINT')); light.data.energy = 25; light.data.shadow_soft_size = .3; light.location = (0, F + .8, 2.62); sc.collection.objects.link(light)
+for n, p, t, lens in (('in_driver', (-.66, 2.72, 2.42), (-.60, 3.55, 1.88), 18), ('in_right', (-.75, 2.65, 2.40), (.70, 3.45, 1.70), 17), ('in_rear', (.05, 3.48, 2.30), (-.1, 2.4, 1.95), 15), ('in_feet', (-.35, 2.95, 1.95), (-.70, 3.5, 1.42), 18), ('in_door', (.2, 2.75, 2.1), (1.2, 3.0, 1.6), 18), ('in_panel', (-.62, 3.02, 2.33), (-.60, 3.45, 1.87), 26)):
+    cam.location = p; cam.data.lens = lens; cam.data.clip_start = .02; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', n + '.png'); bpy.ops.render.render(write_still=True)

@@ -1,5 +1,5 @@
 """Gives every part its own place on a sheet (second UV set) and bakes edges, recesses and rounded normals. After the Fennek's script of the same name.
-Two sheets: Truck (the body) and Gear (wheel, canvas, benches). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
+Three sheets: Truck (outside of the body), Cab (inside of the cab) and Gear (wheel, canvas, benches). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
 Run after export_kat1.py: blender -b export/kat1_export.blend -P bake_surface.py   -> export/surf_*.png, the .fbx files again, pixels per metre in manifest.json"""
 import bpy, bmesh, json, math, os, re, sys, time
 import numpy as np
@@ -7,17 +7,18 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
-SHEETS = ('Truck', 'Gear'); LODS = {}
+SHEETS = ('Truck', 'Cab', 'Gear'); LODS = {}
 for o in O:
     m = re.match(r'(KAT1_(?:Body|Wheel|Canvas|Benches))_LOD(\d)$', o.name)
     if o.type == 'MESH' and m: LODS.setdefault(m[1], {})[int(m[2])] = o
-BASE = {n: LODS[n][0] for n in ('KAT1_Body', 'KAT1_Wheel', 'KAT1_Canvas', 'KAT1_Benches')}; SHEET = {n: 'Truck' if n == 'KAT1_Body' else 'Gear' for n in BASE}
+BASE = {n: LODS[n][0] for n in ('KAT1_Body', 'KAT1_Wheel', 'KAT1_Canvas', 'KAT1_Benches')}
 for o in bpy.context.view_layer.objects: o.hide_set(False); o.select_set(False)
 
 
-def geometry(me):
+def geometry(me, s=''):
+    """corners, faces, normals, and which faces lie on sheet s (nothing: on any)"""
     n = len(me.polygons); v = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('co', v); lv = np.empty(n * 3, 'i4'); me.loops.foreach_get('vertex_index', lv); no = np.empty(n * 3, 'f4'); me.polygons.foreach_get('normal', no); mi = np.empty(n, 'i4'); me.polygons.foreach_get('material_index', mi)
-    return v.reshape(-1, 3), lv.reshape(-1, 3), no.reshape(-1, 3), np.array([m.name != 'Glass' for m in me.materials])[mi]      # last one: has a place on the sheet
+    return v.reshape(-1, 3), lv.reshape(-1, 3), no.reshape(-1, 3), np.array([m.name not in ('Glass', 'Dials') and m.name.endswith(s) for m in me.materials])[mi]
 
 
 def getuv(me, layer): a = np.empty(len(me.loops) * 2, 'f4'); me.uv_layers[layer].data.foreach_get('uv', a); return a.reshape(-1, 3, 2)
@@ -29,10 +30,10 @@ rng = np.random.default_rng(1); D = rng.normal(size=(24, 3)); D /= np.linalg.nor
 
 
 def seen(me):
-    v, lv, no, sh = geometry(me); c = v[lv].mean(1); tree = BVHTree.FromPolygons([tuple(x) for x in v], [tuple(int(k) for k in t) for t in lv[sh]]); vis = np.ones(len(lv), bool)
+    v, lv, no, sh = geometry(me); cab = geometry(me, '_Cab')[3]; c = v[lv].mean(1); tree = BVHTree.FromPolygons([tuple(x) for x in v], [tuple(int(k) for k in t) for t in lv[sh]]); vis = np.ones(len(lv), bool)
     for i in np.nonzero(sh)[0]:
         n = Vector(no[i]); p = Vector(c[i]) + n * .003
-        vis[i] = any(tree.ray_cast(p, d if d.dot(n) > 0 else -d, 4)[0] is None for d in D)
+        vis[i] = any(tree.ray_cast(p, d if d.dot(n) > 0 else -d, .15 if cab[i] else 4)[0] is None for d in D)
     return vis
 
 
@@ -62,32 +63,32 @@ def area2(uv): a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return np.abs(a[
 
 ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8}      # everybody looks at the wheels, and four of them share one place
 for s in SHEETS:
-    G = [(n, o) for n, o in BASE.items() if SHEET[n] == s]; bpy.ops.object.select_all(action='DESELECT')
+    G = [(n, o) for n, o in BASE.items() if geometry(o.data, '_' + s)[3].any()]; bpy.ops.object.select_all(action='DESELECT')
     for n, o in G:
-        sh = geometry(o.data)[3]; me = o.data; me.uv_layers.active = me.uv_layers['UV_Metres']; me.polygons.foreach_set('hide', ~sh); o.select_set(True)
+        sh = geometry(o.data, '_' + s)[3]; me = o.data; me.uv_layers.active = me.uv_layers['UV_Metres']; me.polygons.foreach_set('hide', ~sh); o.select_set(True)
     bpy.context.view_layer.objects.active = G[0][1]; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_mode(type='FACE'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0, area_weight=0, correct_aspect=True, scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT'); say(s, 'projected')
     for n, o in G:                                             # rescale every piece around its corner
-        v, lv, no, sel = geometry(o.data); uv = getuv(o.data, 'UV_Metres'); isl, cnt = islands(lv, uv, sel); f = isl >= 0; ar = area3(v, lv)
+        v, lv, no, sel = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres'); isl, cnt = islands(lv, uv, sel); f = isl >= 0; ar = area3(v, lv)
         vis = np.bincount(isl[f], (ar * VIS[n])[f], cnt) / np.maximum(np.bincount(isl[f], ar[f], cnt), 1e-12); k = np.where(vis > .02, 1., .2) * BOOST.get(n, 1)
         lo = np.full((cnt, 2), 1e9); np.minimum.at(lo, np.repeat(isl[f], 3), uv[f].reshape(-1, 2)); uv[f] = lo[isl[f]][:, None] + (uv[f] - lo[isl[f]][:, None]) * k[isl[f]][:, None, None]; setuv(o.data, 'UV_Metres', uv)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', shape_method='CONCAVE', scale=True, margin_method='FRACTION', margin=.0006); bpy.ops.object.mode_set(mode='OBJECT'); fill = 0
     for n, o in G:
-        v, lv, no, f = geometry(o.data); uv = getuv(o.data, 'UV_Metres'); ISL[n] = islands(lv, uv, f); a, b = area3(v, lv), area2(uv); fill += b[f].sum(); w = f & VIS[n] & (a > np.median(a[f])); px = float(np.median(np.sqrt(b[w] / a[w])) * SIZE)
-        say(s, n, 'pieces', ISL[n][1], 'pixels per metre %.0f' % px); METRES.setdefault(s, round(SIZE / px, 1)); o.data.polygons.foreach_set('hide', np.zeros(len(o.data.polygons), bool))
+        v, lv, no, f = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres'); ISL[n, s] = islands(lv, uv, f); a, b = area3(v, lv), area2(uv); fill += b[f].sum(); w = f & VIS[n] & (a > np.median(a[f])); px = float(np.median(np.sqrt(b[w] / a[w])) * SIZE)
+        say(s, n, 'pieces', ISL[n, s][1], 'pixels per metre %.0f' % px); METRES.setdefault(s, round(SIZE / px, 1)); o.data.polygons.foreach_set('hide', np.zeros(len(o.data.polygons), bool))
     say(s, 'sheet used %.0f %%' % (fill * 100))
 
 # ---- lower detail levels: every face goes to the piece of the nearest face that looks the same way
-for n, d in LODS.items():
-    v0, lv0, no0, sh0 = geometry(d[0].data); uv0 = getuv(d[0].data, 'UV_Metres'); isl, cnt = ISL[n]; f = np.nonzero(sh0)[0]
+for (n, s), (isl, cnt) in ISL.items():
+    d = LODS[n]; v0, lv0, no0, sh0 = geometry(d[0].data, '_' + s); uv0 = getuv(d[0].data, 'UV_Metres'); f = np.nonzero(sh0)[0]
     A = np.zeros((cnt, 4, 2)); order = f[np.argsort(isl[f])]; cut = np.searchsorted(isl[order], np.arange(cnt + 1))
     for i in range(cnt):
         q = order[cut[i]:cut[i + 1]]; X = v0[lv0[q]].reshape(-1, 3).astype('f8'); m = X.mean(0); Y = uv0[q].reshape(-1, 2).astype('f8'); my = Y.mean(0); B = np.linalg.lstsq(X - m, Y - my, rcond=1e-5)[0]; A[i, :3] = B; A[i, 3] = my - m @ B
     tree = BVHTree.FromPolygons([tuple(x) for x in v0], [tuple(int(k) for k in lv0[i]) for i in f]); s0 = np.empty(len(lv0), 'i4'); d[0].data.attributes['swatch'].data.foreach_get('value', s0)
     for k, o in d.items():
         if not k: continue
-        v, lv, no, sh = geometry(o.data); uv = getuv(o.data, 'UV_Metres'); c = v[lv].mean(1); sw = np.empty(len(lv), 'i4'); o.data.attributes['swatch'].data.foreach_get('value', sw)
+        v, lv, no, sh = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres'); c = v[lv].mean(1); sw = np.empty(len(lv), 'i4'); o.data.attributes['swatch'].data.foreach_get('value', sw)
         for i in np.nonzero(sh)[0]:
             best, w = None, 1e9
             for r in (.02, .08, .4):
@@ -100,7 +101,7 @@ for n, d in LODS.items():
         setuv(o.data, 'UV_Metres', np.clip(uv, -4, 4))
 say('lower levels done')
 for n, d in LODS.items():      # plain colours: the sheet carries the colour, so both sets are the same
-    for o in d.values(): sw = np.empty(len(o.data.polygons), 'i4'); o.data.attributes['swatch'].data.foreach_get('value', sw); q = sw != 40; a, b = getuv(o.data, 'UVMap'), getuv(o.data, 'UV_Metres'); a[q] = b[q]; setuv(o.data, 'UVMap', a)
+    for o in d.values(): sw = np.empty(len(o.data.polygons), 'i4'); o.data.attributes['swatch'].data.foreach_get('value', sw); q = (sw != 40) & geometry(o.data)[3]; a, b = getuv(o.data, 'UVMap'), getuv(o.data, 'UV_Metres'); a[q] = b[q]; setuv(o.data, 'UVMap', a)
 
 # ---- bake; every model stands alone so that it only shades itself
 for o in O: o.hide_render = True
@@ -113,7 +114,7 @@ for im in img.values(): im.colorspace_settings.name = 'Non-Color'
 dummy = bpy.data.images.new('dummy', 16, 16); NODE = []
 for m in {m for q in B for m in q.data.materials}:
     m.use_nodes = True; T = m.node_tree; T.nodes.clear(); N = T.nodes.new; L = T.links.new; out = N('ShaderNodeOutputMaterial'); t = N('ShaderNodeTexImage'); t.image = dummy; T.nodes.active = t
-    if m.name == 'Glass': L(N('ShaderNodeBsdfTransparent').outputs[0], out.inputs[0]); continue
+    if m.name in ('Glass', 'Dials'): L(N('ShaderNodeBsdfTransparent').outputs[0], out.inputs[0]); continue
     s = m.name.split('_')[1]
 
     def calc(op, a, b, clamp=False):
