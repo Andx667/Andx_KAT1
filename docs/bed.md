@@ -14,6 +14,15 @@ On trucks **without canvas** every side board opens on its own. Stand next to it
 
     Close the boards before you drive off. They are as wide as the wheels and easily hit something.
 
+## Canvas
+
+The 5 t and 7 t with canvas have a **rear flap**. Look at the rear edge of the canvas from the ground and choose **Close canvas flap**. Now nobody sees who or what is in the bed. **Roll up canvas flap** opens it again. The tailgate works either way, and people can still climb in and out.
+
+The canvas is plain olive or **camouflaged**:
+
+- **Game Master:** open the properties of the truck and tick **Camouflaged canvas**.
+- **World Editor:** component **Andx_KAT1CanvasComponent**, value **Camouflage**. **Flap Closed** lets the truck start with a closed flap.
+
 ## Benches
 
 ![Benches in the bed](images/bed.jpg)

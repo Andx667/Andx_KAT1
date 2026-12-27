@@ -123,7 +123,10 @@ class Andx_KAT1SignTable
 MATERIAL.update({f"Load_Class_{c}": SIGN[f"Class_{c}"] for c in CLASS.values()})
 MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2)}, Placards=emat("Placards", BCRMap=tex("KAT1_Placards_BCR")))      # tanker
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
-XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load)", n)}
+CLOTHS = {n: emat(n, BCRMap=tex(f"KAT1_{n}_BCR"), MetalnessScale=0, DetailNormalPower=0.5, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 7\n  TilingV 7\n }}') for n in ("Canvas", "Canvas_Camo")}      # sheet of 6.6 m, see model/canvas.py
+MATERIAL.update(Canvas=CLOTHS["Canvas"], Canvas_Inside=CLOTHS["Canvas"], Canvas_Metal=emat("Canvas_Metal", Color="0.024 0.025 0.024 1", RoughnessScale=0.65, MetalnessScale=0.2))
+MATERIAL["Flag_Pole"] = emat("Flag_Pole", Color="0.035 0.045 0.03 1", RoughnessScale=0.7, MetalnessScale=0)
+XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load|Flag_Pole|Flap|Flap_Up)", n)}
 MATERIAL.update({n: emat(n, folder="Lights/Data", Color=c, Emissive=e + " 0", EmissiveLV=lv, EmissiveAbsoluteLV=0, RoughnessScale=0.6) for n, c, e, lv in (("Glow_Cross", "0.58 0.58 0.56 1", "1 1 1", 0.5), ("Glow_Convoy", "0.42 0.012 0.01 1", "1 0.05 0.04", 2.5))})      # blackout lights
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
 LIGHTS = {n: model(n, "Lights") for n in MAN if "_Light_" in n}
@@ -180,16 +183,16 @@ def part(burnt=""):
     return f"  Andx_KAT1PartComponent {I('part')} {{\n" + (f"   m_sWreckModel {ref(burnt)}\n" if burnt else "") + "  }\n"
 
 
-CANVAS7, CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
+FLAP7, FLAP, CANVAS7, CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
  ID "@ID@"
  components {{
   MeshObject {I(n + "mesh")} {{
-   Object {ref(XOB[n.replace("canvas", "Canvas").replace("hatch", "Hatch")])}
+   Object {ref(XOB[n.replace("canvas", "Canvas").replace("hatch", "Hatch").replace("flap", "Flap_Up")])}
   }}
   Hierarchy {I(n + "hierarchy")} {{
   }}
 {part()} }}
-}}''') for n in ("7t_canvas", "canvas", "hatch"))
+}}''') for n in ("7t_flap", "flap", "7t_canvas", "canvas", "hatch"))
 
 # mirrors: aim (yaw, pitch, roll), vertical field of view in degrees, height of the picture in pixels, distance in metres up to which it is live, pictures per second, range of view in metres.
 # Estimates, set by eye from the driver's seat. The driver cannot see into the kerb mirror: only the seat below it is near enough
@@ -402,6 +405,28 @@ HOOK = prefab("KAT1_hook", "VehParts", f'''GenericEntity {{
 }}''')
 
 
+# ---------------------------------------------------------------- convoy flag: pole of our own, cloth of the game with its wind. The sound of a flagpole is left out
+FLAG = MAN["KAT1_Flag_Pole"]; FLAG_AT = FLAG["place"]; FLAG_SIZE = 0.28      # 0.56 x 0.28 m, estimate; the cloth of the game is 2 m long
+POLE = prefab("KAT1_Flag_Pole", "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  MeshObject {I("polemesh")} {{
+   Object {ref(XOB["Flag_Pole"])}
+  }}
+  Hierarchy {I("polehierarchy")} {{
+  }}
+ }}
+}}''')
+CLOTH = {c: prefab(f"KAT1_Flag_{c}", "VehParts", f'''GenericEntity : "{{{g}}}Prefabs/Props/Fabric/Flags/Flag_1_2_{c}_01.et" {{
+ ID "@ID@"
+ components {{
+  StaticSoundComponent "{{56FAB4D3F4B7889A}}" {{
+   Enabled 0
+  }}
+ }}
+}}''') for c, g in (("Blue", "9A8AE4E1D90840AC"), ("Green", "0CA57DAC081DF11A"))}
+
+
 def contexts():
     return [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.55", 0.7, "0 90 0"),
                 context("door_l01_int", "v_door_l01", "0.1 0.1 -0.5", 0.35, "0 90 0"), context("door_r01_int", "v_door_r01", "-0.1 0.1 -0.5", 0.35, "0 -90 0"),
@@ -409,7 +434,7 @@ def contexts():
                 context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12),
                 context("hatch", "v_body", f"0 {HATCH_AT[2] - 1:.3f} {HATCH_AT[1]}", 0.4), context("hatch_out", "v_body", f"0 {HATCH_AT[2] - 0.75:.3f} {HATCH_AT[1]}", 0.5),
                 *(context("winch_" + e, "v_body", winch_end(e, -1), 0.35) for e in ("front", "rear")), context("winch_cab", "v_body", "0.1 0.9 3.33", 0.1),
-                context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", f"-0.98 -0.175 {TRUCK.plate}", 0.35, "0 180 0"),
+                context("flag", "v_root", f"{FLAG_AT[0]} 1.45 {FLAG_AT[1]}", 0.4), context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", f"-0.98 -0.175 {TRUCK.plate}", 0.35, "0 180 0"),
                 *(context("tailgate_" + s, "v_body", f"{x} 0.62 {TRUCK.body['bones']['v_tailgate'][1]}", 0.35) for s, x in (("l", -1.1), ("r", 1.1)))]
 
 
@@ -438,7 +463,13 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  }}
  Duration 5
  m_bTape {on}
-}}''' for on in (1, 0)), *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
+}}''' for on in (1, 0)), *(f'''Andx_KAT1FlagAction {I(f"actflag{i}")} {{
+ ParentContextList {{
+  "flag"
+ }}
+ Duration 2
+ m_eFlag {f}
+}}''' for i, f in enumerate(("Blue", "Green", "None"))), *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
  ParentContextList {{
   "winch_{e}"
  }}
@@ -864,6 +895,14 @@ def base():
    m_eLoadClass {CLASS[TRUCK.key]}
    m_sLoadClassSlot "Load_Class_{CLASS[TRUCK.key]}"
   }}
+  Andx_KAT1FlagComponent {I("flag")} {{
+   m_sPole {ref(POLE)}
+   m_sBlue {ref(CLOTH["Blue"])}
+   m_sGreen {ref(CLOTH["Green"])}
+   m_vPole {FLAG_AT[0]} 0 {FLAG_AT[1]}
+   m_vCloth {FLAG_AT[0]} {FLAG["top"] - 0.14:.3f} {FLAG_AT[1]}
+   m_fScale {FLAG_SIZE}
+  }}
   Andx_KAT1HatchComponent {I("hatchmoves")} {{
   }}
   Andx_KAT1WinchComponent {I("winch")} {{
@@ -892,6 +931,10 @@ def base():
    Slots {{
 {indent(slots, 4)}
     EntitySlotInfo Canvas {{
+     PivotID "v_root"
+     Prefab ""
+    }}
+    EntitySlotInfo Flap {{
      PivotID "v_root"
      Prefab ""
     }}
@@ -1593,7 +1636,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
-    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT)] * tanker
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT)] * tanker
     if mines:
         slots += [slot("RegisteringComponentSlotInfo", "Cargo", None), f'''EntitySlotInfo Load {{
  PivotID "v_root"
@@ -1612,6 +1655,20 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  m_sTextOn "Open side board"
  m_sTextOff "Close side board"
 }}''')
+    if canvas:
+        places.append(context("flap", "v_root", f"0 2.55 {truck.body['bones']['v_tailgate'][1] - 0.02:.2f}", 0.6)); acts.append(f'''Andx_KAT1CanvasFlapAction {I("actflap")} {{
+ ParentContextList {{
+  "flap"
+ }}
+ Duration 2
+}}''')
+    cloth = f'''  Andx_KAT1CanvasComponent {I("canvasscript")} {{
+   m_sCamouflage {ref(CLOTHS["Canvas_Camo"])}
+   m_sCloth {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Canvas"])}
+   m_sClosed {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Flap"])}
+   m_sOpen {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Flap_Up"])}
+  }}
+''' if canvas else ""
     load = f'''  ActionsManagerComponent "{{C97BE5489221AE18}}" {{
    ActionContexts {{
 {indent(nl.join(places), 4)}
@@ -1669,7 +1726,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     m_Image {ref(f"{PREVIEWS}/{name}.edds")}{armed}
    }}
   }}
-{load}{slots_} }}{nl + ' m_eVehicleType FUEL_TRUCK' if tanker else ''}
+{load}{cloth}{slots_} }}{nl + ' m_eVehicleType FUEL_TRUCK' if tanker else ''}
 }}''')
 
 
@@ -1707,10 +1764,31 @@ write(SAVE, f'''EntityPersistenceConfig : "{{C676762C801B4B31}}Configs/Systems/P
  ComponentSerializers {{
   Andx_KAT1MarkingsComponentSerializer {I("savemarkings")} {{
   }}
+  Andx_KAT1FlagComponentSerializer {I("saveflag")} {{
+  }}
+  Andx_KAT1CanvasComponentSerializer {I("savecanvas")} {{
+  }}
  }}
 }}''')
 meta(SAVE, "CONFResourceClass")
 (ROOT / (SAVE + ".meta")).write_text((ROOT / (SAVE + ".meta")).read_text(encoding="utf-8").replace(guid(SAVE), "1F9D595A322F3843"), encoding="utf-8", newline="\n")
+
+# ---------------------------------------------------------------- Game Master: one more line in the window with the properties of a vehicle (same path and ID = change). Only trucks with canvas show it
+LIST = "Configs/Editor/AttributeLists/Edit.conf"
+write(LIST, f'''SCR_EditorAttributeList {{
+ m_aAttributes {{
+  Andx_KAT1CanvasEditorAttribute {I("gmcanvas")} {{
+   m_UIInfo SCR_EditorAttributeUIInfo {I("gmcanvasinfo")} {{
+    Name "Camouflaged canvas"
+    Description "Flecktarn instead of plain olive on the canvas of this KAT1."
+   }}
+   m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
+   m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"
+  }}
+ }}
+}}''')
+meta(LIST, "CONFResourceClass")
+(ROOT / (LIST + ".meta")).write_text((ROOT / (LIST + ".meta")).read_text(encoding="utf-8").replace(guid(LIST), "F3D6C6D25642352C"), encoding="utf-8", newline="\n")
 
 # ---------------------------------------------------------------- checks: every own ID used must exist, braces must match, pivots must be in the model
 names, bad = {}, []

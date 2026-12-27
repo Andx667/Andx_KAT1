@@ -102,6 +102,8 @@ class Andx_KAT1Tool : NetApiHandler
 			return Fuel(arg);
 		if (cmd == "hitch")
 			return Hitch(arg);
+		if (cmd == "canvas")
+			return Canvas(arg);
 		if (cmd == "trailer")
 			return Trailer(arg);
 		if (cmd == "report")
@@ -250,6 +252,29 @@ class Andx_KAT1Tool : NetApiHandler
 		file.Read(width, 4);
 		file.Close();
 		return width.ToString() + " x " + height.ToString();
+	}
+
+	//! Colour of the canvas through the Game Master's own setting (its editor must be open): "1" camouflage, "0" olive, without arguments: state
+	protected string Canvas(string arg)
+	{
+		SCR_AttributesManagerEditorComponentClass data = SCR_AttributesManagerEditorComponentClass.Cast(SCR_AttributesManagerEditorComponentClass.GetInstance(SCR_AttributesManagerEditorComponent, true));
+		if (!data || !s_Vehicle)
+			return "no settings or no vehicle";
+		SCR_AttributesManagerEditorComponent manager = SCR_AttributesManagerEditorComponent.Cast(SCR_AttributesManagerEditorComponent.GetInstance(SCR_AttributesManagerEditorComponent, true));
+		SCR_EditableEntityComponent item = SCR_EditableEntityComponent.GetEditableEntity(s_Vehicle);
+		for (int i = 0, count = data.GetAttributesCount(); i < count; i++)
+		{
+			Andx_KAT1CanvasEditorAttribute attribute = Andx_KAT1CanvasEditorAttribute.Cast(data.GetAttribute(i));
+			if (!attribute)
+				continue;
+			if (arg != "")
+				attribute.WriteVariable(item, SCR_BaseEditorAttributeVar.CreateBool(arg == "1"), manager, 0);
+			SCR_BaseEditorAttributeVar state = attribute.ReadVariable(item, manager);
+			if (!state)
+				return "setting " + i + " of " + count + ", not offered here";
+			return "setting " + i + " of " + count + ", camouflage " + state.GetBool();
+		}
+		return "setting missing among " + data.GetAttributesCount();
 	}
 
 	//! "close" closes the Game Master; other text opens it and lists the vehicles it offers whose path contains the text

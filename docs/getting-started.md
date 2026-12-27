@@ -68,10 +68,12 @@ All special functions work like doors: look at the part and use the action that 
 | --- | --- |
 | Cab doors | Get in, get out, open and close |
 | Rear corners of the bed | Open and close the tailgate |
+| Rear edge of the canvas | Close the [flap](bed.md#canvas), roll it up |
 | Side boards | Open and close each one (versions without canvas) |
 | Front and rear, right side | Take the [winch](winch.md) hook |
 | Pump at the rear of the tanker | [Refuel](tanker.md) vehicles and canisters |
 | Tailgate | Climb into the bed, open the storage |
 | Roof hatch, from inside or outside | Open and close it (versions without MG3) |
 | Number plates | Tape them over, remove the tape |
+| Left end of the front bumper | Put up a [convoy flag](customise.md#convoy-flags), take it down |
 | Dashboard | Lights, blackout lights, high beam, hazard lights |

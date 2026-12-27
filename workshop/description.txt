@@ -5,12 +5,13 @@ This mod was made with major contributions from AI. See "Made with AI" below.
 CARRY YOUR SQUAD
 - Benches for 14 (5 t), 16 (7 t) or 20 soldiers (10 t)
 - Tailgate that opens, with fold-out steps
-- 5 t and 7 t with or without canvas
+- 5 t and 7 t with or without canvas, olive or camouflaged, with a rear flap that closes
 - Side boards that fold down one by one on trucks without canvas
 
 KEEP THE OTHERS MOVING
 - Winch with 40 m of cable, to the front or the rear, on every truck
 - Fuel tanker with 4,600 litres on the 10 t
+- Convoy flags: blue, and green for the last vehicle
 
 LAY MINES
 - Trailer MiV 85 that any KAT1 can tow: lays anti-tank mines while you drive, buried or on the surface, 4, 6 or 8 m apart

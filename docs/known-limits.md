@@ -4,7 +4,7 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 
 ## Not tested
 
-- Several players on a server: doors, boards, gun, tape, lights, winch and trailer
+- Several players on a server: doors, boards, canvas flap, gun, tape, flags, lights, winch and trailer
 - Consoles (Xbox, PlayStation)
 - Saved games
 - Damage by real weapons, shot-out wheels
@@ -27,7 +27,8 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 - The 10 t has no canvas, as the real one. Its benches are an addition for the game.
 - The driver sits and moves like the one of the game's Ural 4320.
 - The brake lights come on during blackout too.
-- The canvas is plain olive.
+- The canvas flap opens and closes at once, without a movement. People climb through it when it is closed.
+- The convoy flag always blows towards the rear of the truck, whatever the wind. Through an open door the cloth may show.
 - The side boards open only on trucks without canvas, because the canvas is tied to them.
 - The winch cable is a straight line. It does not bend around trees or corners.
 - The trailer is pulled to the coupling by itself when you couple it. Its drawbar does not bend.
@@ -38,7 +39,7 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 
 ## Estimated values
 
-No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t, winding speed of the winch, weight of the tank unit, centre of mass of the trailer, distance between the mines.
+No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t, winding speed of the winch, place and size of the convoy flag, weight of the tank unit, centre of mass of the trailer, distance between the mines.
 
 ## Report a problem
 

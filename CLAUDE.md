@@ -23,6 +23,11 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - MG3, ring and hatch lid: `model/roof_gun.py`. Plates and signs: `model/markings.py`, pictures by `model/make_sign_textures.py`; the materials are slots that `Andx_KAT1MarkingsComponent` exchanges.
 - `model/build_kat1.py` takes its sizes from `TYPES`: 5 t, 7 t, 10 t; `pick(a, b, c)` chooses a value per type, `SIX` and `EIGHT` mark parts only the 7 t or 10 t has. The front axle is at y = 2.25 in every type, so cab, gun, camouflage, seats and action points in front are the same numbers everywhere; only what lies behind differs.
 - Helper scripts share their variables with `build_kat1.py`. Give new ones names of their own: `winch.py` once overwrote `RY`, the middle of the roof ring, and hatch, MG3 and gunner of every truck moved to the tail.
+- Convoy flag: pole by `model/flag_pole.py` (own manifest, no baking), cloth is the game's flag made smaller. Both are local entities that `Andx_KAT1FlagComponent` spawns only while a flag is up.
+- Canvas: `model/canvas.py` exports cloth, bows and both states of the flap (own manifest); `build_kat1.py` only borrows the pieces for its pictures. `python model/make_canvas_textures.py` draws olive and camouflage. The sheet is the unrolled cloth, 6.6 m wide, no baking.
+- A material that changes only on one side of a cloth means that the faces look the wrong way: the game draws only front faces, Blender's renders both.
+- Settings in the Game Master's window: one more entry in `Configs/Editor/AttributeLists/Edit.conf` and a class like `Andx_KAT1CanvasEditorAttribute`. `tool canvas 1` calls it (open the Game Master first).
+- `python tools/workbench.py import .xob` builds only the models: use it after a change to a single type.
 - Winch: `model/winch.py`. Tank unit: `model/tank.py`. Side boards have a bone each, parts are called `Bed_Board_...`.
 - Mine laying trailer with its stand-in mine: `model/miv.py`, run by `build_kat1.py -- miv`, exported by `export_miv.py`, which `export_kat1.py` runs. Sheet `Trailer`.
 - When the truck is destroyed the game swaps only the body for `KAT1_..._Wreck`. Attached parts need `Andx_KAT1PartComponent` (hides or swaps them). The wreck has no bones or points, so whatever stays attached sits at the origin of the truck: `KAT1_Mount_Wreck` is modelled in the truck's coordinates.

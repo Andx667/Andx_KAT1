@@ -93,7 +93,7 @@ Estimates: sizes measured by eye from pictures without a scale; floor and seats 
 ## Surfaces (2026-12-26)
 Flecktarn traced from rectified photos of four trucks (right, left, front, rear); the roof by eye after pictures of a 7 t. Three baked sheets of 4096 pixels: Truck (outside of the body), Cab (inside of the cab) and Gear (wheels, canvas, benches), for rounded edges, dirt in recesses, dust low down and on top, chipped edges. Tested in Workbench on Arland by day: near, 45 m, about 115 m, from above, tailgate open, driving. Not tested: night, rain, the wreck, other maps.
 
-Estimates: colour and wear of the bed's planks from above (the photos show them from below), amount of dirt, plain olive canvas. The new pictures of the 5 t show a camouflaged canvas, most others a plain one. Decided on 2026-12-26: it stays plain.
+Estimates: colour and wear of the bed's planks from above (the photos show them from below), amount of dirt, plain olive canvas. The new pictures of the 5 t show a camouflaged canvas, most others a plain one. Decided on 2026-12-26: it stays plain; since 2026-12-27 camouflage is a setting.
 
 ## What the pictures in `refs/mns` are good for
 | Subject | Pictures (file number) |
@@ -206,6 +206,23 @@ Not tested: 8 m spacing, running out of mines, mines of other mods, rough ground
 
 Estimates: weight (2.9 t) and centre of mass of the trailer, springs, weight of the mine (7.5 kg), spacing, size of the cages, arms of the wheels and underside, inside of the chute.
 
+## Third round: shelter truck, convoy flags, canvas, loads (decided 2026-12-27)
+Answers of Andx: no photos of the rear and right side of the shelter or of a flag on a KAT1, so these are guesses. Shelter stays closed for now. Command post and repair truck both. The repair truck may carry supplies, the only exception. Camouflaged canvas is a setting, not an entry of its own. Loads: pallets with crates, and fuel drums, two entries for each size. Release only after this round.
+
+Order: flags, canvas, shelter with command post, repair truck, loads. Each step is built, tested and shown before the next.
+
+1. **Convoy flags.** Blue on every vehicle but the last, green on the last, on the driver's side (flyer "Achtung Kolonne", https://www.bundeswehr.de/resource/blob/5953136/84b91075922e2eef574177979934370d/flyer-achtung-kolonne-data.pdf). Yellow for a breakdown is known only from forums, black and white for the leader is disputed: both left out. Action at the holder for anyone on foot: none, blue, green. All trucks, not the trailer. Cloth: the game's flag with its wind (`Flag_Base.et`, `FlagAnimationComponent`), blue and green exist. To try first: does it move on a driving truck, and can it be small enough? Otherwise a small flag of our own. Guess: place and size of the holder, no photo of a flag on a KAT1.
+   - [x] Done 2026-12-27. The game's cloth at 0.28 of its size (0.56 x 0.28 m) works on a moving truck. Pole: `model/flag_pole.py`, script `Andx_KAT1FlagComponent`. Tested in Workbench, flat test world, one player: actions on 5 t, 7 t and 10 t, blue, green, down, truck facing four ways, driving, not offered from inside, gone with the wreck. Not tested: second player, late joiner, server, saved games, night. Picture for the guide still to be taken with the others of this round.
+2. **Canvas.** Rear flap that an action opens and closes, after `refs/ulrich` canvas 13, 47, 49 and `ulrich7` 020; closed, nobody looks in or out at the rear, seats stay usable. Camouflaged canvas after canvas 45 to 47, 66 to 70, `ulrich7` 010, 025, 084 and `pigrp`. 5 t and 7 t.
+   - [x] Done 2026-12-27. Model `model/canvas.py`, cloth `model/make_canvas_textures.py`: own sheet, unrolled, so no baking. The flap hangs inside the tailgate as in canvas_38. Script `Andx_KAT1CanvasComponent`, colour also as a setting in the Game Master's window for vehicles. Tested in Workbench, one player: flap on 5 t and 7 t, tailgate with closed flap, colour there and back through the Game Master's setting (called by the test tool, not clicked), not offered on trucks without canvas, wreck, all sides. Not tested: second player, late joiner, server, saved games, night, use of the flap from a seat in the bed.
+   - Guesses: camouflage in the middle of the roof and on the front of the canvas, look of the rolled up flap.
+3. **Shelter truck 7 t** after `ulrich7` 041: closed cabin on the flatbed inside the side boards, chains, two units at its front end, ladder at the rear. Sizes to settle on the photo: about 3.7 to 3.9 m long there; makers list 2.99 x 2.05 x 1.83 m (FM I) and 4.25 x 2.20 x 2.08 m (FM II), https://www.rheinmetall.com/de/produkte/mobile-funktionsraeume-und-shelter/aluminium-shelter. Sides from one photo, rear, right and roof are guesses until there are photos. One new baked sheet, own wreck, hit zone.
+   - **Command post:** `COMM_TRUCK` with radio relay and the game's spawn point for radio vehicles (as `M923A1_command.et`). Deploying as a mobile command post works only in Conflict and needs a test there.
+4. **Repair truck:** same cabin, other signs, with the game's repair station (`Vehicle_RepairBox_Base.et`). Repairs cost supplies where the game mode uses them, so it would need a supply store.
+5. **Loads** as decoration on the open flatbeds: pallets with crates, fuel drums, from the game's files. Fixed, no supplies, gone with the wreck.
+
+Tests for each: all types it is on, wreck, mirrors, distant views, Game Master entry with picture, log without new errors. Not possible here: several players.
+
 ## Ideas for later (2026-12-27, kept on the user's word, nothing decided)
 | Version | Pictures in `refs/mns` | Use in the game | Effort |
 | --- | --- | --- | --- |
@@ -216,7 +233,7 @@ Estimates: weight (2.9 t) and centre of mass of the trailer, springs, weight of 
 | Folding bridge carrier, type 455 | FSB 1 to 3, 314 | only if the bridge can be laid | very high |
 | Bridge trailer | 14 | none | after the MiV 85 |
 
-Features: convoy flags (wish of Andx, 2026-12-27), canvas closed at the rear, camouflaged canvas as an option, loads as decoration (no supplies). Suggested first: shelter truck, then tipper.
+Features: convoy flags (wish of Andx, 2026-12-27), see the third round. Suggested first: shelter truck, then tipper.
 
 ## Missing references
 Box for the belt on the ring mount, benches in the bed, bed from above, reversing lamp.

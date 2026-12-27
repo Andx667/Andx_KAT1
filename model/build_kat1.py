@@ -382,24 +382,11 @@ for s in (-1, 1):
         y = y0 + .15 + i * (y1 - y0 - .3) / 4; box(f'Bench_Leg_{n}{i}', (s * .79, s * .82), (y - .02, y + .02), (1.58, BENCH - .03), DARK, 0); box(f'Bench_Arm_{n}{i}', (s * .79, s * 1.19), (y - .02, y + .02), (BENCH - .06, BENCH - .03), DARK, 0)
     for i in range(SEATS): point(f'S_{n}{i + 1}', (s * .95, y1 - (i + .5) * PITCH, BENCH))
 point('S_rear', (0, BR, 1.5))
-# ---- canvas on bows; the 10 t never had one
+# ---- canvas on bows; the 10 t never had one. Only for the pictures here: canvas.py exports it by itself
 if not OPEN and not EIGHT:
-    arc = [(1.235, 2.10), (1.235, 2.72)] + [(1.235 * math.cos(a), 2.72 + .75 * math.sin(a) ** .85) for a in (math.radians(d) for d in range(12, 90, 13))]
-    around = lambda d: [(x - d, z - (d if z > 2.8 else 0)) for x, z in arc] + [(0, 3.47 - d)] + [(d - x, z - (d if z > 2.8 else 0)) for x, z in reversed(arc)]
-    BOWS = [BR + .06 + i * (BF - BR - .14) / 4 for i in range(5)]; NY = 33; arc0 = around(0); m = len(arc0); v = []; hem = 2.07
-    for j in range(NY):      # the cloth sinks a little between the bows and flutters at the hem
-        y = BR - .02 + (BF - BR + .05) * j / (NY - 1); near = min(abs(y - b) for b in BOWS); sink = min(near / .55, 1) ** 1.4 * .030
-        for i, (x, z) in enumerate(arc0):
-            w = .006 * math.sin(j * 2.3 + i) if z < 2.8 else 0; side = 1 if x > 0 else -1
-            v.append((x + (side * (.024 + w) if z < 2.2 else -side * sink * .55 if z < 2.8 else -x * sink * .3), y, (hem + .012 * math.cos(j * math.pi)) if z < 2.2 else z - (sink if z > 2.8 else 0)))
-    f = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(NY - 1) for i in range(m - 1)]; k = (NY - 1) * m; f.append(tuple(range(k, k + m)))      # closed at the front, open at the rear, as in canvas_43
-    cover = mesh('Canvas', v, f, CANVAS); q = cover.modifiers.new('Thick', 'SOLIDIFY'); q.thickness = .012; q.offset = -1
-    tube('Canvas_Edge', [(x + (.02 if x > 0 else -.02) * (z < 2.2), BR - .02, max(z, hem)) for x, z in arc0], .012, CANVAS, res=1); tube('Canvas_Edge_Front', [(x, BF + .03, max(z, hem)) for x, z in arc0], .014, CANVAS, res=1)
-    for s in (-1, 1):
-        n = 'L' if s < 0 else 'R'; k = 17 if SIX else 15; ys = [BR + .10 + i * (BF - BR - .25) / (k - 1) for i in range(k)]
-        small(tube('Canvas_Rope_' + n, [p for i, y in enumerate(ys) for p in ((s * 1.272, y - .05, 2.125), (s * 1.278, y, 2.14), (s * 1.272, y + .05, 2.125), (s * 1.255, y + .16, 2.02))][:-1], .005, DARK, res=0), .3)
-        studs('Canvas_Eyelets_' + n, [((s * 1.266, y, 2.14), (s, 0, 0)) for y in ys], .017, .006, DARK, 8)
-    for i in range(5): tube(f'Canvas_Bow_{i}', [(x, BR + .06 + i * (BF - BR - .14) / 4, z) for x, z in around(.062)], .018, DARK, res=1)
+    import canvas as canvas_parts
+    assert canvas_parts.BEDS['7t' if SIX else '5t'][:2] == (BR, BF), 'canvas.py has another bed'
+    for i, (v, f, _, m) in enumerate(canvas_parts.pieces(BR, BF, 17 if SIX else 15)['Canvas']): mesh(f'Canvas_{i}', v, f, DARK if m == 'Canvas_Metal' else CANVAS)
 
 # seen from afar: how long parts stay in the detail levels (0.5 and more: third, 1 and more: last)
 for o in col.objects:

@@ -940,6 +940,14 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    m_eLoadClass 25
    m_sLoadClassSlot "Load_Class_25"
   }
+  Andx_KAT1FlagComponent "{894FF6F2DF8421FA}" {
+   m_sPole "{FE797A8967C54129}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Pole.et"
+   m_sBlue "{E1D6CB7201F69008}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Blue.et"
+   m_sGreen "{61BE41585497C3E5}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Green.et"
+   m_vPole -1.31 0 3.6
+   m_vCloth -1.31 1.880 3.6
+   m_fScale 0.28
+  }
   Andx_KAT1HatchComponent "{8888495272A115BE}" {
   }
   Andx_KAT1WinchComponent "{82D4533ED121894B}" {
@@ -1067,6 +1075,10 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      m_iWheelIndex 7
     }
     EntitySlotInfo Canvas {
+     PivotID "v_root"
+     Prefab ""
+    }
+    EntitySlotInfo Flap {
      PivotID "v_root"
      Prefab ""
     }
@@ -1244,6 +1256,15 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Radius 0.1
      Omnidirectional 1
     }
+    UserActionContext "{F777927466D13770}" {
+     ContextName "flag"
+     Position PointInfo "{0D641B70982AB736}" {
+      PivotID "v_root"
+      Offset -1.31 1.45 3.6
+     }
+     Radius 0.4
+     Omnidirectional 1
+    }
     UserActionContext "{D1FAACCDFFAF20EF}" {
      ContextName "plate_front"
      Position PointInfo "{524F950A62C600A6}" {
@@ -1327,6 +1348,27 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      }
      Duration 5
      m_bTape 0
+    }
+    Andx_KAT1FlagAction "{8B26C9454A465268}" {
+     ParentContextList {
+      "flag"
+     }
+     Duration 2
+     m_eFlag Blue
+    }
+    Andx_KAT1FlagAction "{DA2A1B8892A24D6D}" {
+     ParentContextList {
+      "flag"
+     }
+     Duration 2
+     m_eFlag Green
+    }
+    Andx_KAT1FlagAction "{6587406EC924FD34}" {
+     ParentContextList {
+      "flag"
+     }
+     Duration 2
+     m_eFlag None
     }
     Andx_KAT1WinchHookAction "{6FB9FA02B5CFA713}" {
      ParentContextList {

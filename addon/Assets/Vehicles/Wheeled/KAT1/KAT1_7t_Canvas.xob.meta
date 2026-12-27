@@ -6,9 +6,17 @@ MetaFileClass {
    MergeMeshes 0
    ExportSceneHierarchy 1
    MaterialAssigns {
-    MaterialAssignClass "{E5F8454C6FB1B8B6}" {
-     SourceMaterial "Parts_Truck7"
-     AssignedMaterial "{8053E0C8BF0A3615}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck7.emat"
+    MaterialAssignClass "{41D1558FCAE57CA2}" {
+     SourceMaterial "Canvas"
+     AssignedMaterial "{DCDA82C2E3C2A418}Assets/Vehicles/Wheeled/KAT1/Data/Canvas.emat"
+    }
+    MaterialAssignClass "{EE81629BE9EBCBBD}" {
+     SourceMaterial "Canvas_Inside"
+     AssignedMaterial "{DCDA82C2E3C2A418}Assets/Vehicles/Wheeled/KAT1/Data/Canvas.emat"
+    }
+    MaterialAssignClass "{C0C2D0A60EAA59C0}" {
+     SourceMaterial "Canvas_Metal"
+     AssignedMaterial "{ACED35F74D54DCF7}Assets/Vehicles/Wheeled/KAT1/Data/Canvas_Metal.emat"
     }
    }
    Common TXOCommonClass "{59C1A4EDE391F0F3}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {

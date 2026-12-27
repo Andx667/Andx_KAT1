@@ -1,0 +1,12 @@
+GenericEntity {
+ ID "88001936A4DD88E6"
+ components {
+  MeshObject "{BFBDEF7EC454554C}" {
+   Object "{71326C1D377169DB}Assets/Vehicles/Wheeled/KAT1/KAT1_Flap_Up.xob"
+  }
+  Hierarchy "{7DD4D13D36A7B788}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

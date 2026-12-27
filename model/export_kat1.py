@@ -243,10 +243,6 @@ if FIVE:
     for k in range(LEVELS): lod('KAT1_Wheel', by['Wheel'], inv, None, k, C)
     for n, u in (('VC', 'VehicleComplex'), ('FG', 'FireGeo')): collider(f'UCX_{n}_Wheel', hull(raw(['Tyre_R1', 'Tread_R1'], inv)), C, None, None, u, 'rubber_tire_4mm_min_C2BF4F9689827271')
     save(C)
-if by['Canvas']:
-    C = coll(K + '_Canvas')
-    for k in range(LEVELS): lod(K + '_Canvas', by['Canvas'], Matrix(), None, k, C)
-    save(C)
 if by['Tank']:      # tank unit of the tanker, on the bed
     C = coll(K + '_Tank')
     for k in range(LEVELS): lod(K + '_Tank', by['Tank'], Matrix(), None, k, C)
