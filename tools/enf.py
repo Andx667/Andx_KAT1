@@ -114,40 +114,9 @@ def animation(name, bone, kind, axis, rng, secs, xob, signal=None, game=None):
     siga, pap = f"{A}/Anims/KAT1_{name}.siga", f"{A}/Anims/KAT1_{name}.pap"
     signal = game or f"KAT1_{signal or name}"
     link = lambda i, port=0: f"ConnectionClass connection {{\n id {i}\n port {port}\n}}"
-    write(siga, f'''ProcAnimSignalResClass {{
- Inputs {{
-  IOPItemInputClass {{
-   id 1
-   name "{signal}"
-   tl -253 -15
-   children {{
-    3
-   }}
-  }}
-  IOPInputValueClass {{
-   id 5
-   name "Value 5"
-   tl -249 -186
-   children {{
-    3
-   }}
-   value {rng}
-  }}
- }}
- Ops {{
-  IOPItemOpMulClass {{
-   id 3
-   name "Mul 3"
-   tl -54 -153
-   children {{
-    4
-   }}
-   inputs {{
-{indent(link(5), 4)}
-{indent(link(1), 4)}
-   }}
-  }}
-  IOPItemOpSmootherClass {{
+    # The smoother starts again with every change of its input: a part whose signal changes in every frame would stand still and jump at the end.
+    # Such parts get secs = 0, the plain chain of the game's own steering wheel
+    smoother = f'''  IOPItemOpSmootherClass {{
    id 4
    name "Smoother 4"
    tl 119 -111
@@ -162,16 +131,8 @@ def animation(name, bone, kind, axis, rng, secs, xob, signal=None, game=None):
    "Fade In Type" "S-curve"
    "Fade Out Type" "S-curve"
   }}
- }}
- Outputs {{
-  IOPItemOutputClass {{
-   id 2
-   name "{signal}"
-   tl 216 -7
-   input 4
-  }}
- }}
- compiled IOPCompiledClass {{
+''' if secs else ""
+    compiled = f''' compiled IOPCompiledClass {{
   visited {{
    133 5 11 135 6
   }}
@@ -212,7 +173,83 @@ def animation(name, bone, kind, axis, rng, secs, xob, signal=None, game=None):
    1
   }}
  }}
-}}''')
+''' if secs else f''' compiled IOPCompiledClass {{
+  visited {{
+   133 5 11 6
+  }}
+  ins {{
+   IOPCompiledIn {{
+    data {{
+     1 3
+    }}
+   }}
+   IOPCompiledIn {{
+    data {{
+     1 3
+    }}
+   }}
+  }}
+  ops {{
+   IOPCompiledOp {{
+    data {{
+     1 2 4 65536 0 0 0
+    }}
+   }}
+  }}
+  outs {{
+   IOPCompiledOut {{
+    data {{
+     0
+    }}
+   }}
+  }}
+  processed 4
+  version 2
+ }}
+'''
+    write(siga, f'''ProcAnimSignalResClass {{
+ Inputs {{
+  IOPItemInputClass {{
+   id 1
+   name "{signal}"
+   tl -253 -15
+   children {{
+    3
+   }}
+  }}
+  IOPInputValueClass {{
+   id 5
+   name "Value 5"
+   tl -249 -186
+   children {{
+    3
+   }}
+   value {rng}
+  }}
+ }}
+ Ops {{
+  IOPItemOpMulClass {{
+   id 3
+   name "Mul 3"
+   tl -54 -153
+   children {{
+    {4 if secs else 2}
+   }}
+   inputs {{
+{indent(link(5), 4)}
+{indent(link(1), 4)}
+   }}
+  }}
+{smoother} }}
+ Outputs {{
+  IOPItemOutputClass {{
+   id 2
+   name "{signal}"
+   tl 216 -7
+   input {4 if secs else 3}
+  }}
+ }}
+{compiled}}}''')
     meta(siga, "ProcAnimSignalResourceClass")
 
     def iop(port, conn_id, target, target_port):

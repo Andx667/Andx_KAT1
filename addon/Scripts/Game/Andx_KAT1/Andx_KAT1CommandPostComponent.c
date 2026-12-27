@@ -34,6 +34,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	[Attribute("0 0 0", UIWidgets.Coords, "Place of the rear lamp inside")]
 	protected vector m_vLampRear;
 
+	protected static const string TAILGATE = "KAT1_Tailgate"; // signal
 	protected static const float DOOR_ANGLE = 97;
 	protected static const float SET_UP_TIME = 5; // seconds
 	protected static const float DOOR_TIME = 1.3;
@@ -256,7 +257,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	{
 		signals = SignalsManagerComponent.Cast(GetOwner().FindComponent(SignalsManagerComponent));
 		if (signals && m_iTailgate < 0)
-			m_iTailgate = signals.AddOrFindMPSignal("KAT1_Tailgate", 0.1, 100);
+			m_iTailgate = signals.AddOrFindSignal(TAILGATE);
 
 		return signals && m_iTailgate >= 0;
 	}
@@ -266,7 +267,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	{
 		SignalsManagerComponent signals;
 		if (FindTailgate(signals) && signals.GetSignalValue(m_iTailgate) != open)
-			signals.SetSignalValue(m_iTailgate, open);
+			Andx_KAT1SignalsComponent.Set(GetOwner(), TAILGATE, open);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -292,7 +293,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 			if (drives || closed)
 			{
 				if (closed)
-					signals.SetSignalValue(m_iTailgate, 1); // it closes last
+					Andx_KAT1SignalsComponent.Set(owner, TAILGATE, 1); // it closes last
 				Set(false, false);
 			}
 		}

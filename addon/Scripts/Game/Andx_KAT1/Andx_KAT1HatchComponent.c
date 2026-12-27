@@ -3,7 +3,7 @@ class Andx_KAT1HatchComponentClass : ScriptComponentClass
 {
 }
 
-//! One replicated signal says open or closed; the two movements of the lid follow from it on every computer.
+//! One signal says open or closed (set by the server, Andx_KAT1SignalsComponent); the two movements of the lid follow from it on every computer.
 class Andx_KAT1HatchComponent : ScriptComponent
 {
 	protected static const string OPEN = "KAT1_Hatch";
@@ -33,7 +33,7 @@ class Andx_KAT1HatchComponent : ScriptComponent
 		if (!m_Signals || !GetGame().InPlayMode())
 			return;
 
-		m_iOpen = m_Signals.AddOrFindMPSignal(OPEN, 0.1, 100);
+		m_iOpen = m_Signals.AddOrFindSignal(OPEN);
 		m_iLift = m_Signals.AddOrFindSignal(LIFT);
 		m_iTurn = m_Signals.AddOrFindSignal(TURN);
 		GetGame().GetCallqueue().CallLater(Tick, 0, true, owner);

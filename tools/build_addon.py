@@ -138,8 +138,8 @@ MOVES = {"Door_L": ("v_door_l01", "Rotation", 1, 75, 0.7), "Door_R": ("v_door_r0
          "Tailgate": ("v_tailgate", "Rotation", 0, 180, 1.6), "Step_L": ("v_step_l", "Rotation", 0, 90, 2.2), "Step_R": ("v_step_r", "Rotation", 0, 90, 2.2)}      # the steps follow the signal of the tailgate
 TANK = 270      # litres
 # needles: signals of the game, degrees per unit. Speed in km/h, fuel in litres; the oil warms up after the start, in about 15 s in spite of the 60
-MOVES.update({"HatchLift": ("v_hatch_lift", "Translate", 1, 0.085, 0.001), "HatchTurn": ("v_hatch", "Rotation", 1, 90, 0.001)})      # no smoothing: Andx_KAT1HatchComponent moves the signals. The open lid comes to rest on the roof
-MOVES.update({"Needle_Speed": ("v_needle_speed", "Rotation", 1, 2.25, 0.1), "Needle_Tank": ("v_needle_tank", "Rotation", 1, round(120 / TANK, 5), 1.5), "Needle_Oil": ("v_needle_oil", "Rotation", 1, 50, 60)})
+MOVES.update({"HatchLift": ("v_hatch_lift", "Translate", 1, 0.085, 0), "HatchTurn": ("v_hatch", "Rotation", 1, 90, 0)})      # no smoothing: Andx_KAT1HatchComponent moves the signals. The open lid comes to rest on the roof
+MOVES.update({"Needle_Speed": ("v_needle_speed", "Rotation", 1, 2.25, 0), "Needle_Tank": ("v_needle_tank", "Rotation", 1, round(120 / TANK, 5), 0), "Needle_Oil": ("v_needle_oil", "Rotation", 1, 50, 60)})
 SIGNAL = {"Needle_Speed": "speed", "Needle_Tank": "fuel1", "Needle_Oil": "engineOn"}
 BOARDS = {b[2:].replace("board", "Board"): (b, "Rotation", 2, -180 if b[8] == "l" else 180, 1.2) for k in TRUCKS for b in k.body["bones"] if b.startswith("v_board_")}      # side boards, each with a signal of its own: KAT1_Board_l0, ...
 BOARD_PROC = {v[0]: proc(n, ref(animation(n, *v, XOB["10t_Body"])), [v[0]]) for n, v in BOARDS.items()}
@@ -923,6 +923,8 @@ def base():
    m_aMirrors {{
 {indent(MIRROR_SLOTS, 4)}
    }}
+  }}
+  Andx_KAT1SignalsComponent {I("signalvalues")} {{
   }}
   Andx_KAT1DoorComponent {I("doors")} {{
    m_aSignals {{

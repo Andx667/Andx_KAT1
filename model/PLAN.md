@@ -232,11 +232,14 @@ Tests for each: all types it is on, wreck, mirrors, distant views, Game Master e
 ## Server test (2026-12-27)
 Packed addon on a local dedicated server, one game client on the same computer, Game Master on Arland. A test helper outside the addon (`../kat1_testserver/addons/KAT1_NetTest`, never publish) acted as server and player and logged what both sides see. Final build, all passed:
 - Joining after the trucks were changed: command post, door, ladder, antennas, canvas colour and flap, flag, tape, coupled trailer are right at once.
-- Changes by the server and actions by the client arrive on both sides; roof hatch and cab doors move for others.
+- Changes by the server and actions by the client arrive on both sides; cab doors move for others.
+- Tailgate and roof hatch while the client sits at the wheel: same movement on both sides, measured on the bones (second round, after the fixes below). Speedometer needle follows the speed on both.
 - Client drives with the trailer up to 28 km/h, a soldier lays mines: gap at the coupling below 6 cm forward, up to 12 cm in reverse.
 - Winch between two trucks, with and without a driver. Cabin seat. Respawn at the command post, 6.8 m behind the truck. Destroyed command post burns out on both sides.
 
 Found there and fixed: nothing moved on clients (`EOnFrame`), the trailer was coupled only on the driver's machine and tore off, the winch crawled because the game brakes a standing car, a pulled truck rolled away afterwards.
+
+Second round, found with the Fennek and fixed in both mods: tailgate, side boards and roof hatch did not react at all while a player sat at the wheel, because the engine takes replicated signals from the driver's computer (now `Andx_KAT1SignalsComponent`). The roof hatch did not swivel but jumped by 90 degrees at the end, also in single player, because of the smoothing in its animation. The side boards use the same action as the tailgate, but were not tried on their own.
 
 Not tested: several players, bad connection, side boards, gun, lights and refuelling on a server, saved games, Conflict, consoles.
 

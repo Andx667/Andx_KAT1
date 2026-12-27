@@ -24,7 +24,7 @@ ProcAnimSignalResClass {
    name "Mul 3"
    tl -54 -153
    children {
-    4
+    2
    }
    inputs {
     ConnectionClass connection {
@@ -37,36 +37,18 @@ ProcAnimSignalResClass {
     }
    }
   }
-  IOPItemOpSmootherClass {
-   id 4
-   name "Smoother 4"
-   tl 119 -111
-   children {
-    2
-   }
-   inputs {
-    ConnectionClass connection {
-     id 3
-     port 0
-    }
-   }
-   "Fade In Time" 1
-   "Fade Out Time" 1
-   "Fade In Type" "S-curve"
-   "Fade Out Type" "S-curve"
-  }
  }
  Outputs {
   IOPItemOutputClass {
    id 2
    name "KAT1_HatchLift"
    tl 216 -7
-   input 4
+   input 3
   }
  }
  compiled IOPCompiledClass {
   visited {
-   133 5 11 135 6
+   133 5 11 6
   }
   ins {
    IOPCompiledIn {
@@ -83,12 +65,7 @@ ProcAnimSignalResClass {
   ops {
    IOPCompiledOp {
     data {
-     1 65539 4 65536 0 0 0
-    }
-   }
-   IOPCompiledOp {
-    data {
-     1 2 2 1 0
+     1 2 4 65536 0 0 0
     }
    }
   }
@@ -99,10 +76,7 @@ ProcAnimSignalResClass {
     }
    }
   }
-  processed 5
+  processed 4
   version 2
-  ops_reeval_list {
-   1
-  }
  }
 }
