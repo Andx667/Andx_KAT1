@@ -1,7 +1,7 @@
 """Write materials, import settings, animations and prefabs of the KAT1.
 
 Usage: python tools/build_addon.py      after model/export_kat1.py, whose manifest it reads
-Every ID is derived from the file path, so a rerun never changes one. Values marked "estimate" have no source yet, see docs/PLAN.md.
+Every ID is derived from the file path, so a rerun never changes one. Values marked "estimate" have no source yet, see model/PLAN.md.
 """
 import re
 import sys

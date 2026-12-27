@@ -1,0 +1,44 @@
+Der MAN KAT1 ist der hochgeländegängige Lkw der Bundeswehr. Diese Mod bringt drei davon: 5 t 4x4, 7 t 6x6 und 10 t 8x8.
+
+Diese Mod ist zu großen Teilen mit KI entstanden. Mehr dazu unten unter „Mit KI erstellt“.
+
+BRINGT EURE GRUPPE ANS ZIEL
+- Sitzbänke für 14 (5 t), 16 (7 t) oder 20 Soldaten (10 t)
+- Bordwand hinten zum Öffnen, mit ausklappbaren Tritten
+- 5 t und 7 t mit oder ohne Plane
+
+VERTEIDIGT EUCH
+- MG3 auf einem Drehkranz über der Dachluke, rundum schwenkbar
+
+EIN FAHRERHAUS, DAS FUNKTIONIERT
+- Livebild in den Spiegeln
+- Tacho, Tankanzeige und Warnleuchten zeigen, was der Lkw macht
+- Tarnlicht mit beleuchtetem Leitkreuz am Heck für Nachtfahrten in der Kolonne
+- Dachluke zum Öffnen und Schließen
+
+VERSIONEN
+- 5 t und 7 t: offene Pritsche oder Plane, jeweils mit oder ohne MG3
+- 10 t: leere Pritsche oder Sitzbänke, jeweils mit oder ohne MG3
+Alle in Flecktarn.
+
+FÜR MISSIONSBAUER
+Die Lkw im World Editor platzieren, Ordner Prefabs/Vehicles/Wheeled/KAT1. Kennzeichen und taktisches Zeichen (Symbol, Größenordnung, Text) lassen sich für jeden Lkw einstellen: Komponente Andx_KAT1MarkingsComponent.
+
+BEKANNTE GRENZEN
+- Frühe Version. Bisher nur von einem einzelnen Spieler getestet, noch nicht auf einem Server
+- Noch nicht in der Liste des Game Masters
+- Kein Nachschub und keine Winde
+
+BENÖTIGTE MOD
+Bundeswehr Mod (etwa 4 GB).
+
+MIT KI ERSTELLT
+Der größte Teil dieser Mod stammt von einer KI, Claude von Anthropic: 3D-Modelle, Texturen, Skripte und Texte. Die Modelle hat sie nach Fotos der echten Fahrzeuge von Grund auf gebaut, ohne ein vorhandenes 3D-Modell zu verwenden. Andx hat die Arbeit geleitet, die Entscheidungen getroffen und im Spiel getestet.
+
+DANK AN DIE BUNDESWEHR MOD
+Vielen Dank an das Team von BWmod für seine Arbeit. Von der Bundeswehr Mod kommen die Fraktion und die Besatzung. Der KAT1 greift auf diese Teile zu und enthält keine Dateien daraus.
+
+QUELLEN
+Ein Projekt von Andx. Der Fahrzeugaufbau basiert auf der Beispielmod SampleMod_NewCar von Bohemia Interactive. Waffenfunktionen, Bewegungen der Besatzung, Geräusche und Effekte stammen aus Arma Reforger.
+
+Fanprojekt, nicht verbunden mit oder unterstützt von dem BWmod-Team, Bohemia Interactive, MAN, Rheinmetall oder der Bundeswehr.

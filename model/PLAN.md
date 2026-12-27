@@ -21,8 +21,9 @@
 8. [x] 7 t, type 452 (below)
 9. [x] 10 t flatbed, type 454 (below)
 10. [x] Features for all three types: blackout lights, wreck, dashboard lighting and warning lamps, roof hatch that opens (below)
-11. [ ] **Next:** test on a server, guide, Workshop texts
-12. [ ] Later: see "Ideas for later"
+11. [x] Guide in `docs`, Workshop texts, license
+12. [ ] **Next:** test on a server
+13. [ ] Later: see "Ideas for later"
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
 Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t-mil-gl/
