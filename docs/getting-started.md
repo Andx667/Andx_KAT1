@@ -20,6 +20,10 @@ The trucks need the **Bundeswehr Mod** (about 4 GB). The Workshop offers to down
 | Canvas | (canvas) | (canvas) | none, as on the real truck |
 | MG3 on the roof | (MG3), (canvas, MG3) | (MG3), (canvas, MG3) | (MG3), (troops, MG3) |
 | Empty flatbed | no | no | plain version and (MG3) |
+| Fuel tanker | no | no | (tanker), (tanker, MG3) |
+| Load of mines | no | (canvas, mines) | no |
+
+The [mine laying trailer](mine-layer.md) **MiV 85** is a vehicle of its own in the list.
 
 <div class="shots" markdown>
 
@@ -49,7 +53,8 @@ All of them wear Flecktarn.
 
 ## Get one into a mission
 
-For now the trucks are placed in the **World Editor**: the prefabs are in `Prefabs/Vehicles/Wheeled/KAT1`, named `KAT1_5t`, `KAT1_7t`, `KAT1_10t` and so on. They are not in the Game Master's list yet.
+- **Game Master:** all versions are in the list of vehicles. Search for `KAT1` or filter by the Bundeswehr's faction.
+- **World Editor:** the prefabs are in `Prefabs/Vehicles/Wheeled/KAT1`, named `KAT1_5t`, `KAT1_7t`, `KAT1_10t` and so on.
 
 ## Your first drive
 
@@ -63,6 +68,9 @@ All special functions work like doors: look at the part and use the action that 
 | --- | --- |
 | Cab doors | Get in, get out, open and close |
 | Rear corners of the bed | Open and close the tailgate |
+| Side boards | Open and close each one (versions without canvas) |
+| Front and rear, right side | Take the [winch](winch.md) hook |
+| Pump at the rear of the tanker | [Refuel](tanker.md) vehicles and canisters |
 | Tailgate | Climb into the bed, open the storage |
 | Roof hatch, from inside or outside | Open and close it (versions without MG3) |
 | Number plates | Tape them over, remove the tape |

@@ -27,8 +27,15 @@ class Truck:
 TRUCKS = [Truck("KAT1", "MAN KAT1 5 t", MAN["wheel"]["axles"], base="KAT1_Base", file="KAT1_5t", mass=9600, kw=188, torque=820, inertia=1.9, clutch=1800, spring=(210, 151), damper=((9500, 14000), (7500, 11000)), sway=(12000, 8000), share=(0.5, 0.5), plate=-3.53, length=8.6, fuel=45),
           Truck("KAT1_7t", "MAN KAT1 7 t", MAN["7t"]["axles"], base="KAT1_7t_Base", file="KAT1_7t", mass=11750, kw=235, torque=1080, inertia=2.2, clutch=2400, spring=(209, 113, 113), damper=((9500, 14000), (5600, 8200), (5600, 8200)), sway=(12000, 6000, 6000), share=(0.4, 0.3, 0.3), plate=-3.77, length=9.2, fuel=55),
           Truck("KAT1_10t", "MAN KAT1 10 t", MAN["10t"]["axles"], base="KAT1_10t_Base", file="KAT1_10t", mass=14200, kw=235, torque=1080, inertia=2.2, clutch=2400, spring=(144, 144, 115, 115), damper=((7150, 10500), (7150, 10500), (5700, 8400), (5700, 8400)), sway=(7000, 7000, 6000, 6000), share=(0.25,) * 4, plate=-5.718, length=10.7, fuel=72)]
+CLASS = {"KAT1": 15, "KAT1_7t": 20, "KAT1_10t": 25}      # load class for bridges, read from the photos
+HITCH = {"KAT1": -4.28, "KAT1_7t": -4.88, "KAT1_10t": -6.38}      # behind the pin of the coupling (Tow_Hook_Rear), where the eye of a trailer lies
 STEER = {"KAT1_10t": (33, 24)}      # degrees of the steered axles. 10 t: the second one turns less, so that both roll around the same point: its distance to the middle of the rear axles is 4.37 m against 6.30 m
 
+
+# ---------------------------------------------------------------- pictures for the Game Master, taken by model/game_pictures.py
+PREVIEWS = "UI/Textures/EditorPreviews/KAT1"
+for tif in sorted((ROOT / PREVIEWS).glob("*.tif")):
+    meta(f"{PREVIEWS}/{tif.stem}.edds", "TIFFResourceClass", f'   SourceFile "{tif.name}"')
 
 # ---------------------------------------------------------------- textures of model/make_textures.py
 COLOR = {"PC": "EAB5DE3219F9CBA8", "XBOX_ONE": "91D862F89991BFBE", "XBOX_SERIES": "5FEAED1642ECE679", "PS4": "12273E1A0928F0C4", "HEADLESS": "BEAF5CD0C438676E"}
@@ -65,7 +72,7 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Truck7", "Truck10", "Gear"):
+for s in ("Truck", "Truck7", "Truck10", "Trailer", "Gear"):
     MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), 0.2, 0.25, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
 CABIN = dict(DisableInteriorProbes=0, DisablePriorityProbes=0)      # lit by the probe of the cabin, needs BOXVOL_Cabin in the model
@@ -113,8 +120,10 @@ class Andx_KAT1SignTable
 	{{
 		s_mMaterials = new map<string, ResourceName>();
 """ + "".join(f"\t\ts_mMaterials.Insert(\"{k}\", {ref(p)});\n" for k, p in SIGN.items()) + "\t}\n}")
+MATERIAL.update({f"Load_Class_{c}": SIGN[f"Class_{c}"] for c in CLASS.values()})
+MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2)}, Placards=emat("Placards", BCRMap=tex("KAT1_Placards_BCR")))      # tanker
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
-XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck)", n)}
+XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load)", n)}
 MATERIAL.update({n: emat(n, folder="Lights/Data", Color=c, Emissive=e + " 0", EmissiveLV=lv, EmissiveAbsoluteLV=0, RoughnessScale=0.6) for n, c, e, lv in (("Glow_Cross", "0.58 0.58 0.56 1", "1 1 1", 0.5), ("Glow_Convoy", "0.42 0.012 0.01 1", "1 0.05 0.04", 2.5))})      # blackout lights
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
 LIGHTS = {n: model(n, "Lights") for n in MAN if "_Light_" in n}
@@ -127,6 +136,11 @@ TANK = 270      # litres
 MOVES.update({"HatchLift": ("v_hatch_lift", "Translate", 1, 0.085, 0.001), "HatchTurn": ("v_hatch", "Rotation", 1, 90, 0.001)})      # no smoothing: Andx_KAT1HatchComponent moves the signals. The open lid comes to rest on the roof
 MOVES.update({"Needle_Speed": ("v_needle_speed", "Rotation", 1, 2.25, 0.1), "Needle_Tank": ("v_needle_tank", "Rotation", 1, round(120 / TANK, 5), 1.5), "Needle_Oil": ("v_needle_oil", "Rotation", 1, 50, 60)})
 SIGNAL = {"Needle_Speed": "speed", "Needle_Tank": "fuel1", "Needle_Oil": "engineOn"}
+BOARDS = {b[2:].replace("board", "Board"): (b, "Rotation", 2, -180 if b[8] == "l" else 180, 1.2) for k in TRUCKS for b in k.body["bones"] if b.startswith("v_board_")}      # side boards, each with a signal of its own: KAT1_Board_l0, ...
+BOARD_PROC = {v[0]: proc(n, ref(animation(n, *v, XOB["10t_Body"])), [v[0]]) for n, v in BOARDS.items()}
+# trailer: support wheel down to the ground, plough and shares into it
+MIV_MOVES = {"Support": ("v_support", "Translate", 1, -0.28, 2.5), "Opener": ("v_opener", "Rotation", 0, -12, 1.5), "Plough": ("v_plough", "Rotation", 0, -22, 1.5)}
+MIV_PROCS = [proc(n, ref(animation(n, *v, XOB["MiV_Body"])), [v[0]]) for n, v in MIV_MOVES.items()]
 PAP = {n: animation(n, *v, XOB["Body"], "Tailgate" if n.startswith("Step") else None, SIGNAL.get(n)) for n, v in MOVES.items()}
 STEERING = '"{84561BB9FB6B180F}anims/proc/steering_wheel_placeholder.pap"'      # turns the wheel six times as far as the tyres
 SUSPENSION, ROLL = '"{FEFBB47B33FB500F}anims/proc/wheel_suspension.pap"', '"{21E337B6F88155D7}anims/proc/wheel.pap"'
@@ -136,10 +150,10 @@ PROCS += roll(2) + [proc(n, ref(PAP[n]), [v[0]]) for n, v in MOVES.items()]
 PROCS.append(proc("steering", STEERING, ["v_steering_wheel"]))
 
 
-def procs(axles):
+def procs(axles, boards):
     """10 t: the second axle steers as well"""
     second = [proc(s + "02", SUSPENSION, [f"v_wheel_{s}02", f"v_suspension_{s}02", f"v_rotator_{s}02"]) for s in "lr"]
-    return (PROCS[:2] + second + PROCS[4:] if axles == 4 else PROCS) + [p for i in range(3, axles + 1) for p in roll(i)]
+    return (PROCS[:2] + second + PROCS[4:] if axles == 4 else PROCS) + [p for i in range(3, axles + 1) for p in roll(i)] + [BOARD_PROC[b] for b in boards]
 
 
 # ---------------------------------------------------------------- parts
@@ -336,12 +350,65 @@ def cargo(key, bone, idle, seat, label):
 HATCH_AT = MAN["KAT1_Body"]["points"]["mount_slot"]
 
 
+# ---------------------------------------------------------------- winch: Rotzler 7000H/2-58, one cable end at the front, one at the rear. The hook is an entity of its own, the cable one stretched metre
+def winch_end(end, up=0):
+    x, y, z = TRUCK.body["points"]["winch_" + end]
+    return f"{x:.3f} {z + up:.3f} {y:.3f}"
+
+
+CABLE = prefab("KAT1_cable", "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  MeshObject {I("cablemesh")} {{
+   Object {ref(XOB["Cable"])}
+  }}
+  Hierarchy {I("cablehierarchy")} {{
+  }}
+ }}
+}}''')
+HOOK = prefab("KAT1_hook", "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  MeshObject {I("hookmesh")} {{
+   Object {ref(XOB["Hook"])}
+  }}
+  Hierarchy {I("hookhierarchy")} {{
+  }}
+  RplComponent {I("hookrpl")} {{
+  }}
+  ActionsManagerComponent {I("hookactions")} {{
+   ActionContexts {{
+    UserActionContext {I("ctxhook")} {{
+     ContextName "hook"
+     Position PointInfo {I("ctxposhook")} {{
+      Offset 0 0 0.2
+     }}
+     Radius 0.5
+     Omnidirectional 1
+    }}
+   }}
+   additionalActions {{
+    Andx_KAT1HookAction {I("hookaction")} {{
+     ParentContextList {{
+      "hook"
+     }}
+    }}
+   }}
+  }}
+  Andx_KAT1HookComponent {I("hookscript")} {{
+   m_sCablePrefab {ref(CABLE)}
+  }}
+ }}
+}}''')
+
+
 def contexts():
     return [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.55", 0.7, "0 90 0"),
                 context("door_l01_int", "v_door_l01", "0.1 0.1 -0.5", 0.35, "0 90 0"), context("door_r01_int", "v_door_r01", "-0.1 0.1 -0.5", 0.35, "0 -90 0"),
                 *(context(p, p, "0 0.15 0.1", 0.3) for p in ("driver_idle", "passenger_m_idle", "passenger_r_idle")),
                 context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12),
                 context("hatch", "v_body", f"0 {HATCH_AT[2] - 1:.3f} {HATCH_AT[1]}", 0.4), context("hatch_out", "v_body", f"0 {HATCH_AT[2] - 0.75:.3f} {HATCH_AT[1]}", 0.5),
+                *(context("winch_" + e, "v_body", winch_end(e, -1), 0.35) for e in ("front", "rear")), context("winch_cab", "v_body", "0.1 0.9 3.33", 0.1),
                 context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", f"-0.98 -0.175 {TRUCK.plate}", 0.35, "0 180 0"),
                 *(context("tailgate_" + s, "v_body", f"{x} 0.62 {TRUCK.body['bones']['v_tailgate'][1]}", 0.35) for s, x in (("l", -1.1), ("r", 1.1)))]
 
@@ -371,7 +438,16 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  }}
  Duration 5
  m_bTape {on}
-}}''' for on in (1, 0))]
+}}''' for on in (1, 0)), *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
+ ParentContextList {{
+  "winch_{e}"
+ }}
+ m_bRear {int(e == "rear")}
+}}''' for e in ("front", "rear")), f'''Andx_KAT1WinchPullAction {I("actpull")} {{
+ ParentContextList {{
+  "winch_front" "winch_rear" "winch_cab"
+ }}
+}}''']
 
 # ---------------------------------------------------------------- benches in the bed: seats as in the game's Ural 4320, people climb in and out at the tailgate
 def troops(key): return sorted((p[len("passenger_"):-len("_idle")] for p in MAN[key + "_Benches"]["points"] if p.endswith("_idle")), key=lambda s: (s[0], int(s[1:])))
@@ -780,13 +856,23 @@ def base():
   }}
   CarProcAnimComponent "{{A201E6A6F82F2CDA}}" {{
    Parameters {{
-{indent(nl.join(procs(axles)), 4)}
+{indent(nl.join(procs(axles, [b for b in TRUCK.body["bones"] if b in BOARD_PROC])), 4)}
    }}
   }}
   Andx_KAT1MarkingsComponent {I("markings")} {{
    m_sTape {ref(TAPED)}
+   m_eLoadClass {CLASS[TRUCK.key]}
+   m_sLoadClassSlot "Load_Class_{CLASS[TRUCK.key]}"
   }}
   Andx_KAT1HatchComponent {I("hatchmoves")} {{
+  }}
+  Andx_KAT1WinchComponent {I("winch")} {{
+   m_sHookPrefab {ref(HOOK)}
+   m_vFrontEnd {winch_end("front")}
+   m_vRearEnd {winch_end("rear")}
+  }}
+  Andx_KAT1HitchComponent {I("hitch")} {{
+   m_vPosition 0 1.08 {HITCH[TRUCK.key]}
   }}
   Andx_KAT1WarningLampsComponent {I("warninglamps")} {{
    m_iBrightness {WARNING}
@@ -1131,36 +1217,432 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
 }}''')
 
 
+# ---------------------------------------------------------------- mine laying trailer MiV 85 (model/miv.py). The game's truck base crashes without a driver's seat, so it is there but has no way in, and Andx_KAT1TrailerComponent locks it
+MIV = Truck("KAT1_MiV", "MiV 85", [0]); TRUCK = MIV; MIV_LAMPS = ("Indicator_RL", "Indicator_RR", "Rear_L", "Rear_R")
+MINE = prefab("KAT1_mine_AT", "Weapons", f'''GenericEntity : "{{3BF82FD68BBC845C}}Prefabs/Weapons/Explosives/Mine_M15AT/Mine_M15AT_base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{5968D9C73C08706E}}" {{
+   Object {ref(XOB["MiV_Mine"])}
+  }}
+  SCR_MineInventoryItemComponent "{{59E4E694B93DC656}}" {{
+   Attributes SCR_ItemAttributeCollection "{{5A10B8E3F1D55606}}" {{
+    ItemDisplayName WeaponUIInfo "{{5A10B8E3F31D239B}}" {{
+     Name "Anti-tank mine"
+     Description "Simple stand-in for the DM31. Armed ten seconds after the MiV 85 has laid it"
+    }}
+    ItemPhysAttributes ItemPhysicalAttributes "{{5A10B8E3E50A16D2}}" {{
+     Weight 7.5
+    }}
+   }}
+  }}
+  SCR_MineWeaponComponent "{{59F2DC2C202D1AFB}}" {{
+   UIInfo GrenadeUIInfo "{{5CDCD73FE938D67D}}" {{
+    Name "Anti-tank mine"
+    Description "Simple stand-in for the DM31"
+   }}
+  }}
+ }}
+}}''')      # an own model in the game's mine; weight estimated. No ArmingTime: with one the game never sets it off, so the mine layer waits before it arms
+MINE_LOAD = prefab("KAT1_MiV_load", "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  MeshObject {I("minesmesh")} {{
+   Object {ref(XOB["MiV_Load"])}
+  }}
+  RigidBody {I("minesbody")} {{
+   ModelGeometry 1
+   Static 0
+  }}
+  Hierarchy {I("mineshierarchy")} {{
+  }}
+{part()} }}
+}}''')
+MINES = f'''  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
+   MultiSlots {{
+    MultiSlotConfiguration {I("mines")} {{
+     SlotTemplate InventoryStorageSlot AT_Mine {{
+      Prefab {ref(MINE)}
+     }}
+     NumSlots 72
+    }}
+   }}
+  }}
+'''      # as many as the four cages show
+
+
+def miv_axle(i, radius, mass, spring, damper, travel, brake):
+    n = i + 1
+    return f'''Axle "{{{AXLE_IDS[i]}}}" {{
+ TorqueShare 0.5
+ HasHandbrake {int(not i)}
+ Differential Differential Diff_0{n} {{
+  Parent "Diff_Centre"
+  Type LSD
+  Ratio 1
+  Strength 0
+  Output0 "Wheel_L0{n}"
+  Output1 "Wheel_R0{n}"
+ }}
+ Steering Steering {I(f"mivsteering{i}")} : "{("{2D65BD5AB26950B0}", "{68D2AC912EAFE640}")[i]}{CORE}Configs/Steering/{("Steering_NonSteeringAxle", "Steering_Hydraulic_Truck")[i]}.conf" {{
+ }}
+ Suspension Suspension {I(f"mivsusp{i}")} {{
+  MaxSteeringAngle 0
+  SpringRate {spring}
+  CompressionDamper {damper[0]}
+  RelaxationDamper {damper[1]}
+  MaxTravelUp {travel[0]}
+  MaxTravelDown {travel[1]}
+ }}
+ Wheel Wheel {I(f"mivwhl{i}")} {{
+  Parent "Diff_0{n}"
+  Radius {radius}
+  Mass {mass}
+  BrakeTorque {brake}
+ }}
+ Tyre Tyre {I(f"mivtyre{i}")} : "{{753E4702500A4043}}{CORE}Configs/VehicleSimulationTire_Truck_Offroad.conf" {{
+ }}
+ Swaybar Swaybar {I(f"mivsway{i}")} {{
+  Stiffness {(12000, 0)[i]}
+ }}
+ WheelPositions {{
+  WheelPosition Wheel_L0{n} {{
+   PivotID "v_wheel_l0{n}"
+  }}
+  WheelPosition Wheel_R0{n} {{
+   PivotID "v_wheel_r0{n}"
+  }}
+ }}
+}}'''
+
+
+def desk_action(cls, order):
+    return f'''{cls} {I("act" + cls)} {{
+ ParentContextList {{
+  "desk"
+ }}
+ "Sort Priority" {order}
+}}'''
+
+
+miv_lights = [light("miv" + k + s, (REAR, BRAKE, HAZARD[s])[i], ("Rear_", "Rear_", "Indicator_R")[i] + s, "0 180 0") for s in "LR" for i, k in enumerate(("rear", "brake", "ind"))]
+miv_surfaces = [f"SCR_EmissiveLightSurfaceSlot Light_{n} {{\n Prefab {ref(SURFACE[MIV.part('Light_' + n)])}\n RegisterDamage 1\n LightType {82 if n[0] == 'R' else 256}" + (f"\n LightSide {int(n[-1] == 'R')}" if n[0] == "I" else "") + f"\n EmissiveOnMultiplier {30 if n[0] == 'R' else 15}\n}}" for n in MIV_LAMPS]
+eye, drop = MAN["miv"]["eye"], MAN["miv"]["drop"]
+# 2.9 t from the source. The share of the drawbar and with it the load of the support wheel follow from the centre of mass (estimate)
+TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Wheeled_Truck_Base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{51DAA09FEFBFC0E7}}" {{
+   Object {ref(XOB["MiV_Body"])}
+  }}
+  RigidBody "{{51DAA09FECF52BBF}}" {{
+   Mass 2900
+  }}
+  BaseLightManagerComponent "{{51E210F17D2534F7}}" {{
+   LightSlots {{
+{indent(nl.join(miv_lights), 4)}
+   }}
+   EmissiveSurfaceSlots {{
+{indent(nl.join(miv_surfaces), 4)}
+   }}
+  }}
+  SCR_BaseCompartmentManagerComponent "{{20FB66C5DCB8DF72}}" {{
+   DoorInfoList {{
+    CompartmentDoorInfo {I("mivdoor")} {{
+     AnimDoorIndex 2
+     ContextName "PassengerR"
+     EntryPositionInfo PointInfo {I("miventry")} {{
+      PivotID "operator_getin"
+     }}
+     ExitPositionInfo PointInfo {I("mivexit")} {{
+      PivotID "operator_getin"
+     }}
+     ExitTeleportPositionInfo PointInfo {I("mivexittele")} {{
+      PivotID "operator_getin"
+     }}
+     GetInAligningTeleport 1
+     FakeDoor 1
+     AccessibilitySettings CompartmentAccessibilityContext {I("mivaccess")} {{
+      BBHalfExtents 0.3 0.5 0.005
+      TraceOffset 0 1 0
+     }}
+    }}
+   }}
+   CompartmentSlots {{
+    CargoCompartmentSlot Operator : "{{37948103A66BDE7B}}Prefabs/Vehicles/Wheeled/Ural4320/CargoCompartment_Ural4320.conf" {{
+{indent(seat_actions(CARGO_IDS, "operator", "operator_out", "operator"), 5)}
+     PassengerPositionInfo EntitySlotInfo "{{699366C6D607AD06}}" {{
+      PivotID "operator_idle"
+     }}
+     SeatType {POSES["r"][0]}
+     DoorInfoList {{
+      0
+     }}
+     UIInfo SCR_ActionUIInfo "{{50870A10CE897250}}" {{
+      Name "Mine layer operator"
+     }}
+     ContextName "operator"
+{indent(occupant("operator"), 5)}
+    }}
+   }}
+  }}
+  SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
+   m_UIInfo SCR_EditableVehicleUIInfo "{{5298E609432D192D}}" {{
+    Name "MiV 85 mine laying trailer"
+    Icon "{{9EBE212C91B36BBE}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck.edds"
+    m_Image {ref(f"{PREVIEWS}/KAT1_MiV_85.edds")}
+    m_sFaction "{FACTION}"
+    m_aAuthoredLabels + {{
+     VEHICLE_TRUCK CONTENT_MODDED
+    }}
+    m_aAutoLabels {{
+     FACTION_BWAR SIZE_S
+    }}
+    m_aOccupantFillCompartmentTypes {{
+     CARGO
+    }}
+   }}
+  }}
+  SCR_VehicleFactionAffiliationComponent "{{5882CBD9AC741CEC}}" {{
+   "faction affiliation" "{FACTION}"
+  }}
+  SCR_WheeledDamageManagerComponent "{{141326E9FD94FE40}}" {{
+   "Additional hit zones" {{
+    SCR_FlammableHitZone Hull {{
+     MaxHealth 2000
+     m_pDestructionHandler SCR_DestructionBaseHandler {I("mivdestruction")} {{
+      m_sWreckModel {ref(XOB["MiV_Wreck"])}
+      m_iWreckDelay 1
+     }}
+    }}
+   }}
+  }}
+  VehicleWheeledSimulation "{{731B26FCA2F19855}}" {{
+   Simulation Wheeled "{{4D8B26DEA5F25978}}" {{
+    Differentials {{
+     Differential Diff_Centre {{
+      Parent "Gearbox"
+      Type LSD
+      Ratio 1
+      Strength 0
+      Output0 "Diff_01"
+      Output1 "Diff_02"
+     }}
+    }}
+    Gearbox Gearbox Gearbox {{
+     Output "Diff_Centre"
+    }}
+    Axles {{
+{indent(miv_axle(0, RADIUS, 190, 100, (5000, 7500), (0.18, 0.12), 9000), 5)}
+{indent(miv_axle(1, MAN["miv"]["skid"], 10, 18, (1200, 1500), (0.12, 0.05), 0), 5)}
+    }}
+    TyreModel Pacejka2002 {I("mivpacejka")} : "{{3A2522678B881097}}{CORE}Configs/Pacejka/Pacejka2002_Truck_80s.conf" {{
+     NominalLoad 12500
+     NominalRadius {RADIUS}
+    }}
+   }}
+  }}
+  BaseVehicleNodeComponent "{{20FB66C5B2237133}}" {{
+   components {{
+    SCR_CarControllerComponent "{{20FB66C5BC92275B}}" {{
+    }}
+   }}
+  }}
+  CarProcAnimComponent "{{A201E6A6F82F2CDA}}" {{
+   Parameters {{
+{indent(nl.join(roll(1) + MIV_PROCS), 4)}
+   }}
+  }}
+  VehicleAnimationComponent "{{50B803EAA459B0AF}}" {{
+   AnimInjection AnimationAttachmentInfo "{{50B803EA8AD25BC8}}" {{
+    AnimGraph "{{509522ED511E9EFE}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
+    AnimInstance "{{D8F84469B3F2854B}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL_player.asi"
+   }}
+  }}
+  Andx_KAT1MarkingsComponent {I("markings")} {{
+   m_sTape {ref(TAPED)}
+  }}
+  Andx_KAT1TrailerComponent {I("trailer")} {{
+   m_vEye {eye[0]} {eye[2]} {eye[1]}
+  }}
+  Andx_KAT1MineLayerComponent {I("minelayer")} {{
+   m_vDrop {drop[0]} {drop[2]} {drop[1]}
+   m_aSpacings {{
+    4 6 8
+   }}
+  }}
+  SlotManagerComponent "{{55BCE45E438E4CFF}}" {{
+   Slots {{
+{indent(nl.join(wheel(s, 1) for s in "LR"), 4)}
+   }}
+  }}
+  ActionsManagerComponent "{{C97BE5489221AE18}}" {{
+   ActionContexts {{
+{indent(nl.join([context("drawbar", "eye", "0 0.1 -0.7", 0.9), context("operator", "operator_idle", "0 0.05 0", 0.5), context("operator_out", "operator_idle", "0 0 0.3", 0.3), context("desk", "desk", "0 0 0", 0.35)]), 4)}
+   }}
+   additionalActions {{
+    Andx_KAT1CoupleAction {I("actcouple")} {{
+     ParentContextList {{
+      "drawbar"
+     }}
+     Duration 2
+    }}
+{indent(nl.join(desk_action(c, i) for i, c in enumerate(("Andx_KAT1LayMinesAction", "Andx_KAT1BuryMinesAction", "Andx_KAT1MineSpacingAction"))), 4)}
+   }}
+   AllowCrossHierarchy 1
+  }}
+ }}
+}}''')
+
+
 # ---------------------------------------------------------------- versions
-def variant(truck, canvas=False, gun=False, troops=False):
+def tank_unit():
+    """tank and pump of the 10 t tanker: two tanks of 2300 l. Refuelling, gauge and hit zone are those of the game's tankers"""
+    points = MAN["KAT1_10t_Tank"]["points"]; at = lambda n, y=0: f"{points[n][0]} {points[n][2]:.3f} {points[n][1] + y:.3f}"; info = lambda k: f'''UIInfo SCR_ActionContextUIInfo {I("ctxinfo" + k)} : "{{7CD00B230573CAC6}}{CORE}Configs/Actions/ActionUIInfo/SCR_ActionContextUIInfo.conf" {{
+     }}'''
+    middle = round(points["pump"][1] + 1, 2)
+    return prefab("KAT1_10t_tank", "VehParts", f'''GenericEntity : "{{6B0F3D4B5193FD07}}{CORE}Vehicle_Fuel_Tank_Base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{4B42E716914465B9}}" {{
+   Object {ref(XOB["10t_Tank"])}
+  }}
+{part(XOB["10t_Tank_Wreck"])}  SCR_DamageManagerComponent "{{3EBB276D48AFFF41}}" {{
+   "Additional hit zones" {{
+    SCR_FuelHitZone FuelCargo {{
+     AreaOverride 5
+     m_SecondaryExplosionPoint PointInfo {I("tankblast")} {{
+      PivotID "COM_FuelTank"
+     }}
+    }}
+   }}
+  }}
+  SCR_FuelManagerComponent "{{5624AEE53C44BEBA}}" {{
+   FuelNodes {{
+    SCR_FuelNode "{{5624AEE534FA6946}}" {{
+     MaxFuel 4600
+     FuelCapPosition EntitySlotInfo {I("tankcap")} {{
+      PivotID "fuel_cap"
+     }}
+     m_fInitialFuelTankState 920
+    }}
+   }}
+  }}
+  SCR_FuelSupportStationComponent "{{5E1CF6319D27700F}}" {{
+   m_fRange 9
+   m_vOffset 0 0 {middle}
+  }}
+  ActionsManagerComponent "{{5104C985875F00FA}}" {{
+   ActionContexts {{
+    UserActionContext {I("ctxpump")} {{
+     {info("pump")}
+     ContextName "supportStation_fuel"
+     Position PointInfo {I("ctxpospump")} {{
+      Offset {at("pump", -0.15)}
+      Angles 0 -180 0
+     }}
+     Radius 0.6
+    }}
+   }}
+   additionalActions {{
+    SCR_CheckFuelAction "{{5B2CA5DC42BE3EB2}}" {{
+     ParentContextList {{
+      "supportStation_fuel"
+     }}
+     m_sActionSoundEffectEventName "SOUND_VEHICLE_CHECK_FUEL"
+     m_sActionSoundEffectFile "{{9DD9C6279F4489B4}}Sounds/SupportStations/SupportStations_Vehicles.acp"
+    }}
+   }}
+  }}
+ }}
+ {{
+  GenericEntity {{
+   ID "{guid("tankrange")}"
+   components {{
+    SCR_EditableEntityVehicleCompartmentVisibilityChildComponent {I("tankrange1")} {{
+     m_State 96
+    }}
+    SCR_EditableEntityVisibilityChildComponent {I("tankrange2")} {{
+     Enabled 0
+     m_State 96
+    }}
+    SCR_SupportStationAreaMeshComponent {I("tankrange3")} {{
+     m_vResolution 48
+     m_bStretchMaterial 1
+     m_Material "{{0A8FAD171DB3DC49}}Assets/Editor/VirtualArea/VirtualArea_01_Focused.emat"
+     m_bHideInWorkbench 1
+     m_fRadius 9
+    }}
+    RplComponent {I("tankrange4")} {{
+    }}
+    Hierarchy {I("tankrange5")} {{
+    }}
+   }}
+   coords 0 0 {middle}
+  }}
+ }}
+}}''')
+
+
+TANK_UNIT = tank_unit()
+
+
+def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
-    more = ["canvas"] * canvas + ["troops"] * troops + ["MG3"] * gun; empty = len(truck.axles) == 4 and not troops; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})" if more else "")
+    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["MG3"] * gun; empty = len(truck.axles) == 4 and not troops or mines; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})" if more else "")
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
-    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT)] * tanker
+    if mines:
+        slots += [slot("RegisteringComponentSlotInfo", "Cargo", None), f'''EntitySlotInfo Load {{
+ PivotID "v_root"
+ Offset 0 1.58 0.6
+ MergePhysics 1
+ DisablePhysicsInteraction 1
+ Prefab {ref(MINE_LOAD)}
+}}''']
+    places, acts = [context("load", "v_body", f"0 0.62 {truck.body['bones']['v_tailgate'][1]}", 1.1, "0 180 0")] * empty, [storage("load")] * empty      # with benches that action is part of them
+    for b in [] if canvas else [b for b in truck.body["bones"] if b in BOARD_PROC]:      # the canvas is lashed to the boards
+        places.append(context(b[2:], b, "0 0.25 0", 0.55)); acts.append(f'''Andx_KAT1SignalAction {I("act" + b)} {{
+ ParentContextList {{
+  "{b[2:]}"
+ }}
+ m_sSignalName "KAT1_{b[2:].replace("board", "Board")}"
+ m_sTextOn "Open side board"
+ m_sTextOff "Close side board"
+}}''')
     load = f'''  ActionsManagerComponent "{{C97BE5489221AE18}}" {{
    ActionContexts {{
-{indent(context("load", "v_body", f"0 0.62 {truck.body['bones']['v_tailgate'][1]}", 1.1, "0 180 0"), 4)}
+{indent(nl.join(places), 4)}
    }}
    additionalActions {{
-{indent(storage("load"), 4)}
+{indent(nl.join(acts), 4)}
    }}
   }}
-''' if empty else ""      # with benches that action is part of them
+''' if acts else ""
     middle = "" if gun else f'''  SCR_BaseCompartmentManagerComponent "{{20FB66C5DCB8DF72}}" {{
    CompartmentSlots {{
 {indent(cargo("Passenger_m01", "r01", "passenger_m_idle", 4, "Passenger, middle"), 4)}
    }}
   }}
 '''
-    armed = '''
-    m_aAuthoredLabels + {
-     TRAIT_ARMED
-    }
+    traits = ["TRAIT_REFUELING"] * tanker + ["TRAIT_ARMED"] * gun
+    armed = (f'''
+    m_aAuthoredLabels + {{
+     {" ".join(traits)}
+    }}''' if traits else "") + ('''
     m_aOccupantFillCompartmentTypes {
      PILOT TURRET CARGO
-    }''' if gun else ""
+    }''' if gun else "")
+    heavy = f'''  RigidBody "{{51DAA09FECF52BBF}}" {{
+   Mass {truck.mass + 3000}
+  }}
+''' if tanker else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel; the game does not change the mass with the contents
+    fuel_icon = f'''
+    Description "#AR-EditableEntity_SupportStationSystem_Fuel_Description"
+    Icon "{{23EE5CFFB9D43382}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Fuel.edds"
+    IconSetName ""''' if tanker else ""
     belts = f'''  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
    MultiSlots {{
     MultiSlotConfiguration {I("belts")} {{
@@ -1171,7 +1653,7 @@ def variant(truck, canvas=False, gun=False, troops=False):
     }}
    }}
   }}
-''' if gun else ""      # with the other load, as the ammunition of the game's armed cars
+''' if gun else MINES if mines else ""      # with the other load, as the ammunition of the game's armed cars
     slots_ = belts + f'''  SlotManagerComponent "{{55BCE45E438E4CFF}}" {{
    Slots {{
 {indent(nl.join(slots), 4)}
@@ -1181,16 +1663,43 @@ def variant(truck, canvas=False, gun=False, troops=False):
     return prefab(name, "", f'''Vehicle : {ref(BASE[truck.key])} {{
  ID "@ID@"
  components {{
-{middle}  SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
+{heavy}{middle}  SCR_EditableVehicleComponent "{{50DEB7C26B5EB312}}" {{
    m_UIInfo SCR_EditableVehicleUIInfo "{{5298E609432D192D}}" {{
-    Name "{title}"{armed}
+    Name "{title}"{fuel_icon}
+    m_Image {ref(f"{PREVIEWS}/{name}.edds")}{armed}
    }}
   }}
-{load}{slots_} }}
+{load}{slots_} }}{nl + ' m_eVehicleType FUEL_TRUCK' if tanker else ''}
 }}''')
 
 
-VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True)) if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
+VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True)) + ((True, False, False, False, True),) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
+
+# ---------------------------------------------------------------- Game Master: it only offers what its edit mode lists, so our list is added to the game's prefab (same path and ID = change)
+REG = "Configs/Editor/PlaceableEntities/KAT1_Vehicles.conf"
+write(REG, f'''SCR_PlaceableEntitiesRegistry {{
+ m_sAddon "Andx_KAT1"
+ m_sSourceDirectory "{{F9291FCE0C1F7605}}Prefabs/Vehicles"
+ m_bExposed 1
+ m_Prefabs {{
+  {" ".join(ref(v) for v in VARIANTS + [TRAILER])}
+ }}
+}}''')
+meta(REG, "CONFResourceClass")
+MODE = "Prefabs/Editor/Modes/EditorModeEdit.et"
+write(MODE, f'''SCR_EditorModeEntity : "{{E56F54E533ACE527}}Prefabs/Editor/Modes/EditorModeBase.et" {{
+ ID "54F0A77282A3AA3B"
+ components {{
+  SCR_PlacingEditorComponent "{{5145484399BAA2E7}}" {{
+   m_Registries {{
+    SCR_PlaceableEntitiesRegistry {I("gamemaster")} : {ref(REG)} {{
+    }}
+   }}
+  }}
+ }}
+}}''')
+meta(MODE, "EntityTemplateResourceClass")
+(ROOT / (MODE + ".meta")).write_text((ROOT / (MODE + ".meta")).read_text(encoding="utf-8").replace(guid(MODE), "59EF8ECAE1DCD417"), encoding="utf-8", newline="\n")
 
 # ---------------------------------------------------------------- saved games: one more line in the game's list for cars (same path and ID = change). Vehicles without this component skip it
 SAVE = "Configs/Systems/Persistence/Configuration/Vehicle/Car.conf"

@@ -11,15 +11,8 @@ MetaFileClass {
      AssignedMaterial "{294D6013ED24DA03}Assets/Vehicles/Wheeled/KAT1/Data/Mirror.emat"
     }
    }
-   MeshParams {
-    MeshParam KAT1_Mirror_R {
-    }
-   }
    Common TXOCommonClass "{4EDF4C8A60A1212C}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
-   ApplicationVendor "Blender Foundation"
-   ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{F72FEB8813E67960}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {

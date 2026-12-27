@@ -44,13 +44,14 @@ def latches(name, places):
 
 # ---- boards: eyes for the ropes above, for loads below, latches at both ends, hinges
 for s in (-1, 1):
-    n = 'L' if s < 0 else 'R'; up, low, lat, hin, pins = [], [], [], [], []; d = (s, 0, 0)
+    n = 'L' if s < 0 else 'R'; hin, pins = [], []; d = (s, 0, 0)
     for i in range(T['panels']):
         a = BF - .06 - i * L; y0, y1 = a - L + .05, a - .03; W = y1 - y0
-        up += [((s * 1.214, y0 + W * (k + .5) / 7, 2.02), (0, 1, 0), d) for k in range(7)]; low += [((s * 1.214, y0 + W * (k + .5) / 7, 1.70), (0, 1, 0), d) for k in range(1, 6)]
-        lat += [((s * 1.214, y0 + .075, 1.71), (0, 1, 0), d), ((s * 1.214, y1 - .075, 1.71), (0, -1, 0), d)]
+        up = [((s * 1.214, y0 + W * (k + .5) / 7, 2.02), (0, 1, 0), d) for k in range(7)]; low = [((s * 1.214, y0 + W * (k + .5) / 7, 1.70), (0, 1, 0), d) for k in range(1, 6)]
+        lat = [((s * 1.214, y0 + .075, 1.71), (0, 1, 0), d), ((s * 1.214, y1 - .075, 1.71), (0, -1, 0), d)]
         for k in (.12, .5, .88): y = y0 + W * k; hin += [((s * 1.236, s * 1.262), (y - .012, y + .075), (1.455, 1.468)), ((s * 1.236, s * 1.272), (y - .012, y - .004), (1.455, 1.505)), ((s * 1.236, s * 1.272), (y + .067, y + .075), (1.455, 1.505))]; pins.append([(s * 1.257, y - .055, 1.490), (s * 1.257, y + .085, 1.490)])
-    eyes('Board_Eyes_' + n, up + low); latches('Board_Latches_' + n, lat); boxes('Board_Hinge_Forks_' + n, hin, GREEN, .1); wires('Board_Hinge_Pins_' + n, pins, .014, n=8)
+        eyes(f'Board_Eyes_{n}{i}', up + low); latches(f'Board_Latches_{n}{i}', lat)      # one mesh per board, which moves on its own
+    boxes('Board_Hinge_Forks_' + n, hin, GREEN, .1); wires('Board_Hinge_Pins_' + n, pins, .014, n=8)
 YG = BR - .017; eyes('Gate_Hooks', [((x, YG, 1.68), (1, 0, 0), (0, -1, 0)) for x in (-.80, -.62, -.21, 0, .21, .62, .80)]); latches('Gate_Latches', [((s * 1.08, YG, 1.70), (-s, 0, 0), (0, -1, 0)) for s in (-1, 1)])
 # ---- roof: lid of the hatch, grille, louvres, torsion bar of the engine lid with its levers (5104, 5105, 5107, 5124)
 G0, G1 = F - .16, F + .20

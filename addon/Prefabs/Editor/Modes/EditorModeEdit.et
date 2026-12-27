@@ -1,0 +1,11 @@
+SCR_EditorModeEntity : "{E56F54E533ACE527}Prefabs/Editor/Modes/EditorModeBase.et" {
+ ID "54F0A77282A3AA3B"
+ components {
+  SCR_PlacingEditorComponent "{5145484399BAA2E7}" {
+   m_Registries {
+    SCR_PlaceableEntitiesRegistry "{DC3126FE9D28F42A}" : "{306BF9FC9A1287AA}Configs/Editor/PlaceableEntities/KAT1_Vehicles.conf" {
+    }
+   }
+  }
+ }
+}

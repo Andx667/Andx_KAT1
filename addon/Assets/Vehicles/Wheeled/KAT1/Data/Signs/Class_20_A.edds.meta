@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{9D1C5DE2A28C6B92}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_20_A.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "Class_20_A.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

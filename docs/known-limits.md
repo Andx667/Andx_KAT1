@@ -4,7 +4,7 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 
 ## Not tested
 
-- Several players on a server: doors, tailgate, gun, tape and lights
+- Several players on a server: doors, boards, gun, tape, lights, winch and trailer
 - Consoles (Xbox, PlayStation)
 - Saved games
 - Damage by real weapons, shot-out wheels
@@ -14,9 +14,8 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 
 | Feature | Reason |
 | --- | --- |
-| Trucks in the Game Master's list | Not set up yet |
 | Supplies | Left out on purpose for now |
-| Winch | The real type 461 has one. Maybe later |
+| Orange beacon | No photo shows one on a KAT1 |
 | Reversing lamp | Not found on any photo |
 | Air pressure on the gauge | The game has no value for it |
 
@@ -29,10 +28,17 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 - The driver sits and moves like the one of the game's Ural 4320.
 - The brake lights come on during blackout too.
 - The canvas is plain olive.
+- The side boards open only on trucks without canvas, because the canvas is tied to them.
+- The winch cable is a straight line. It does not bend around trees or corners.
+- The trailer is pulled to the coupling by itself when you couple it. Its drawbar does not bend.
+- Truck and trailer do not collide with each other. Instead the trailer stops turning at 50 degrees.
+- Mines leave the trailer without being seen on the chute, and the cages in the truck stay full to look at.
+- A buried mine keeps its top just above the ground, or no wheel would touch it.
+- The hoses of the tanker stay on their reels. Refuelling works as with the game's tankers.
 
 ## Estimated values
 
-No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t.
+No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t, winding speed of the winch, weight of the tank unit, centre of mass of the trailer, distance between the mines.
 
 ## Report a problem
 

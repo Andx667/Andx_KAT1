@@ -4,8 +4,15 @@
 - Name `Andx_KAT1`, title "Andx' MAN KAT1". The Bundeswehr Mod is required (faction, crew).
 - Order: 5 t, then 7 t, then 10 t. All share the cab.
 - First release: flatbed with and without canvas, troop seats, MG3 on the roof ring, plates and signs, Flecktarn. No supplies.
-- Winch: not now, an optional addition for later. Realistic only as type 461.
-- The tanker is out of service (lack of ABS, see source): only as an older version, if at all.
+
+### Decisions for the second round (2026-12-27, answers of Andx)
+- **Side boards** open one by one, only on open flatbeds: plain bed and tanker. Later special versions build on the flatbed.
+- **Winch** on every type that really has one.
+- **Load class number** on every truck: 15 (5 t, photo 8327), 20 (7 t, 2320), 25 (10 t, 2681).
+- **Orange beacon:** left out. Wanted on every truck, but only with a good photo. None of the 1,255 pictures in `refs/mns` seen so far and no web search showed one on a KAT1; shops only sell pole mounts "for MAN KAT".
+- **Tanker:** 10 t with two tanks after `refs/mns` 10to 1. The real one is out of service.
+- **MiV 85:** a trailer that works. Every KAT1 can tow it; mines are carried in the truck and fed into the trailer. One soldier on the trailer is enough. The mine is a simple stand-in of our own, to be replaced by one of another mod. If towing cannot be made to work, the trailer becomes a prop.
+- First release when this list is done, by Andx. The server test comes later.
 
 ## Steps
 1. [x] References and measurements
@@ -15,15 +22,19 @@
 5. [x] Detailed outside and surfaces with Flecktarn (below)
 6. [x] Corrections of the outside after `refs/mns` (below)
 7. [x] Functions: MG3, number plates with tape, tactical signs (below)
-   - Later, optional: winch (type 461)
    - [x] Working mirrors (2026-12-27, also in the Fennek): live picture in both side mirrors and the kerb mirror, only for a player in the cab who looks their way. Two mirrors at once cost about 5 to 8 % of the frame rate (Workbench, Arland, by day). Tested on the 5 t by day and night, 7 t (as passenger, and as a wreck) and 10 t (by day), one player
    - [x] Steering wheel moved to the hands of the crew pose, column 25 degrees instead of 20
 8. [x] 7 t, type 452 (below)
 9. [x] 10 t flatbed, type 454 (below)
 10. [x] Features for all three types: blackout lights, wreck, dashboard lighting and warning lamps, roof hatch that opens (below)
 11. [x] Guide in `docs`, Workshop texts, license
-12. [ ] **Next:** test on a server
-13. [ ] Later: see "Ideas for later"
+12. [x] Game Master list with preview pictures
+13. [x] Truck: load class number, folding side boards, winch (below)
+14. [x] Tanker 10 t (below)
+15. [x] Trailer trial: a 5 t on a ball joint behind the 10 t. At 30 km/h, in bends, braking and reversing the gap stayed under 1 mm, so the MiV 85 is a working trailer
+16. [x] MiV 85: trailer, stand-in mine, laying (below)
+17. [ ] Release (Andx), test on a server
+18. [ ] Later: see "Ideas for later"
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
 Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t-mil-gl/
@@ -129,7 +140,7 @@ Lkw 7 t mil gl, MAN type 452, 6x6. Versions: `KAT1_7t`, `KAT1_7t_canvas`, `KAT1_
 | Engine | Deutz BF8L413F, 253 kW / 320 PS (the two do not fit together) | 235 kW, which is 320 PS; the sign on a truck in `refs/mns` (DSC04153) says the same |
 | Speed, tank | 90 km/h, 270 l | 87 km/h in a wide curve and still rising, 270 l |
 
-Same cab, wheels, gun, plates and signs as the 5 t. Different after photos (`refs/ulrich7`): third axle, longer bed, short storage box on the right, silencer further ahead, second exhaust pipe behind the tank, cylinder ahead of the second axle, lamps between the rear wheels, rear plate on the left mudflap, no jerrycans on the left, no spade.
+Same cab, wheels, gun, plates and signs as the 5 t. Different after photos (`refs/ulrich7`): third axle, longer bed, short storage box on the right, silencer further ahead, second exhaust pipe behind the tank, lamps between the rear wheels, rear plate on the left mudflap, no jerrycans on the left, no spade.
 
 Tested in Workbench on 2026-12-27 (single player): stands level within 2 cm on flat ground, 0 to 60 km/h in 12 s, from 87 km/h to a stop in 33 m, turning circle about 18 m (centre of the truck), all 19 seats filled and driving with them, in and out at the bed and as gunner, firing, tape on both plates, tailgate, rear lamps at night. The 5 t was looked at again: its prefab has not changed in content. Not tested: multiplayer, a real player's keys, saved games, damage, wreck, off-road driving with load, the look from more than 50 m.
 
@@ -155,7 +166,7 @@ Different from the 7 t after photos (`refs/ulrich10`, `refs/mns` 10to 2): fourth
 
 Tested in Workbench on 2026-12-27 (single player): stands level within 2 cm, 0 to 60 km/h in 18 s, from 60 km/h to a stop in 15 m, turning circle about 20 m, all 23 seats filled and driving with them, in and out at the bed and as gunner, firing, tape, tailgate, load of the empty bed, lamps at night. The prefabs of 5 t and 7 t did not change through it.
 
-Estimates: place of the right mirror (further ahead than on the photos, or the pillar hides it from the driver), direction and field of view of the mirrors, steering angle of the second axle, torque and its even share, springs and dampers, centre of mass, course of the exhaust pipe inside the frame, places of gearbox, shafts and air tanks. The winch of the real truck is left out. Camouflage: that of the 5 t on the two front boards, mirrored on the third.
+Estimates: place of the right mirror (further ahead than on the photos, or the pillar hides it from the driver), direction and field of view of the mirrors, steering angle of the second axle, torque and its even share, springs and dampers, centre of mass, course of the exhaust pipe inside the frame, places of gearbox, shafts and air tanks. The winch came later (see "Winch, boards, tanker"). Camouflage: that of the 5 t on the two front boards, mirrored on the third.
 
 ## Blackout lights, dashboard, hatch, wreck (2026-12-27, all types)
 - **Blackout lights:** the driver switches them with the light switch. White cross and two small red lamps at the rear; the normal lights go out, and switching those on ends blackout. Nothing at the front, because the photos show no lamp for it. Not solved: the brake lights still come on during blackout. AI drivers switch the normal lights on by themselves at night.
@@ -165,18 +176,47 @@ Estimates: place of the right mirror (further ahead than on the photos, or the p
 
 Tested in Workbench (single player): all actions as driver, lamps by night, hatch from inside and outside, destruction by setting the health to zero, with crew on board. Not tested: multiplayer, damage by real weapons, single shot-out wheels, saved games.
 
+## Winch, boards, tanker (2026-12-27)
+Tested in Workbench on the flat test world, one player.
+
+- **Winch:** Rotzler 7000H/2-58 after its rating plate: 49, 55 and 61 kN, 40 m of 14 mm rope. On all three types. Tested at both ends: take, attach, pull, stop, stow. An unbraked 10 t pulls itself at 0.4 m/s. Estimates: winding speed, places where the rope leaves on 5 t and 7 t
+- **Side boards:** 5 t and 7 t four, 10 t six, each with a bone and an action of its own. Not with canvas, which is lashed to them
+- **Load class:** ring on the front and on both sides, 15, 20, 25, can be changed or left out in the prefab
+- **Tanker:** "Tankanlage 4600", two tanks and a pump. Refuels vehicles within 9 m like the game's tankers; tested with a 5 t beside it (920 to 902.5 l). The wreck takes the tanks with it. Estimates: width of the tanks, weight of the tank unit (1.2 t), places of the air tanks beside it
+
+## MiV 85 (2026-12-27)
+Trailer `KAT1_MiV_85` and the truck for it, `KAT1_7t_canvas_mines` with 72 mines. Model: `model/miv.py`, measured on the photos in `refs/024 ...` with the wheel (1.26 m) and the plate (0.52 m) as scale, about 5 cm off.
+
+- **Towing:** ball joint between coupling and eye. The trailer rolls to the coupling by itself, at most 1.2 m/s. Coupled bodies do not collide, so a script stops the trailer at 50 degrees to the truck.
+- **Mine:** a low poly stand-in with the effect of the game's M15. To be replaced by one of another mod.
+- **Laying:** every 4, 6 or 8 m, up to 20 km/h, buried or on the surface, armed after 10 s.
+
+Tested in Workbench (single player, flat test world):
+
+| Test | Result |
+| --- | --- |
+| Coupling behind 5 t, 7 t and 10 t, uncoupling | works, eye within 1 mm |
+| Bends left and right, reversing until the trailer stands at an angle, tight turn | gap below 2 mm, stops before it touches the truck |
+| Operator gets in, lays, gets out | works, laying ends when the operator leaves |
+| Laying | 4 and 6 m measured, 72 mines counted down, none above 20 km/h |
+| 5 t rolls over a mine, on the surface and buried | goes off, hull at about 60 %, as with the game's mine |
+| Lamps follow the truck, wreck, truck destroyed while towing | works, the trailer is let go |
+
+Not tested: 8 m spacing, running out of mines, mines of other mods, rough ground, a second player, servers, saved games.
+
+Estimates: weight (2.9 t) and centre of mass of the trailer, springs, weight of the mine (7.5 kg), spacing, size of the cages, arms of the wheels and underside, inside of the chute.
+
 ## Ideas for later (2026-12-27, kept on the user's word, nothing decided)
 | Version | Pictures in `refs/mns` | Use in the game | Effort |
 | --- | --- | --- | --- |
-| Fuel tanker: two tanks and pump on the bed of a 10 t (or 5 t) | 10to 1, 62 | refuels; the game has tankers to refer to | small to medium |
 | Shelter truck: command, radio, workshop | a few of `ulrich7`, outside only | command post or repair truck, the game has both | small while closed |
 | Tipper 7 t, type 453 | Kipper 1 to 3, 280 | low | medium |
 | 10 t with loading crane, type 464 | 10to 3, 52 | low | medium as a fixed crane |
 | Decontamination truck 7 t | Entgiftungsanlage, 21 | none | medium |
 | Folding bridge carrier, type 455 | FSB 1 to 3, 314 | only if the bridge can be laid | very high |
-| Mine layer MiV 85, bridge trailer | 222 and 14 | no towing found in the game | not recommended |
+| Bridge trailer | 14 | none | after the MiV 85 |
 
-Features: orange beacon, folding side boards, canvas closed at the rear, load class number on the cab, camouflaged canvas as an option, loads as decoration (no supplies). Suggested first: tanker, then shelter truck, then tipper.
+Features: convoy flags (wish of Andx, 2026-12-27), canvas closed at the rear, camouflaged canvas as an option, loads as decoration (no supplies). Suggested first: shelter truck, then tipper.
 
 ## Missing references
 Box for the belt on the ring mount, benches in the bed, bed from above, reversing lamp.

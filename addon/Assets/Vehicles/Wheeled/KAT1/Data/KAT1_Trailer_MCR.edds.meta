@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{BEA0C158D0BE27AF}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Trailer_MCR.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_Trailer_MCR.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

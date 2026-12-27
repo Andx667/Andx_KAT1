@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{3F5049F70B8C0686}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank2_A.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "Text_Tank2_A.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

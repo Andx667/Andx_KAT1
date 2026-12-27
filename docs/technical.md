@@ -4,7 +4,7 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 
 ## Files
 
-- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The twelve versions add canvas, benches and gun.
+- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The fifteen versions add canvas, benches, tank unit, mines and gun. `KAT1_MiV_85` is the trailer.
 - **Generated:** `tools/build_addon.py` writes materials, prefabs, animations and import settings. `TRUCKS` in it holds axles, mass, engine, springs and dampers of each type. Resource IDs come from the file path and never change.
 - **Models:** the 7 t and 10 t have their own body, canvas, benches, rear lamps and wreck. Cab, wheels, gun, ring and hatch come from the 5 t.
 
@@ -16,7 +16,12 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 | `Andx_KAT1HatchComponent` | Roof hatch |
 | `Andx_KAT1WarningLampsComponent` | Warning lamps on the dashboard |
 | `Andx_KAT1MirrorsComponent` | Live pictures in the mirrors |
-| `Andx_KAT1MarkingsComponent` | Number plate, tape and tactical sign |
+| `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
+| `Andx_KAT1WinchComponent` | Winch: which end is out, pull. The machine that simulates the truck applies the force |
+| `Andx_KAT1HookComponent` | Hook that is carried and attached, draws the cable |
+| `Andx_KAT1HitchComponent` | Coupling at the rear of every truck: where it is |
+| `Andx_KAT1TrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
+| `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |
 | `Andx_KAT1PartComponent` | Parts that disappear or burn out on a wreck |
 
 ## Mirrors
@@ -24,6 +29,14 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 Each mirror has a pane in front of its glass and a camera at it. It runs only for a local player seated in the cab, near the glass and looking its way. `MIRRORS` in `build_addon.py` sets direction, field of view, size, range and pictures per second. The cameras have the numbers 11 to 13.
 
 The player's view exposes the picture once more. `Mirror_View.emat` therefore leaves the light as it is, and `Mirror.emat` has `DisablePrexposure 0`.
+
+## Trailer
+
+The game has no trailers. The server stores which truck the trailer hangs on and gives the trailer to the machine that simulates this truck. There a ball joint (`PhysicsJoint`) holds the eye of the drawbar on the coupling. Its points count from the centre of mass, not from the origin.
+
+A trailer of your own needs `Andx_KAT1TrailerComponent` with the position of its eye. A truck of another mod can tow with `Andx_KAT1HitchComponent`.
+
+The support wheel is a pair of small invisible rollers without grip. The game crashes when a car has no driver's seat, so the trailer has one that is locked.
 
 ## Crew
 

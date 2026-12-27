@@ -1,0 +1,16 @@
+GenericEntity {
+ ID "5B370E47CC805796"
+ components {
+  MeshObject "{241B5C091DCF7F68}" {
+   Object "{21E15830F4C0DA71}Assets/Vehicles/Wheeled/KAT1/KAT1_MiV_Load.xob"
+  }
+  RigidBody "{0C9E1E8F97915AE7}" {
+   ModelGeometry 1
+   Static 0
+  }
+  Hierarchy "{319CA80E3159EA52}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

@@ -27,7 +27,15 @@ enum Andx_EKAT1Echelon
 	Regiment
 }
 
-[ComponentEditorProps(category: "Andx/KAT1", description: "Number plate and tactical sign, editable per vehicle in the World Editor")]
+enum Andx_EKAT1LoadClass
+{
+	None = 0,
+	Class15 = 15,
+	Class20 = 20,
+	Class25 = 25
+}
+
+[ComponentEditorProps(category: "Andx/KAT1", description: "Number plate, load class and tactical sign, editable per vehicle in the World Editor")]
 class Andx_KAT1MarkingsComponentClass : ScriptComponentClass
 {
 }
@@ -59,6 +67,14 @@ class Andx_KAT1MarkingsComponent : ScriptComponent
 	[Attribute(defvalue: "0", uiwidget: UIWidgets.CheckBox, desc: "Black instead of white, for light paint", category: "Tactical sign")]
 	protected bool m_bDarkSign;
 
+	[Attribute(defvalue: "15", uiwidget: UIWidgets.ComboBox, desc: "Load class of the truck for bridges, in a ring on the front and on both sides", enums: ParamEnumArray.FromEnum(Andx_EKAT1LoadClass), category: "Load class")]
+	protected Andx_EKAT1LoadClass m_eLoadClass;
+
+	[Attribute(defvalue: "Load_Class_15", uiwidget: UIWidgets.EditBox, desc: "Material of the model that shows the load class", category: "Load class")]
+	protected string m_sLoadClassSlot;
+
+	protected ref array<string> m_aSlots = {};
+
 	protected static const float MAX_SPEED = 0.5; // m/s
 
 	//------------------------------------------------------------------------------------------------
@@ -79,6 +95,9 @@ class Andx_KAT1MarkingsComponent : ScriptComponent
 	//! Digits of the plate are black, the sign is white or black
 	protected string Remap(string slot, string key)
 	{
+		if (!m_aSlots.Contains(slot)) // the trailer has fewer signs
+			return string.Empty;
+
 		ResourceName material;
 		if (m_bDarkSign)
 			material = Andx_KAT1SignTable.Get(key + "_Dark");
@@ -162,6 +181,13 @@ class Andx_KAT1MarkingsComponent : ScriptComponent
 		if (!mesh)
 			return;
 
+		string materials[256];
+		m_aSlots.Clear();
+		for (int i = 0, count = mesh.GetMaterials(materials); i < count; i++)
+		{
+			m_aSlots.Insert(materials[i]);
+		}
+
 		string plate;
 		if (!m_bPlateTaped)
 			plate = Clean(m_sPlateNumber);
@@ -185,6 +211,12 @@ class Andx_KAT1MarkingsComponent : ScriptComponent
 		{
 			remap += Remap("Plate_Digit" + (i + 1).ToString(), Character(plate, i, "Plate_"));
 		}
+
+		string loadClass = "Sign_Blank";
+		if (m_eLoadClass != Andx_EKAT1LoadClass.None)
+			loadClass = string.Format("Class_%1", m_eLoadClass);
+
+		remap += Remap(m_sLoadClassSlot, loadClass);
 
 		if (m_bPlateTaped && !m_sTape.IsEmpty())
 			remap += string.Format("$remap 'Number_Plate' '%1';", m_sTape);

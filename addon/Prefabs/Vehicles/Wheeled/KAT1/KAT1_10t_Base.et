@@ -897,12 +897,58 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
       "v_wheel_r04"
      }
     }
+    ProcAnimParams "{D11F2C13803B7CFC}" {
+     ResourceName "{E4AFF8BCF7A2E66D}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Board_l0.pap"
+     BoneNames {
+      "v_board_l0"
+     }
+    }
+    ProcAnimParams "{44C8CF1325FFC022}" {
+     ResourceName "{8957E2416896FC97}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Board_l1.pap"
+     BoneNames {
+      "v_board_l1"
+     }
+    }
+    ProcAnimParams "{597DFED151923150}" {
+     ResourceName "{44088330CB61FAB2}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Board_l2.pap"
+     BoneNames {
+      "v_board_l2"
+     }
+    }
+    ProcAnimParams "{2812D25A3B1656EE}" {
+     ResourceName "{70E0A840CFE8E0AB}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Board_r0.pap"
+     BoneNames {
+      "v_board_r0"
+     }
+    }
+    ProcAnimParams "{C043C480BAADC037}" {
+     ResourceName "{004C22B3277D892B}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Board_r1.pap"
+     BoneNames {
+      "v_board_r1"
+     }
+    }
+    ProcAnimParams "{7653482F8D33E6B1}" {
+     ResourceName "{B06EC98C7BFB148A}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Board_r2.pap"
+     BoneNames {
+      "v_board_r2"
+     }
+    }
    }
   }
   Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
    m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+   m_eLoadClass 25
+   m_sLoadClassSlot "Load_Class_25"
   }
   Andx_KAT1HatchComponent "{8888495272A115BE}" {
+  }
+  Andx_KAT1WinchComponent "{82D4533ED121894B}" {
+   m_sHookPrefab "{EB5EB27F5678ECBC}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_hook.et"
+   m_vFrontEnd 0.550 0.885 3.585
+   m_vRearEnd 0.530 1.170 -6.310
+  }
+  Andx_KAT1HitchComponent "{92D7D9FE02162CC1}" {
+   m_vPosition 0 1.08 -6.38
   }
   Andx_KAT1WarningLampsComponent "{14BD8EDB277E2305}" {
    m_iBrightness 1
@@ -1171,6 +1217,33 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Radius 0.5
      Omnidirectional 1
     }
+    UserActionContext "{4EAAB15B2A8F105E}" {
+     ContextName "winch_front"
+     Position PointInfo "{59B5B6DE963BB1D2}" {
+      PivotID "v_body"
+      Offset 0.550 -0.115 3.585
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
+    UserActionContext "{7C266B014AF6E3F7}" {
+     ContextName "winch_rear"
+     Position PointInfo "{9ED8C7819069FA09}" {
+      PivotID "v_body"
+      Offset 0.530 0.170 -6.310
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
+    UserActionContext "{D0FC11EF285DF4DB}" {
+     ContextName "winch_cab"
+     Position PointInfo "{735DB89D9E75F39B}" {
+      PivotID "v_body"
+      Offset 0.1 0.9 3.33
+     }
+     Radius 0.1
+     Omnidirectional 1
+    }
     UserActionContext "{D1FAACCDFFAF20EF}" {
      ContextName "plate_front"
      Position PointInfo "{524F950A62C600A6}" {
@@ -1254,6 +1327,23 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      }
      Duration 5
      m_bTape 0
+    }
+    Andx_KAT1WinchHookAction "{6FB9FA02B5CFA713}" {
+     ParentContextList {
+      "winch_front"
+     }
+     m_bRear 0
+    }
+    Andx_KAT1WinchHookAction "{9AB760C59F63B9D8}" {
+     ParentContextList {
+      "winch_rear"
+     }
+     m_bRear 1
+    }
+    Andx_KAT1WinchPullAction "{54672A55F6863458}" {
+     ParentContextList {
+      "winch_front" "winch_rear" "winch_cab"
+     }
     }
    }
   }

@@ -15,10 +15,6 @@ MetaFileClass {
      AssignedMaterial "{90B9A71508463FB4}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Gear.emat"
     }
    }
-   MeshParams {
-    MeshParam KAT1_Mount {
-    }
-   }
    GeometryParams {
     GeometryParam UCX_FG_Lid {
      LayerPreset "FireGeo"
@@ -39,9 +35,6 @@ MetaFileClass {
    }
    Common TXOCommonClass "{627BEC375693C65A}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
-   ApplicationVendor "Blender Foundation"
-   ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{EDF0E240ACDBC267}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {

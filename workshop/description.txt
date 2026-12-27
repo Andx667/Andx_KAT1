@@ -6,6 +6,15 @@ CARRY YOUR SQUAD
 - Benches for 14 (5 t), 16 (7 t) or 20 soldiers (10 t)
 - Tailgate that opens, with fold-out steps
 - 5 t and 7 t with or without canvas
+- Side boards that fold down one by one on trucks without canvas
+
+KEEP THE OTHERS MOVING
+- Winch with 40 m of cable, to the front or the rear, on every truck
+- Fuel tanker with 4,600 litres on the 10 t
+
+LAY MINES
+- Trailer MiV 85 that any KAT1 can tow: lays anti-tank mines while you drive, buried or on the surface, 4, 6 or 8 m apart
+- 7 t with 72 mines to go with it. The trailer also takes other pressure mines from the storage of the truck
 
 DEFEND YOURSELF
 - MG3 on a ring over the roof hatch, turns all the way round
@@ -18,16 +27,17 @@ A CAB THAT WORKS
 
 VERSIONS
 - 5 t and 7 t: open bed or canvas, each with or without MG3
-- 10 t: empty flatbed or troop benches, each with or without MG3
+- 10 t: empty flatbed, troop benches or fuel tanker, each with or without MG3
+- 7 t with canvas and a load of mines
+- Mine laying trailer MiV 85
 All in Flecktarn.
 
 FOR MISSION MAKERS
-Place the trucks in the World Editor, folder Prefabs/Vehicles/Wheeled/KAT1. Number plate and tactical sign (symbol, unit size, text) can be changed for each truck: component Andx_KAT1MarkingsComponent.
+All versions are in the Game Master's list. In the World Editor they are in the folder Prefabs/Vehicles/Wheeled/KAT1. Number plate, load class and tactical sign (symbol, unit size, text) can be changed for each truck: component Andx_KAT1MarkingsComponent.
 
 KNOWN LIMITS
 - Early version. Tested by a single player only, not yet on a server
-- Not in the Game Master's list yet
-- No supplies and no winch
+- No supplies
 
 REQUIRED MOD
 Bundeswehr Mod (about 4 GB).

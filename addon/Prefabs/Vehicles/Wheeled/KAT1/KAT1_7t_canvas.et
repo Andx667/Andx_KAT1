@@ -57,6 +57,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
     Name "MAN KAT1 7 t (canvas)"
+    m_Image "{E1E37599D7A449B2}UI/Textures/EditorPreviews/KAT1/KAT1_7t_canvas.edds"
    }
   }
   SlotManagerComponent "{55BCE45E438E4CFF}" {

@@ -16,6 +16,11 @@ def glyph(ch, wide=1., n=512):
 
 for c in '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ': save('Sign_' + c, glyph(c).resize((128, 128), Image.LANCZOS))
 save('Sign_Blank', Image.new('L', (16, 16)))
+# load class of bridges: number in a ring (mns, 8327, 2320, 5363), 5 t 15, 7 t 20, 10 t 25
+for c in ('15', '20', '25'):
+    im = Image.new('L', (1024, 1024)); d = ImageDraw.Draw(im); d.ellipse((8, 8, 1016, 1016), outline=255, width=54); f = FONT(520 if c == '15' else 440); x0, y0, x1, y1 = d.textbbox((0, 0), c, font=f); d.text((512 - (x0 + x1) / 2, 512 - (y0 + y1) / 2), c, font=f, fill=255); save('Class_' + c, im.resize((256, 256), Image.LANCZOS))
+for i in (1, 2):      # lettering of the tanks, 620 x 200 mm (mns, 2671, 2674)
+    im = Image.new('L', (1240, 400)); d = ImageDraw.Draw(im); f = FONT(330); b = d.textbbox((0, 0), f'Tank {i}', font=f); d.text((620 - (b[0] + b[2]) / 2, 200 - (b[1] + b[3]) / 2), f'Tank {i}', font=f, fill=255); save(f'Text_Tank{i}', im.resize((512, 256), Image.LANCZOS))
 # symbols: surface of 200 x 150 mm, 8 px per mm, frame 180 x 130 mm
 P = 8; L = 7 * P; p = lambda x, y: ((100 + x) * P, (75 - y) * P)
 def line(d, *q): d.line([p(*a) for a in q], fill=255, width=L, joint='curve')
@@ -77,3 +82,19 @@ for y0, w, h, strips in ((0, 540, 110, ((20, -.012, -.05), (92, .010, .04), (55,
     col[r:r + HH, :W] = np.dstack([rgb, 172 + 22 * soil + 25 * mud[..., 0]]); nmo[r:r + HH, :W] = np.dstack([n[..., 0] * .5 + .5, n[..., 1] * .5 + .5, np.zeros((HH, W)), shade])
 for name, q in (('BCR', col), ('NMO', nmo * 255)): Image.fromarray(q.round().clip(0, 255).astype('u1'), 'RGBA').resize((1024, 1024), Image.BOX).save(f'{DATA}/KAT1_Plate_Tape_{name}.tif', compression='tiff_lzw')
 print('SIGNS', len(os.listdir(OUT)))
+
+# ---- tanker: danger label (turned by 45 degrees, its square stands on a corner), orange plate, data plate, counter. Places in tank.py; after mns 2671, 2679, 2657
+N = 1024; H2 = N // 2; im = Image.new('RGB', (N, N), (40, 46, 38)); text = lambda d, x, y, s, k, c: (lambda b: d.text((x - (b[0] + b[2]) / 2, y - (b[1] + b[3]) / 2), s, font=FONT(k), fill=c))(d.textbbox((0, 0), s, font=FONT(k)))
+g = Image.new('RGB', (1024, 1024), (176, 24, 26)); d = ImageDraw.Draw(g); r = 362; d.polygon([(512, 512 - r + 26), (512 + r - 26, 512), (512, 512 + r - 26), (512 - r + 26, 512)], outline=(16, 12, 12), width=7)
+flame = [(512, 250), (548, 318), (560, 372), (588, 338), (592, 300), (634, 366), (650, 432), (634, 492), (596, 540), (612, 500), (592, 478), (578, 516), (560, 476), (534, 442), (522, 490), (502, 516), (478, 482), (466, 522), (444, 490), (432, 528), (392, 474), (380, 410), (404, 350), (432, 312), (440, 376), (470, 352), (496, 306)]
+d.polygon(flame, fill=(16, 12, 12)); d.rectangle((392, 558, 632, 574), fill=(16, 12, 12)); text(d, 512, 760, '3', 92, (16, 12, 12))
+g = g.rotate(-45, Image.BICUBIC).crop((512 - 256, 512 - 256, 512 + 256, 512 + 256)); im.paste(g, (0, 0))
+d = ImageDraw.Draw(im); y0, y1 = 0, H2 * 2 // 3; y0 = H2 - (H2 // 6) - y1; box_ = (H2, y0, N, y0 + y1); d.rectangle(box_, fill=(12, 12, 12)); d.rectangle((H2 + 10, y0 + 10, N - 10, y0 + y1 // 2 - 4), fill=(222, 104, 10)); d.rectangle((H2 + 10, y0 + y1 // 2 + 4, N - 10, y0 + y1 - 10), fill=(222, 104, 10)); text(d, H2 + 256, y0 + y1 * .26, '30', 150, (12, 12, 12)); text(d, H2 + 256, y0 + y1 * .74, '1202', 150, (12, 12, 12))
+W_ = (198, 200, 196); d.rectangle((0, H2, H2, N), fill=(22, 24, 26)); d.rectangle((10, H2 + 10, H2 - 10, N - 10), outline=W_, width=4); text(d, 256, H2 + 46, 'Tankanlage 4600', 44, W_)      # the drawing of the pipes and a table, only hinted at
+for x in (60, 170): d.rounded_rectangle((x, H2 + 120, x + 90, H2 + 170), 20, outline=W_, width=3)
+d.line([(150, H2 + 145), (170, H2 + 145)], fill=W_, width=3); d.line([(260, H2 + 145), (330, H2 + 145), (330, H2 + 95), (440, H2 + 95), (440, H2 + 190), (330, H2 + 190), (330, H2 + 145)], fill=W_, width=3); d.ellipse((312, H2 + 128, 348, H2 + 164), outline=W_, width=3)
+for i in range(9): d.line([(40, H2 + 230 + i * 28), (470, H2 + 230 + i * 28)], fill=W_, width=2)
+for i in range(8): d.line([(40 if i == 0 else 160 + i * 44.3, H2 + 230), (40 if i == 0 else 160 + i * 44.3, H2 + 454)], fill=W_, width=2)
+d.rectangle((H2, N - H2 // 2, N, N), fill=(30, 34, 30)); d.rectangle((H2 + 60, N - 170, N - 60, N - 60), fill=(205, 205, 198))
+for i, c in enumerate('00467'): d.rectangle((H2 + 76 + i * 74, N - 158, H2 + 138 + i * 74, N - 72), fill=(16, 16, 16)); text(d, H2 + 107 + i * 74, N - 115, c, 78, (225, 225, 218))
+text(d, H2 + 256, N - 212, 'LITER', 40, W_); im.save(f'{DATA}/KAT1_Placards_BCR.tif', compression='tiff_lzw')

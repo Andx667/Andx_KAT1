@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{5DC570FB2B5171FD}UI/Textures/EditorPreviews/KAT1/KAT1_5t.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_5t.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

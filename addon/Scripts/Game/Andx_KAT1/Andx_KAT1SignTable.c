@@ -19,6 +19,12 @@ class Andx_KAT1SignTable
 	protected static void Fill()
 	{
 		s_mMaterials = new map<string, ResourceName>();
+		s_mMaterials.Insert("Class_15", "{F3F76AFFF48F0EB8}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_15.emat");
+		s_mMaterials.Insert("Class_15_Dark", "{2798FCCC367EB558}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_15_Dark.emat");
+		s_mMaterials.Insert("Class_20", "{77955C79C8C930B7}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_20.emat");
+		s_mMaterials.Insert("Class_20_Dark", "{8057CF88C044B136}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_20_Dark.emat");
+		s_mMaterials.Insert("Class_25", "{52FD8C914FB1810B}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_25.emat");
+		s_mMaterials.Insert("Class_25_Dark", "{6E002ACCAB35FB03}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_25_Dark.emat");
 		s_mMaterials.Insert("Echelon_Battalion", "{2167E77C8977CC99}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Battalion.emat");
 		s_mMaterials.Insert("Echelon_Battalion_Dark", "{DBDB3DAB53F97F6C}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Battalion_Dark.emat");
 		s_mMaterials.Insert("Echelon_Company", "{8F574FF908482648}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Company.emat");
@@ -132,6 +138,10 @@ class Andx_KAT1SignTable
 		s_mMaterials.Insert("Symbol_Supply_Dark", "{D5CCCB717719D253}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Supply_Dark.emat");
 		s_mMaterials.Insert("Symbol_Transport", "{BA2E6D76B0E7B5DD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport.emat");
 		s_mMaterials.Insert("Symbol_Transport_Dark", "{B64C8DCE8BE535E3}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport_Dark.emat");
+		s_mMaterials.Insert("Text_Tank1", "{5AA13E426C59D2FD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank1.emat");
+		s_mMaterials.Insert("Text_Tank1_Dark", "{0D1C4EE1AF1EC002}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank1_Dark.emat");
+		s_mMaterials.Insert("Text_Tank2", "{3F3409B8383D17D2}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank2.emat");
+		s_mMaterials.Insert("Text_Tank2_Dark", "{5F10C4EE344EDDB1}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank2_Dark.emat");
 		s_mMaterials.Insert("Plate_0", "{7E11B8E51C6ECBFA}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_0_Dark.emat");
 		s_mMaterials.Insert("Plate_1", "{50F21B81A5FE30D5}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_1_Dark.emat");
 		s_mMaterials.Insert("Plate_2", "{E3C329AB1298959F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_2_Dark.emat");

@@ -4,11 +4,120 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
     Name "MAN KAT1 10 t (troops, MG3)"
+    m_Image "{376B62A923774E84}UI/Textures/EditorPreviews/KAT1/KAT1_10t_troops_MG3.edds"
     m_aAuthoredLabels + {
      TRAIT_ARMED
     }
     m_aOccupantFillCompartmentTypes {
      PILOT TURRET CARGO
+    }
+   }
+  }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   ActionContexts {
+    UserActionContext "{E3AD443DA02A02EC}" {
+     ContextName "board_l0"
+     Position PointInfo "{07AA0D2D68929DD6}" {
+      PivotID "v_board_l0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2DECC78C7B442401}" {
+     ContextName "board_l1"
+     Position PointInfo "{4EE3CB0A42117791}" {
+      PivotID "v_board_l1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{D90E0E08623DC2FE}" {
+     ContextName "board_l2"
+     Position PointInfo "{13C0A7C4BC471F35}" {
+      PivotID "v_board_l2"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{20AD11C250FEE7A7}" {
+     ContextName "board_r0"
+     Position PointInfo "{5C9223D8FFC9C7CB}" {
+      PivotID "v_board_r0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2A8E58C9B751DCB2}" {
+     ContextName "board_r1"
+     Position PointInfo "{DA624B2C76DA2D88}" {
+      PivotID "v_board_r1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{18E7337DE6324731}" {
+     ContextName "board_r2"
+     Position PointInfo "{88C39F7403331B9D}" {
+      PivotID "v_board_r2"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+   }
+   additionalActions {
+    Andx_KAT1SignalAction "{60C82E11B95BE302}" {
+     ParentContextList {
+      "board_l0"
+     }
+     m_sSignalName "KAT1_Board_l0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{40474374CE21B5B9}" {
+     ParentContextList {
+      "board_l1"
+     }
+     m_sSignalName "KAT1_Board_l1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{248AAF1964045B50}" {
+     ParentContextList {
+      "board_l2"
+     }
+     m_sSignalName "KAT1_Board_l2"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{06C946C138BB8286}" {
+     ParentContextList {
+      "board_r0"
+     }
+     m_sSignalName "KAT1_Board_r0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{8314C779F9A6785A}" {
+     ParentContextList {
+      "board_r1"
+     }
+     m_sSignalName "KAT1_Board_r1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{BDFD85590DF1361A}" {
+     ParentContextList {
+      "board_r2"
+     }
+     m_sSignalName "KAT1_Board_r2"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
     }
    }
   }

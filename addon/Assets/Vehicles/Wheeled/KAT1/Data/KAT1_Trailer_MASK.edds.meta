@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{E73E879470EE8256}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Trailer_MASK.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_Trailer_MASK.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}
