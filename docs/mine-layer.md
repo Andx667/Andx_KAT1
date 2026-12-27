@@ -34,4 +34,4 @@ Laying stops by itself when the mines run out, when the operator gets off or whe
 
 ## Other mines
 
-The mine that comes with the truck is a simple stand-in. The trailer takes any pressure mine in the storage of the truck, also those of the game or of other mods. They arm after the same ten seconds.
+The trailer takes any pressure mine in the storage of the truck, also those of the game or of other mods. They arm after the same ten seconds.

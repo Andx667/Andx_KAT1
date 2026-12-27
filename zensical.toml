@@ -9,8 +9,9 @@ repo_name = "Andx667/Andx_KAT1"
 
 nav = [
   { "Overview" = "index.md" },
-  { "Getting started" = "getting-started.md" },
-  { "Using the truck" = [
+  { "Vehicles" = "vehicles.md" },
+  { "For players" = [
+    { "Getting started" = "getting-started.md" },
     { "Cab, lights and mirrors" = "crew.md" },
     { "Bed, boards and tailgate" = "bed.md" },
     { "MG3 on the roof" = "weapons.md" },
@@ -19,13 +20,15 @@ nav = [
     { "Command post" = "command-post.md" },
     { "Repair truck" = "repair-truck.md" },
     { "Mine laying trailer" = "mine-layer.md" },
+    { "Number plates and flags" = "customise.md" },
   ] },
-  { "For mission makers" = [
-    { "Plates, signs and flags" = "customise.md" },
-  ] },
+  { "For Game Masters" = "game-master.md" },
+  { "For mission makers" = "mission-makers.md" },
   { "Known limits" = "known-limits.md" },
-  { "Technical notes" = "technical.md" },
-  { "Credits" = "credits.md" },
+  { "Behind the scenes" = [
+    { "Technical notes" = "technical.md" },
+    { "Credits" = "credits.md" },
+  ] },
 ]
 
 extra_css = ["stylesheets/extra.css"]

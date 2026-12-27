@@ -19,6 +19,5 @@ Attach the hook to the other vehicle, **set your handbrake** and choose **Winch 
 
 ## Good to know
 
-- The winch pulls with 49 kN when the cable is wound up and with up to 61 kN when it is pulled out, as on the real one.
 - It stops by itself about two metres before the hook. A handbrake that was set holds again afterwards.
 - If the cable is pulled further than its length, the hook comes off.

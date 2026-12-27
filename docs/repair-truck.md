@@ -20,7 +20,7 @@ It works like the repair trucks of the game. You do not have to set up the works
 
 Where the game mode uses supplies, repairs take them from the truck. It holds up to **350**. Load and unload them at the rear, right side, as on the [other trucks](bed.md#supplies). A new truck comes empty.
 
-In Game Master sessions on Arland, supplies are switched off at the start. Repairs are then free.
+Where supplies are switched off, repairs are free.
 
 ## Step inside
 
@@ -30,8 +30,3 @@ In Game Master sessions on Arland, supplies are switched off at the start. Repai
 2. Choose **Open cabin door** and climb the ladder.
 
 Two people can sit at the workbenches while the door is open. **Pack up workshop** puts everything back. The truck also packs up by itself when it drives off or when somebody closes the tailgate.
-
-## For mission makers
-
-- **Game Master:** open the properties of the truck and tick **Cabin set up**.
-- **World Editor:** component **Andx_KAT1CommandPostComponent**, value **Set Up**. **Door Open** also opens the door.
