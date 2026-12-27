@@ -30,12 +30,25 @@ class Andx_KAT1DoorComponent : ScriptComponent
 
 		foreach (string signal : m_aSignals)
 			m_aSignalIds.Insert(m_Signals.AddOrFindSignal(signal));
-		SetEventMask(owner, EntityEvent.FRAME);
+		GetGame().GetCallqueue().CallLater(Tick, 0, true, owner);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	override void EOnFrame(IEntity owner, float timeSlice)
+	override void OnDelete(IEntity owner)
 	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(Tick);
+
+		super.OnDelete(owner);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! By timer, not EOnFrame: the engine does not call that on clients for vehicles they do not simulate
+	protected void Tick(IEntity owner)
+	{
+		if (!owner)
+			return;
+
 		foreach (int door, int signal : m_aSignalIds)
 			m_Signals.SetSignalValue(signal, m_Doors.IsDoorOpen(door));
 	}

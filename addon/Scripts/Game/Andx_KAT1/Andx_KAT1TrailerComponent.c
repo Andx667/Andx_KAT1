@@ -165,8 +165,12 @@ class Andx_KAT1TrailerComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The driver's machine and always the server too: it repeats the drive with the driver's inputs and corrects what differs
 	protected static bool IsSimulatedHere(IEntity entity)
 	{
+		if (Replication.IsServer())
+			return true;
+
 		RplComponent rpl = RplComponent.Cast(entity.FindComponent(RplComponent));
 		return !rpl || rpl.IsOwner();
 	}

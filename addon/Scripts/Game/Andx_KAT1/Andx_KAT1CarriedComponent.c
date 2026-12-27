@@ -216,19 +216,26 @@ class Andx_KAT1CarriedComponent : ScriptComponent
 
 		m_vNode = owner.GetOrigin();
 		s_aItems.Insert(this);
-		SetEventMask(owner, EntityEvent.FRAME);
+		GetGame().GetCallqueue().CallLater(Tick, 0, true, owner);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override void OnDelete(IEntity owner)
 	{
 		s_aItems.RemoveItem(this);
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(Tick);
+
 		super.OnDelete(owner);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	override void EOnFrame(IEntity owner, float timeSlice)
+	//! By timer, not EOnFrame: the engine does not call that on clients for things they do not simulate
+	protected void Tick(IEntity owner)
 	{
+		if (!owner)
+			return;
+
 		if (m_CarrierId.IsValid())
 		{
 			IEntity carrier = GetCarrier();
