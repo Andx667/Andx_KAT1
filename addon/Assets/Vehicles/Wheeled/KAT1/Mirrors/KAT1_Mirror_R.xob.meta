@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{9738FB4EF553D8F8}Assets/Vehicles/Wheeled/KAT1/Mirrors/KAT1_Mirror_R.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_Mirror_R.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{5C0D20462ADD5C23}" {
+     SourceMaterial "Mirror"
+     AssignedMaterial "{294D6013ED24DA03}Assets/Vehicles/Wheeled/KAT1/Data/Mirror.emat"
+    }
+   }
+   MeshParams {
+    MeshParam KAT1_Mirror_R {
+    }
+   }
+   Common TXOCommonClass "{4EDF4C8A60A1212C}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{F72FEB8813E67960}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{F8B5A7F7CE0E453B}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{F7EC3B792645F9CD}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{79BA21B6B21F02D7}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

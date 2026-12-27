@@ -59,7 +59,8 @@ for n, u, v, r in (('Speed', .385, .165, .007), ('Air', .129, .110, .004), ('Oil
 box('In_Side_L', (-1.19, X0 + .01), (Y1 - .13, Y1), (1.59, 1.90), GREEN, .006); tube('In_Handle_L', bend([(X0 + .01, Y1 - .165, 1.755), (X0 - .035, Y1 - .165, 1.755), (X0 - .035, Y1 - .165, 1.625), (X0 + .01, Y1 - .165, 1.625)], .02), .009, GREEN, res=1)
 lathe('In_Vent_L', [(.034, 0), (.034, -.012), (.026, -.014), (.022, -.004)], (-1.10, Y1 - .13, 1.655), BLACK, 20, 'y')
 # ---- steering column and wheel
-TILT = math.radians(20); SW = Vector((SX, SY + .42, SZ + .47)); down = Matrix.Rotation(TILT, 4, 'X').to_3x3() @ Vector((0, 0, -1)); at = lambda d: SW + down * d; foot = (SW.z - FLOOR) / -down.z
+TILT = math.radians(25); GRIP = Vector((SX + .019, SY + .442, SZ + .466)); SW = GRIP - Matrix.Rotation(TILT, 4, 'X').to_3x3() @ Vector((0, .085, 0));      # GRIP: middle between the hands of the Ural's driver, whose rim passes 8.5 cm ahead of the hub there. The real column leans about 20 to 25 degrees (4760), the Ural's 40
+down = Matrix.Rotation(TILT, 4, 'X').to_3x3() @ Vector((0, 0, -1)); at = lambda d: SW + down * d; foot = (SW.z - FLOOR) / -down.z
 bpy.ops.mesh.primitive_torus_add(major_radius=.235, minor_radius=.0135, major_segments=48, minor_segments=8); o = bpy.context.active_object; o.name = 'Steering_Rim'; o.data.materials.append(BLACK)
 for c in list(o.users_collection): c.objects.unlink(o)
 col.objects.link(o); turn = [o, lathe('Steering_Hub', [(.040, -.075), (.045, -.048), (.054, -.042), (.057, -.022), (.050, -.008), (.036, -.004)], (0, 0, 0), BLACK, 32, 'z')]
@@ -67,7 +68,7 @@ for i, a in enumerate((-12, 192)):
     e = mesh(f'Steering_Spoke_{i}', [(x, s * w, z + k) for x, w, z in ((.05, .030, -.035), (.13, .020, -.020), (.232, .017, 0)) for s in (-1, 1) for k in (-.010, .006)], [f for j in (0, 4) for f in ((j, j + 4, j + 6, j + 2), (j + 1, j + 3, j + 7, j + 5), (j, j + 1, j + 5, j + 4), (j + 2, j + 6, j + 7, j + 3))] + [(0, 2, 3, 1), (8, 9, 11, 10)], BLACK, .005); e.data.transform(Matrix.Rotation(math.radians(a), 4, 'Z')); turn.append(e)
 for o in turn: o.matrix_world = Matrix.Translation(SW) @ Matrix.Rotation(TILT, 4, 'X')
 tube('In_Column', [at(.07), at(foot - .02)], .021, GREEN); tube('In_Column_Sleeve', [at(.16), at(.46)], .028, GREEN); tube('In_Column_Head', [at(.075), at(.165)], .036, BLACK); tube('In_Column_Boot', [at(foot - .20), at(foot - .15), at(foot - .05)], .034, BLACK)
-lathe('In_Column_Foot', [(.05, 0), (.05, .012), (.03, .022)], (SX, at(foot).y, FLOOR + .01), DARK, 20, 'z'); tube('In_Stalk', [at(.11), at(.11) + Vector((-.10, .02, .04)), at(.11) + Vector((-.19, .02, .10))], .007, BLACK, res=1); tube('In_Stalk_Grip', [at(.11) + Vector((-.13, .02, .06)), at(.11) + Vector((-.20, .02, .107))], .011, BLACK, res=1)
+lathe('In_Column_Foot', [(.05, 0), (.05, .012), (.03, .022)], (SW.x, at(foot).y, FLOOR + .01), DARK, 20, 'z'); tube('In_Stalk', [at(.11), at(.11) + Vector((-.10, .02, .04)), at(.11) + Vector((-.19, .02, .10))], .007, BLACK, res=1); tube('In_Stalk_Grip', [at(.11) + Vector((-.13, .02, .06)), at(.11) + Vector((-.20, .02, .107))], .011, BLACK, res=1)
 tube('In_Column_Cable', bend([at(.17) + Vector((.03, -.01, 0)), at(.33) + Vector((.045, -.02, 0)), at(.50) + Vector((-.05, .03, 0)), (SX - .22, Y1 - .10, 1.60)], .06), .008, BLACK, res=1)
 # ---- pedals: bracket with cylinder and springs, brake and clutch left and right of the column, accelerator on the floor
 box('In_Pedal_Bracket', (SX - .16, SX + .10), (Y1 - .12, Y1), (1.42, 1.585), GREEN, .012); lathe('In_Pedal_Cylinder', [(.022, .06), (.032, .055), (.032, -.03), (.024, -.04)], (SX - .19, Y1 - .14, 1.50), BLACK, 16, 'y')

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6EC24A1100EB48DB}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_mirror_Kerb.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}
