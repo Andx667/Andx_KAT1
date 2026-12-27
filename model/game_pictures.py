@@ -1,6 +1,6 @@
 """Take the pictures for the guide and the Workshop page in the running game.
 Before: tools/workbench.py start, tool open worlds/GameMaster/GM_Arland.ent, tool play. Make the World Editor window large: a picture has the size of its view. Its shape does not matter.
-Run: python model/game_pictures.py [name ...]      without names: all. Needs Pillow"""
+Run: python model/game_pictures.py [name ...]      without names: all; a truck like KAT1_7t: its preview. Needs Pillow"""
 import math
 import re
 import sys
@@ -14,7 +14,8 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 import workbench as wb
 
 DOCS, SHOP = HERE.parent / "docs" / "images", HERE.parent / "workshop"
-ONLY = sys.argv[1:]
+NAMES = [a for a in sys.argv[1:] if a.startswith("KAT1_")]      # previews of these trucks only
+ONLY = [a for a in sys.argv[1:] if a not in NAMES] or ["previews"] * bool(NAMES)
 PREFABS = "Prefabs/Vehicles/Wheeled/KAT1/"
 PLACE = "2960 1640 200"      # x, z, direction: the front faces the sun
 
@@ -31,15 +32,24 @@ OPEN = []
 def truck(name, place=PLACE, clock="14", crew=()):
     guid = re.search(r"\{[0-9A-F]{16}\}", (wb.ROOT / f"{PREFABS}{name}.et.meta").read_text()).group(0)
     t("time", clock); t("weather", "Clear")
-    print(name, t("spawn", f"{guid}{PREFABS}{name}.et {place}", 0.5))
-    t("user", "-12 0 -25"); t("gm", "KAT1", 0 if "opened true" in OPEN else 2); OPEN.append("opened true")
+    if OPEN:
+        t("clear", "", 0.5)
+    for _ in range(30):      # right after "tool play" the world is still loading
+        r = t("spawn", f"{guid}{PREFABS}{name}.et {place}", 0.5)
+        if "spawned" in r:
+            break
+        time.sleep(1)
+    else:
+        sys.exit(f"{name}: {r}")
+    print(name, r)
+    t("user", "-12 0 -25"); t("gm", "KAT1", 0 if OPEN else 8); OPEN.append(name)      # the first time its camera flies in and ignores ours
     t("drive", "1 0 0 1", 3)      # wakes the truck, so that it stands on its wheels
     for seat in crew:
         t("crew", str(seat), 1.5)
 
 
 def act(name):
-    line = next(x for x in t("actions").splitlines() if f"'{name}'" in x)
+    line = next(x for x in t("actions").splitlines() if f"'{name}" in x and "shown true allowed true" in x)
     t("act", line.split()[0], 4)
 
 
@@ -60,13 +70,13 @@ def grab(name):
 VIEW = []
 
 
-def shot(name, cam=None):
-    """cam: x y z  tx ty tz  height of the picture in degrees. That is meant for a wide view: a narrow one gets a larger angle, so that the same section fits its width"""
+def shot(name, cam=None, shape=16 / 9):
+    """cam: x y z  tx ty tz  height of the picture in degrees. That is meant for a wide view: a narrow one, or a narrow shape to cut out, gets a larger angle, so that the same section fits its width"""
     if cam:
         if not VIEW:
             VIEW.extend(grab("size").size)
         *place, angle = cam.split()
-        more = max(1, VIEW[1] / (VIEW[0] * 9 / 16))
+        more = 16 / 9 / min(shape, VIEW[0] / VIEW[1])
         t("cam", " ".join(place) + f" {2 * math.degrees(math.atan(math.tan(math.radians(float(angle) / 2)) * more)):.2f}", 2)
     return grab(name)
 
@@ -144,20 +154,40 @@ def night():
 
 def specials():
     truck("KAT1_10t_tanker", crew=(0,))
-    a = shot("tanker", "-7.6 4.4 8.6 0 1.7 -1.1 31"); guide("tanker", a); shop("10_tanker", a)
+    shop("10_tanker", shot("tanker-front", "-7.6 4.4 8.6 0 1.7 -1.1 31"))
+    guide("tanker", shot("tanker", "-7.4 4.6 -9.6 -0.3 1.6 -1.2 40"))      # tanks and pump
     truck("KAT1_7t")
     guide("winch", shot("winch", "2.0 1.35 5.7 0.45 0.92 3.6 34"))
-    truck("KAT1_MiV_85", place="2962.7 1647.5 200")
+    truck("KAT1_MiV_85", place="2967.8 1661.6 200")
     guid = re.search(r"\{[0-9A-F]{16}\}", (wb.ROOT / f"{PREFABS}KAT1_7t_canvas_mines.et.meta").read_text()).group(0)
-    print(t("spawn", f"{guid}{PREFABS}KAT1_7t_canvas_mines.et {PLACE} keep", 2))
-    t("user", "2961.4 1645.4", 1.5)
+    print(t("spawn", f"{guid}{PREFABS}KAT1_7t_canvas_mines.et 2965.1 1654.1 200 keep", 2))
+    t("user", "2966.5 1659.5", 1.5)
     act("Couple trailer")
-    print(t("trailer")[:60])
-    t("user", "2959.9 1648.3", 1)
-    t("pick", "2962.7 1648")
+    t("user", "2965 1662.4", 1)
+    t("pick", "2967.8 1662")
     print(t("seat", "in 1 0", 6))
-    a = shot("mine-layer", "6.2 3.2 -5.6 0 1.5 1.6 40"); guide("mine-layer", a); shop("11_mine_layer", a)
+    act("Lay on the surface")
+    act("Start laying")
+    # the driver last: actions belong to the soldier who came last
+    t("pick", "2965.1 1654.1")
+    t("crew", "0", 1.5)
+    t("drive", "2 .5 0 0", 9)
+    t("drive", "2 0 0 1", 2)
+    x, z = re.search(r"at <([-\d.]+), [-\d.]+, ([-\d.]+)>", t("trailer")).groups()
+    t("pick", f"{x} {z}")
+    a = shot("mine-layer", "7.5 3 -2 0 1.4 3.2 48"); guide("mine-layer", a); shop("11_mine_layer", a)
     guide("mine-layer-seat", shot("mine-layer-seat", "-1.4 3.1 -2.6 0.7 1.5 0.2 48"))
+
+
+def command():
+    """Command post from behind, set up, and the cabin inside"""
+    truck("KAT1_7t_command", place="2960 1640 20")
+    t("user", "2958.5 1631.5", 1)
+    act("Set up command post")
+    time.sleep(4)
+    act("Open cabin door")
+    a = shot("command-post", "-6.4 3.4 -10.4 0 2 -2.6 42"); guide("command-post", a); shop("12_command_post", a)
+    guide("command-post-inside", shot("command-post-inside", "-0.05 3.1 -4.3 0.1 2.5 -1 78"))
 
 
 def previews():
@@ -165,22 +195,31 @@ def previews():
     out = wb.ROOT / "UI/Textures/EditorPreviews/KAT1"
     out.mkdir(parents=True, exist_ok=True)
     for file in sorted((wb.ROOT / PREFABS).glob("KAT1_*.et")):
-        if file.stem.endswith("_Base"):
+        if file.stem.endswith("_Base") or NAMES and file.stem not in NAMES:
             continue
         truck(file.stem)
         long = 1.17 if "10t" in file.stem else 1
         # the trailer from behind, where its ploughs are; the mines through the open canvas
         if "MiV" in file.stem:
-            a = shot(file.stem, "4.6 2.7 -6.4 0 1.15 0.35 31")
+            a = shot(file.stem, "4.6 2.7 -6.4 0 1.15 0.35 31", 4 / 3)
         elif file.stem.endswith("mines"):
-            a = shot(file.stem, "5.2 3.6 -9.8 0 1.5 -0.9 25")
+            a = shot(file.stem, "5.2 3.6 -9.8 0 1.5 -0.9 28", 4 / 3)
         else:
-            a = shot(file.stem, f"{6.6 * long} {2.9 * long} {9.6 * long} 0 1.45 -0.3 23")
-        k = min(a.width / 16, a.height / 9)
-        x, y = int((a.width - 16 * k) / 2), int((a.height - 9 * k) / 2)
-        a.crop((x, y, x + int(16 * k), y + int(9 * k))).resize((1024, 576), Image.LANCZOS).save(out / f"{file.stem}.tif", compression="tiff_lzw")
+            a = shot(file.stem, f"{6.6 * long} {2.9 * long} {9.6 * long} 0 1.45 -0.3 23", 4 / 3)
+        k = min(a.width / 4, a.height / 3)      # the menu draws them 4:3
+        x, y = int((a.width - 4 * k) / 2), int((a.height - 3 * k) / 2)
+        a.crop((x, y, x + int(4 * k), y + int(3 * k))).resize((800, 600), Image.LANCZOS).save(out / f"{file.stem}.tif", compression="tiff_lzw")
 
 
-for scene in (types, bed, details, cab, night, specials, previews):
+def thumbnail():
+    """Square picture for the project list of the Workbench launcher"""
+    truck("KAT1_5t_canvas", crew=(0, 1))
+    a = shot("thumbnail", "6.5 2.6 9.5 0 1.6 -0.2 28", 1)
+    k = min(a.size)
+    x, y = (a.width - k) // 2, (a.height - k) // 2
+    a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
+
+
+for scene in (types, bed, details, cab, night, specials, command, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()

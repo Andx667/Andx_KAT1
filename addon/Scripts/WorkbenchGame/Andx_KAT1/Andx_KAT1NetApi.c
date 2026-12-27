@@ -94,6 +94,20 @@ class Andx_KAT1Tool : NetApiHandler
 		}
 		if (cmd == "spawn")
 			return Spawn(arg);
+		if (cmd == "clear") // everything this tool has spawned, or the next vehicle ends up inside an old one
+		{
+			foreach (IEntity old : s_aSpawned)
+			{
+				if (old)
+					SCR_EntityHelper.DeleteEntityAndChildren(old);
+			}
+			s_aSpawned.Clear();
+			s_Vehicle = null;
+			s_User = null;
+			s_bDriving = false;
+			GetGame().GetCallqueue().Remove(DriveStep);
+			return "ok";
+		}
 		if (cmd == "place")
 			return Place(arg);
 		if (cmd == "pick")
@@ -102,8 +116,36 @@ class Andx_KAT1Tool : NetApiHandler
 			return Fuel(arg);
 		if (cmd == "hitch")
 			return Hitch(arg);
+		if (cmd == "rest") // mm/s and mrad/s: the game lets nobody spawn at a vehicle that is not exactly at rest
+		{
+			Physics physics = s_Vehicle.GetPhysics();
+			VehicleWheeledSimulation wheels = VehicleWheeledSimulation.Cast(s_Vehicle.FindComponent(VehicleWheeledSimulation));
+			if (arg == "park") // as after the driver has got out
+			{
+				s_bDriving = false;
+				GetGame().GetCallqueue().Remove(DriveStep);
+				wheels.EngineStop();
+				wheels.SetThrottle(0);
+				wheels.SetBreak(1, true);
+				physics.SetActive(ActiveState.ACTIVE);
+				CarControllerComponent car = CarControllerComponent.Cast(s_Vehicle.FindComponent(CarControllerComponent));
+				if (car)
+					car.SetPersistentHandBrake(true);
+			}
+			if (arg == "sleep")
+			{
+				physics.SetVelocity(vector.Zero);
+				physics.SetAngularVelocity(vector.Zero);
+				physics.SetActive(ActiveState.INACTIVE);
+			}
+			return string.Format("%1 %2 active %3", physics.GetVelocity().Length() * 1000, physics.GetAngularVelocity().Length() * 1000, physics.IsActive());
+		}
+		if (cmd == "spawnpoints")
+			return SpawnPoints(arg);
 		if (cmd == "canvas")
-			return Canvas(arg);
+			return Setting(Andx_KAT1CanvasEditorAttribute, arg);
+		if (cmd == "post")
+			return Setting(Andx_KAT1CommandPostEditorAttribute, arg);
 		if (cmd == "trailer")
 			return Trailer(arg);
 		if (cmd == "report")
@@ -180,6 +222,8 @@ class Andx_KAT1Tool : NetApiHandler
 			return Input(arg);
 		if (cmd == "mine")
 			return Mine(arg);
+		if (cmd == "detach")
+			return Detach(arg);
 		if (cmd == "parts")
 			return Parts(s_Vehicle, arg);
 		if (cmd == "actions")
@@ -255,7 +299,7 @@ class Andx_KAT1Tool : NetApiHandler
 	}
 
 	//! Colour of the canvas through the Game Master's own setting (its editor must be open): "1" camouflage, "0" olive, without arguments: state
-	protected string Canvas(string arg)
+	protected string Setting(typename type, string arg)
 	{
 		SCR_AttributesManagerEditorComponentClass data = SCR_AttributesManagerEditorComponentClass.Cast(SCR_AttributesManagerEditorComponentClass.GetInstance(SCR_AttributesManagerEditorComponent, true));
 		if (!data || !s_Vehicle)
@@ -264,15 +308,15 @@ class Andx_KAT1Tool : NetApiHandler
 		SCR_EditableEntityComponent item = SCR_EditableEntityComponent.GetEditableEntity(s_Vehicle);
 		for (int i = 0, count = data.GetAttributesCount(); i < count; i++)
 		{
-			Andx_KAT1CanvasEditorAttribute attribute = Andx_KAT1CanvasEditorAttribute.Cast(data.GetAttribute(i));
-			if (!attribute)
+			SCR_BaseEditorAttribute attribute = data.GetAttribute(i);
+			if (!attribute || attribute.Type() != type)
 				continue;
 			if (arg != "")
 				attribute.WriteVariable(item, SCR_BaseEditorAttributeVar.CreateBool(arg == "1"), manager, 0);
 			SCR_BaseEditorAttributeVar state = attribute.ReadVariable(item, manager);
 			if (!state)
 				return "setting " + i + " of " + count + ", not offered here";
-			return "setting " + i + " of " + count + ", camouflage " + state.GetBool();
+			return "setting " + i + " of " + count + ", value " + state.GetBool();
 		}
 		return "setting missing among " + data.GetAttributesCount();
 	}
@@ -334,6 +378,8 @@ class Andx_KAT1Tool : NetApiHandler
 
 	protected static IEntity s_Vehicle;
 
+	protected static ref array<IEntity> s_aSpawned = {};
+
 	//! "prefab x z [yaw]"
 	protected string Spawn(string arg)
 	{
@@ -343,7 +389,8 @@ class Andx_KAT1Tool : NetApiHandler
 		if (!world)
 			return "no world";
 		// a vehicle spawned into a world that still loads never starts its scripts
-		if (!GetGame().InPlayMode())
+		// and one spawned while another thread loads freezes the Workbench: the clock runs only afterwards
+		if (!GetGame().InPlayMode() || world.GetWorldTime() < 2000)
 			return "not playing yet";
 		Resource resource = Resource.Load(words[0]);
 		if (!resource.IsValid())
@@ -358,6 +405,7 @@ class Andx_KAT1Tool : NetApiHandler
 			Math3D.AnglesToMatrix(Vector(words[3].ToFloat(), 0, 0), params.Transform);
 		params.Transform[3] = position;
 		s_Vehicle = GetGame().SpawnEntityPrefab(resource, world, params);
+		s_aSpawned.Insert(s_Vehicle);
 		if (!s_Vehicle)
 			return "not spawned";
 		HideArea(s_Vehicle);
@@ -424,6 +472,34 @@ class Andx_KAT1Tool : NetApiHandler
 	protected static vector s_vTow, s_vTowed;
 
 	//! Trailers near the camera's vehicle: what they hang on, the gap at the coupling, the angles, the mines. "x z" looks there instead
+	//! Every spawn point with faction, state and place; with a word: whether the player could appear there now
+	//! "1" or "0" first sets whether the Game Master allows spawning at radio vehicles: off by default there
+	protected string SpawnPoints(string arg)
+	{
+		string text;
+		SCR_PlayerSpawnPointManagerComponent manager = SCR_PlayerSpawnPointManagerComponent.Cast(GetGame().GetGameMode().FindComponent(SCR_PlayerSpawnPointManagerComponent));
+		if (manager && !arg.IsEmpty())
+			manager.EnableRadioVehicleSpawning(arg == "1");
+		if (manager)
+			text = "radio vehicles allowed " + manager.IsRadioVehicleSpawningEnabled() + "\n";
+		foreach (SCR_SpawnPoint point : SCR_SpawnPoint.GetSpawnPoints())
+		{
+			SCR_ESpawnResult result;
+			bool free = point.CanReserveFor_S(1, result);
+			vector place, angles;
+			point.GetPositionAndRotation(place, angles);
+			IEntity parent = point.GetRootParent();
+			BaseRadioComponent radio = BaseRadioComponent.Cast(parent.FindComponent(BaseRadioComponent));
+			float range = -1;
+			if (radio && radio.TransceiversCount() > 0)
+				range = radio.GetTransceiver(0).GetRange();
+
+			text += string.Format("'%1' faction '%2' enabled %3 free %4 %5 at %6 origin %7 radio %8\n", point.GetSpawnPointName(), point.GetFactionKey(), point.IsSpawnPointEnabled(), free, typename.EnumToString(SCR_ESpawnResult, result), place, point.GetOrigin(), range);
+		}
+
+		return text;
+	}
+
 	protected string Trailer(string arg)
 	{
 		array<string> words = {};
@@ -632,7 +708,7 @@ class Andx_KAT1Tool : NetApiHandler
 			return "no simulation";
 		Physics physics = s_Vehicle.GetPhysics();
 		if (physics)
-			physics.SetActive(ActiveState.ALWAYS_ACTIVE);
+			physics.SetActive(ActiveState.ACTIVE); // not ALWAYS_ACTIVE: it would never come to rest again
 		CarControllerComponent controller = CarControllerComponent.Cast(s_Vehicle.FindComponent(CarControllerComponent));
 		if (controller)
 			controller.SetPersistentHandBrake(false);
@@ -709,7 +785,9 @@ class Andx_KAT1Tool : NetApiHandler
 		EntitySpawnParams params = new EntitySpawnParams();
 		params.TransformMode = ETransformMode.WORLD;
 		params.Transform[3] = position;
-		return GetGame().SpawnEntityPrefab(Resource.Load("{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"), GetGame().GetWorld(), params);
+		IEntity soldier = GetGame().SpawnEntityPrefab(Resource.Load("{26A9756790131354}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"), GetGame().GetWorld(), params);
+		s_aSpawned.Insert(soldier);
+		return soldier;
 	}
 
 	//! Default crew in every seat, like "fill" in the Game Master
@@ -1012,6 +1090,17 @@ class Andx_KAT1Tool : NetApiHandler
 	}
 
 	//! "name part": place and angles of matching bones of every attached part, in vehicle space
+	protected string Detach(string slotName)
+	{
+		SlotManagerComponent slots = SlotManagerComponent.Cast(s_Vehicle.FindComponent(SlotManagerComponent));
+		EntitySlotInfo slot = slots.GetSlotByName(slotName);
+		if (!slot || !slot.GetAttachedEntity())
+			return "nothing in this slot";
+		SCR_EntityHelper.DeleteEntityAndChildren(slot.GetAttachedEntity());
+		return "removed " + slotName;
+	}
+
+	//! Positions of the bones of attached parts
 	protected string Parts(IEntity parent, string part)
 	{
 		if (!parent)

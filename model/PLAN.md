@@ -33,7 +33,7 @@
 14. [x] Tanker 10 t (below)
 15. [x] Trailer trial: a 5 t on a ball joint behind the 10 t. At 30 km/h, in bends, braking and reversing the gap stayed under 1 mm, so the MiV 85 is a working trailer
 16. [x] MiV 85: trailer, stand-in mine, laying (below)
-17. [ ] Release (Andx), test on a server
+17. [ ] Release (Andx), test with several players (local server test done 2026-12-27)
 18. [ ] Later: see "Ideas for later"
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
@@ -218,10 +218,29 @@ Order: flags, canvas, shelter with command post, repair truck, loads. Each step 
    - Guesses: camouflage in the middle of the roof and on the front of the canvas, look of the rolled up flap.
 3. **Shelter truck 7 t** after `ulrich7` 041: closed cabin on the flatbed inside the side boards, chains, two units at its front end, ladder at the rear. Sizes to settle on the photo: about 3.7 to 3.9 m long there; makers list 2.99 x 2.05 x 1.83 m (FM I) and 4.25 x 2.20 x 2.08 m (FM II), https://www.rheinmetall.com/de/produkte/mobile-funktionsraeume-und-shelter/aluminium-shelter. Sides from one photo, rear, right and roof are guesses until there are photos. One new baked sheet, own wreck, hit zone.
    - **Command post:** `COMM_TRUCK` with radio relay and the game's spawn point for radio vehicles (as `M923A1_command.et`). Deploying as a mobile command post works only in Conflict and needs a test there.
+   - [x] Command post done 2026-12-27, not yet committed. The cabin is an FM2 (Dornier, Zeppelin), 4.25 x 2.20 x 2.07 m, after the photos in `refs/fm2`: outside, roof and inside are measured there. `model/shelter.py`, `model/shelter_room.py`, `model/radio_panels.py`, sheet by `model/export_shelter.py`, script `Andx_KAT1CommandPostComponent`.
+   - Wishes of Andx on the way: tailgate folds down and the ladder comes out when set up, door opens, antennas only while set up, better interior with a white map board. Two operator seats, light and displays only while set up.
+   - Tested in Workbench, one player: set up and pack up, door, both seats, locked while the door is shut, stands on six wheels, drives, packs up when driving off, night and day, wreck (cabin stayed on 5 of 5; before, the game hid it at times), spawn point off when packed and on when set up, truck comes to rest after driving, Game Master setting (called by the test tool, not clicked). In the Game Master spawning at radio vehicles is a setting of the session that is off by default: goes into the guide.
+   - Tested on a local dedicated server with one client (see "Server test"): respawn, late joiner, seat, wreck.
+   - Not tested: several players, saved games, Conflict, console, distant view of the interior.
+   - Guesses: width and front of the two units at the front end, antennas, places of the racks, right desk, map board, clock, distribution board, screen, things on the desks. The awning is left out.
 4. **Repair truck:** same cabin, other signs, with the game's repair station (`Vehicle_RepairBox_Base.et`). Repairs cost supplies where the game mode uses them, so it would need a supply store.
 5. **Loads** as decoration on the open flatbeds: pallets with crates, fuel drums, from the game's files. Fixed, no supplies, gone with the wreck.
 
 Tests for each: all types it is on, wreck, mirrors, distant views, Game Master entry with picture, log without new errors. Not possible here: several players.
+
+## Server test (2026-12-27)
+Packed addon on a local dedicated server, one game client on the same computer, Game Master on Arland. A test helper outside the addon (`../kat1_testserver/addons/KAT1_NetTest`, never publish) acted as server and player and logged what both sides see. Final build, all passed:
+- Joining after the trucks were changed: command post, door, ladder, antennas, canvas colour and flap, flag, tape, coupled trailer are right at once.
+- Changes by the server and actions by the client arrive on both sides; roof hatch and cab doors move for others.
+- Client drives with the trailer up to 28 km/h, a soldier lays mines: gap at the coupling below 6 cm forward, up to 12 cm in reverse.
+- Winch between two trucks, with and without a driver. Cabin seat. Respawn at the command post, 6.8 m behind the truck. Destroyed command post burns out on both sides.
+
+Found there and fixed: nothing moved on clients (`EOnFrame`), the trailer was coupled only on the driver's machine and tore off, the winch crawled because the game brakes a standing car, a pulled truck rolled away afterwards.
+
+Not tested: several players, bad connection, side boards, gun, lights and refuelling on a server, saved games, Conflict, consoles.
+
+Guide cross at the rear: measured again on four photos after a remark by Andx: plate 270 mm, bars 52 x 240 mm, `model/guide_cross.py`.
 
 ## Ideas for later (2026-12-27, kept on the user's word, nothing decided)
 | Version | Pictures in `refs/mns` | Use in the game | Effort |

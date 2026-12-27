@@ -6,6 +6,10 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - **Hard dependency**: Bundeswehr Mod (`59673B087BFF710C`). Refer to its files, never copy them
 - **Read first**: `model/PLAN.md` (decisions, data, next step) and the lessons in `../Andx_Fennek/CLAUDE.md`
 
+## Goals (Andx, for all of their mods)
+- Highest possible quality in textures, models and features, without forgetting user experience and actual playability.
+- Where feasible, choose the server authoritative solution: the server decides and simulates, clients send inputs and show the result.
+
 ## Rules
 1. `addon/` is the only part that gets published. Model scripts exist once, in `model/`.
 2. Never edit generated files, change the script that writes them.
@@ -65,6 +69,25 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Measure the frame rate by switching between with and without several times: it drifts by a third within a minute.
 - Hands do not fit the wheel: move the wheel (`GRIP` in `cab_interior.py`), not the pose. The pose belongs to the Ural's wheel.
 - Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
+
+- Previews for the Game Master are 4:3 and imported with the game's profile `TextureEntityPreview.conf` (sRGB), otherwise they are squashed and too bright. `python model/game_pictures.py KAT1_7t` takes a single one, `thumbnail` the picture for the Workbench launcher.
+
+## Command post
+- Colliders of two attached units push each other away and the truck jumps: those of the room belong to the body of the cabin, the room keeps only FireGeo (without any geometry the game logs an error).
+- An attached part has a destruction handler of its own that may hide it (`m_bAllowHideWreck`), now before, now after our burnt model comes. Give both the same model.
+- A list of points (`array<vector>`) in a prefab is read wrongly: use single vector attributes.
+- `AddChild` moves a light: set its place afterwards with `SetOrigin`, in world coordinates.
+- The spawn point draws a white wall in the Game Master: `m_fHeight 0` on its area mesh.
+- `SetCompartmentAccessible` does not keep anyone out, a lock component does (`Andx_KAT1CabinLockComponent`).
+- The game lets nobody spawn at a vehicle that is not exactly at rest. Never use `ALWAYS_ACTIVE` in tests: the vehicle then trembles for good. `tool rest park`, then `tool rest` shows it; `tool spawnpoints 1` allows spawning at radio vehicles and lists the points.
+- Test in the flat world and in the Game Master: some faults show only in one. Spawn only on a free place, a second truck in the same spot pushes the first away.
+
+## Server
+- Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. Start files and test helper: `../kat1_testserver` (never publish the helper `KAT1_NetTest`). Pack first (`-packAddon`), Workbench closed.
+- Clients never get `EOnFrame` or `EOnFixedFrame` for vehicles they do not simulate, `EntityFlags.ACTIVE` does not help. Move visible things with `CallLater(Tick, 0, true, owner)` and remove it in `OnDelete`.
+- The server keeps simulating a vehicle that a client drives and corrects the client. Joints, forces and brakes must work on both: `IsOwner() || Replication.IsServer()`.
+- The game brakes a car that stands still, also with a driver. `GetPersistentHandBrake` is what the driver has set.
+- A new spawn is refused with `NOT_ALLOWED_TIMER` until the respawn timer has run out.
 
 ## Trailer
 - The game has none. `PhysicsJoint.CreateBallSocket` counts its points from the centre of mass of each body, and joined bodies do not collide.

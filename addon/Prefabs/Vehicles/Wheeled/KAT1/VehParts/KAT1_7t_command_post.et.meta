@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{4BF1B7B94E107EFF}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_command_post.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

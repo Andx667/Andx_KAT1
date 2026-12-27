@@ -16,6 +16,7 @@ nav = [
     { "MG3 on the roof" = "weapons.md" },
     { "Winch" = "winch.md" },
     { "Fuel tanker" = "tanker.md" },
+    { "Command post" = "command-post.md" },
     { "Mine laying trailer" = "mine-layer.md" },
   ] },
   { "For mission makers" = [

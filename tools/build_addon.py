@@ -34,8 +34,9 @@ STEER = {"KAT1_10t": (33, 24)}      # degrees of the steered axles. 10 t: the se
 
 # ---------------------------------------------------------------- pictures for the Game Master, taken by model/game_pictures.py
 PREVIEWS = "UI/Textures/EditorPreviews/KAT1"
+PREVIEW = {"PC": "865CD89AB649BDB4", "XBOX_ONE": "695C2F012C2F4577", "XBOX_SERIES": "95AF36FCAEB55435", "PS4": "6A6C8AB20CB27BA5", "PS5": "59E8F4BEF772ED8F", "HEADLESS": "EFB15B79EE1CA4D1"}      # the game's settings for these pictures: sRGB, otherwise the menu shows them too bright. It draws them 4:3
 for tif in sorted((ROOT / PREVIEWS).glob("*.tif")):
-    meta(f"{PREVIEWS}/{tif.stem}.edds", "TIFFResourceClass", f'   SourceFile "{tif.name}"')
+    meta(f"{PREVIEWS}/{tif.stem}.edds", "TIFFResourceClass", f'   SourceFile "{tif.name}"', {p: f' : "{{{g}}}Configs/System/ResourceTypes/{p}/TextureEntityPreview.conf"' for p, g in PREVIEW.items()})
 
 # ---------------------------------------------------------------- textures of model/make_textures.py
 COLOR = {"PC": "EAB5DE3219F9CBA8", "XBOX_ONE": "91D862F89991BFBE", "XBOX_SERIES": "5FEAED1642ECE679", "PS4": "12273E1A0928F0C4", "HEADLESS": "BEAF5CD0C438676E"}
@@ -72,14 +73,15 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Truck7", "Truck10", "Trailer", "Gear"):
-    MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
+for s in ("Truck", "Truck7", "Truck10", "Trailer", "Shelter", "Gear"):
+    MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Shelter_Camo_BCR" if s == "Shelter" else "KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), 0.2, 0.25, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
 CABIN = dict(DisableInteriorProbes=0, DisablePriorityProbes=0)      # lit by the probe of the cabin, needs BOXVOL_Cabin in the model
 MATERIAL["Paint_Cab"] = emat("Paint_Cab", "MatPBRMulti", **surface("Cab", "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.04, 0.02, 1.2, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True, **CABIN))
 MATERIAL["Parts_Cab"] = emat("Parts_Cab", "MatPBRMulti", **surface("Cab", "parts", ("KAT1_Cab_BCR", "KAT1_Cab_Metal_NMO"), 0.06, 0.03, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"]["Cab"], 1.2, 0, 0.25), False, **CABIN))
 MATERIAL["Dials"] = emat("Dials", **CABIN, BCRMap=tex("KAT1_Dials_BCR"))
 MATERIAL["Dials_Glow"] = emat("Dials_Glow", **CABIN, BCRMap=tex("KAT1_Dials_BCR"), EmissiveMap=tex("KAT1_Dials_EM"), Emissive="1 1 1 0", EmissiveLV=0.5, EmissiveAbsoluteLV=0)
+MATERIAL["Radio"] = emat("Radio", BCRMap=tex("KAT1_Radio_BCR"), EmissiveMap=tex("KAT1_Radio_EM"), Emissive="1 1 1 0", EmissiveLV=2, EmissiveAbsoluteLV=0)      # fronts of the sets in the cabin: displays, screen and lamps glow
 MATERIAL["Mirror"] = emat("Mirror", "MatCommon", Color="0.9 0.9 0.9 1", CastShadow=0, ReceiveShadow=0, NoDecals=1, CrossFade=0, AlbedoMap='"$rendertarget"', DisablePrexposure=0, DisableEmptyRTRender=1)      # live picture, see Andx_KAT1MirrorsComponent
 MIRROR_VIEW = emat("Mirror_View", "HDREffect", TargetBrightness=0.18, SpeedDarkToBright=20, SpeedBrightToDark=20, ToneMapping="Linear", HDR=0, BloomIntensity=0, Vignette=0)      # leaves the picture unexposed: the eye behind the wheel exposes it together with everything else
 MATERIAL["Wreck_Burnt"] = emat("Wreck_Burnt", BCRMap=tex("KAT1_Wreck_BCR"), NMOMap=tex("KAT1_Paint_NMO"))
@@ -126,7 +128,7 @@ LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", Emis
 CLOTHS = {n: emat(n, BCRMap=tex(f"KAT1_{n}_BCR"), MetalnessScale=0, DetailNormalPower=0.5, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 7\n  TilingV 7\n }}') for n in ("Canvas", "Canvas_Camo")}      # sheet of 6.6 m, see model/canvas.py
 MATERIAL.update(Canvas=CLOTHS["Canvas"], Canvas_Inside=CLOTHS["Canvas"], Canvas_Metal=emat("Canvas_Metal", Color="0.024 0.025 0.024 1", RoughnessScale=0.65, MetalnessScale=0.2))
 MATERIAL["Flag_Pole"] = emat("Flag_Pole", Color="0.035 0.045 0.03 1", RoughnessScale=0.7, MetalnessScale=0)
-XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load|Flag_Pole|Flap|Flap_Up)", n)}
+XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_|Shelter_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room|Flag_Pole|Flap|Flap_Up)", n)}
 MATERIAL.update({n: emat(n, folder="Lights/Data", Color=c, Emissive=e + " 0", EmissiveLV=lv, EmissiveAbsoluteLV=0, RoughnessScale=0.6) for n, c, e, lv in (("Glow_Cross", "0.58 0.58 0.56 1", "1 1 1", 0.5), ("Glow_Convoy", "0.42 0.012 0.01 1", "1 0.05 0.04", 2.5))})      # blackout lights
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
 LIGHTS = {n: model(n, "Lights") for n in MAN if "_Light_" in n}
@@ -481,7 +483,7 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
 }}''']
 
 # ---------------------------------------------------------------- benches in the bed: seats as in the game's Ural 4320, people climb in and out at the tailgate
-def troops(key): return sorted((p[len("passenger_"):-len("_idle")] for p in MAN[key + "_Benches"]["points"] if p.endswith("_idle")), key=lambda s: (s[0], int(s[1:])))
+def troops(key, model="_Benches"): return sorted((p[len("passenger_"):-len("_idle")] for p in MAN[key + model]["points"] if p.endswith("_idle")), key=lambda s: (s[0], int(s[1:])))
 
 
 POSES = {"l": (2, 6, 7, 8, 9, 6, 7, 8, 9, 6), "r": (7, 9, 3, 9, 3, 8, 9, 3, 7, 9)}      # sitting poses of the Ural's seats
@@ -530,13 +532,13 @@ def rear_door(side, index):
 def storage(where): return game_action("SCR_OpenVehicleStorageAction", "storage", f'"{{4758882BA3638A5D}}{CORE}Configs/Actions/OpenVehicleStorageAction.conf"', [where], chr(10) + ' "Sort Priority" 16')
 
 
-def benches(key):
-    seats = troops(key)
-    return prefab(key + "_benches", "VehParts", f'''GenericEntity : "{{278E487E19D82680}}{CORE}Vehicle_Cargo_Base.et" {{
+def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, more=""):
+    seats = troops(key, model)
+    return prefab(key + name, "VehParts", f'''GenericEntity : "{{278E487E19D82680}}{CORE}Vehicle_Cargo_Base.et" {{
  ID "@ID@"
  components {{
   MeshObject "{{4B42E716914465B9}}" {{
-   Object {ref(XOB[(key + "_Benches")[5:]])}
+   Object {ref(XOB[(key + model)[5:]])}
   }}
   SCR_BaseCompartmentManagerComponent "{{2CD4A765A7D52986}}" {{
    DoorInfoList {{
@@ -549,13 +551,13 @@ def benches(key):
   }}
   ActionsManagerComponent "{{2CD4A765B4482F53}}" {{
    ActionContexts {{
-{indent(nl.join([context("door_rear", "door_rear", "0 0 0", 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", "0 0.05 0", 0.3) for s in seats)]), 4)}
+{indent(nl.join([context("door_rear", "door_rear", door, 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", "0 0.05 0", 0.3) for s in seats)]), 4)}
    }}
    additionalActions {{
-{indent(storage("door_rear"), 4)}
+{indent(storage("door_rear"), 4) if store else ""}
    }}
   }}
-{part()}  VehicleAnimationComponent "{{50B812962B17E60B}}" {{
+{part()}{more}  VehicleAnimationComponent "{{50B812962B17E60B}}" {{
    AnimGraph "{{509522ED511E9EFE}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
    AnimInstance "{{20E1A6B9A07E4CFD}}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL_vehicle.asi"
    StartNode "VehicleMasterControl"
@@ -1630,13 +1632,84 @@ def tank_unit():
 TANK_UNIT = tank_unit()
 
 
-def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False):
+def shelter_unit():
+    """cabin FM2 as command post on the 7 t: hit zone and spawn point as on the game's command truck.
+    The game would hide it once its hit zone is gone, at times after our part has put in the burnt model: both get the same one.
+    Height 0: otherwise the Game Master draws the area for spawning as a white wall around the truck"""
+    rear = MAN["shelter"]["rear"]
+    return prefab("KAT1_7t_command_post", "VehParts", f'''GenericEntity : "{{059484D1484C4F3F}}{CORE}Vehicle_Command_Base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{4B42E716914465B9}}" {{
+   Object {ref(XOB["Shelter_Body"])}
+  }}
+  SCR_DamageManagerComponent "{{3EBB276D48AFFF41}}" {{
+   "Additional hit zones" {{
+    SCR_DestructibleHitzone Cargo {{
+     m_pDestructionHandler SCR_DestructionBaseHandler "{{5C77025948537C40}}" {{
+      m_sWreckModel {ref(XOB["Shelter_Wreck"])}
+      m_bAllowHideWreck 0
+     }}
+    }}
+   }}
+  }}
+{part(XOB["Shelter_Wreck"])} }}
+ {{
+  SCR_RadioVehicleSpawnPoint : "{{07CBFE3AFABFB760}}Prefabs/MP/Spawning/RadioVehicleSpawnPoint.et" {{
+   ID "{guid("shelterspawn")}"
+   components {{
+    SCR_SpawnPointAreaMeshComponent "{{56C25DC99E04349A}}" {{
+     m_fHeight 0
+    }}
+   }}
+   coords 0 0 {rear - 3:.2f}
+   m_Info SCR_UIInfo "{{5E3EA4953A7E903F}}" {{
+    Name "{next(k.name for k in TRUCKS if k.key == "KAT1_7t")} (command post)"
+   }}
+  }}
+ }}
+}}''')
+
+
+COMMAND_POST = shelter_unit(); SH = MAN["shelter"]; game = lambda p: f"{p[0]:.3f} {p[2]:.3f} {p[1]:.3f}"      # from the model's axes to the game's
+COMMAND_ROOM = benches("KAT1_Shelter", "_Room", "_room", "0 -0.45 -0.3", False, f'  Andx_KAT1CabinLockComponent {I("cabinlock")} {{\n  }}\n  ParametricMaterialInstanceComponent "{{6A22B3EDE93B2240}}" {{\n   EmissiveMultiplier 0\n  }}\n')      # inside of the cabin with two seats
+CABIN_DOOR, ANTENNAS, LADDER = (prefab("KAT1_Shelter_" + n.lower(), "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  MeshObject {I("shelter" + n + "mesh")} {{
+   Object {ref(XOB["Shelter_" + n])}
+  }}
+  Hierarchy {I("shelter" + n + "hierarchy")} {{
+  }}
+{part()} }}{child}
+}}''') for n, child in (("Door", ""), ("Antennas", ""), ("Ladder", f'''
+ {{
+  GenericEntity {{
+   ID "{guid("shelterrail")}"
+   components {{
+    MeshObject {I("shelterrail1")} {{
+     Object {ref(XOB["Shelter_Ladder_Rail"])}
+    }}
+    Hierarchy {I("shelterrail2")} {{
+    }}
+{indent(part().rstrip(nl), 2)}
+   }}
+   coords {game(SH["rail"])}
+  }}
+ }}''')))
+
+
+def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
-    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["MG3"] * gun; empty = len(truck.axles) == 4 and not troops or mines; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})" if more else "")
+    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["MG3"] * gun; empty = len(truck.axles) == 4 and not troops or mines; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
-    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT)] * tanker
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT)] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
+ PivotID "v_root"
+ Offset {game(SH.get(p, (0, 0, 0)))}
+ Prefab {ref(f)}
+}}''' for n, p, f in (("Ladder", "ladder", LADDER), ("CabinDoor", "hinge", CABIN_DOOR), ("Antennas", "", ANTENNAS)))] * command
     if mines:
         slots += [slot("RegisteringComponentSlotInfo", "Cargo", None), f'''EntitySlotInfo Load {{
  PivotID "v_root"
@@ -1662,6 +1735,15 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  }}
  Duration 2
 }}''')
+    if command:
+        edge = truck.body["bones"]["v_tailgate"][1]
+        for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 0.8, 0.5)):
+            places.append(context(ctx, "v_root", off, r)); acts.append(f'''Andx_KAT1{cls} {I("act" + ctx)} {{
+ ParentContextList {{
+  "{ctx}"
+ }}
+ Duration {t}
+}}''')
     cloth = f'''  Andx_KAT1CanvasComponent {I("canvasscript")} {{
    m_sCamouflage {ref(CLOTHS["Canvas_Camo"])}
    m_sCloth {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Canvas"])}
@@ -1684,22 +1766,47 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
    }}
   }}
 '''
-    traits = ["TRAIT_REFUELING"] * tanker + ["TRAIT_ARMED"] * gun
+    traits = ["TRAIT_REFUELING"] * tanker + ["TRAIT_RADIO"] * command + ["TRAIT_ARMED"] * gun
     armed = (f'''
     m_aAuthoredLabels + {{
      {" ".join(traits)}
     }}''' if traits else "") + ('''
     m_aOccupantFillCompartmentTypes {
      PILOT TURRET CARGO
-    }''' if gun else "")
+    }''' if gun else "") + (f'''
+    m_EntityBudgetCost {{
+     SCR_EntityBudgetValue {I("budgetcommand")} {{
+      m_Value 420
+     }}
+    }}''' if command else "")
     heavy = f'''  RigidBody "{{51DAA09FECF52BBF}}" {{
    Mass {truck.mass + 3000}
   }}
-''' if tanker else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel; the game does not change the mass with the contents
+''' if tanker or command else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
     fuel_icon = f'''
     Description "#AR-EditableEntity_SupportStationSystem_Fuel_Description"
     Icon "{{23EE5CFFB9D43382}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Fuel.edds"
-    IconSetName ""''' if tanker else ""
+    IconSetName ""''' if tanker else '''
+    Icon "{69691B5E759C0362}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Command.edds"
+    IconSetName ""''' if command else ""
+    post = f'''  Andx_KAT1CommandPostComponent {I("postscript")} {{
+   m_vLadderStowed {game(SH["ladder"])}
+   m_vLadderSet {MAN["KAT1_Shelter_Body"]["points"]["door"][0]:.3f} 1.605 {truck.body["bones"]["v_tailgate"][1] - 0.05:.3f}
+   m_vRail {game(SH["rail"])}
+   m_vHinge {game(SH["hinge"])}
+   m_vLampFront {game([0, -1.45, 3.38])}
+   m_vLampRear {game([0, -3.35, 3.38])}
+  }}
+''' if command else ""
+    radio = '''  BaseRadioComponent "{51EAE034CD7B7A2C}" {
+   "Turned on" 1
+   Transceivers {
+    RelayTransceiver "{5A9ABE5DB2EE7018}" {
+     "Transmitting Range" 2000
+    }
+   }
+  }
+''' if command else ""      # reach of the game's command truck
     belts = f'''  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
    MultiSlots {{
     MultiSlotConfiguration {I("belts")} {{
@@ -1726,11 +1833,11 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     m_Image {ref(f"{PREVIEWS}/{name}.edds")}{armed}
    }}
   }}
-{load}{cloth}{slots_} }}{nl + ' m_eVehicleType FUEL_TRUCK' if tanker else ''}
+{load}{cloth}{post}{radio}{slots_} }}{nl + ' m_eVehicleType FUEL_TRUCK' if tanker else nl + ' m_eVehicleType COMM_TRUCK' if command else ''}
 }}''')
 
 
-VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True)) + ((True, False, False, False, True),) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
+VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True)) + ((True, False, False, False, True), (False,) * 5 + (True,)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
 
 # ---------------------------------------------------------------- Game Master: it only offers what its edit mode lists, so our list is added to the game's prefab (same path and ID = change)
 REG = "Configs/Editor/PlaceableEntities/KAT1_Vehicles.conf"
@@ -1768,6 +1875,8 @@ write(SAVE, f'''EntityPersistenceConfig : "{{C676762C801B4B31}}Configs/Systems/P
   }}
   Andx_KAT1CanvasComponentSerializer {I("savecanvas")} {{
   }}
+  Andx_KAT1CommandPostComponentSerializer {I("savepost")} {{
+  }}
  }}
 }}''')
 meta(SAVE, "CONFResourceClass")
@@ -1781,6 +1890,14 @@ write(LIST, f'''SCR_EditorAttributeList {{
    m_UIInfo SCR_EditorAttributeUIInfo {I("gmcanvasinfo")} {{
     Name "Camouflaged canvas"
     Description "Flecktarn instead of plain olive on the canvas of this KAT1."
+   }}
+   m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
+   m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"
+  }}
+  Andx_KAT1CommandPostEditorAttribute {I("gmpost")} {{
+   m_UIInfo SCR_EditorAttributeUIInfo {I("gmpostinfo")} {{
+    Name "Command post set up"
+    Description "Tailgate and ladder down. Players can only spawn at this KAT1 while it is set up."
    }}
    m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
    m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"

@@ -22,6 +22,7 @@ The trucks need the **Bundeswehr Mod** (about 4 GB). The Workshop offers to down
 | Empty flatbed | no | no | plain version and (MG3) |
 | Fuel tanker | no | no | (tanker), (tanker, MG3) |
 | Load of mines | no | (canvas, mines) | no |
+| Radio cabin | no | (command post) | no |
 
 The [mine laying trailer](mine-layer.md) **MiV 85** is a vehicle of its own in the list.
 
@@ -72,6 +73,7 @@ All special functions work like doors: look at the part and use the action that 
 | Side boards | Open and close each one (versions without canvas) |
 | Front and rear, right side | Take the [winch](winch.md) hook |
 | Pump at the rear of the tanker | [Refuel](tanker.md) vehicles and canisters |
+| Rear of the command post | [Set it up](command-post.md), pack it up, open the cabin door |
 | Tailgate | Climb into the bed, open the storage |
 | Roof hatch, from inside or outside | Open and close it (versions without MG3) |
 | Number plates | Tape them over, remove the tape |

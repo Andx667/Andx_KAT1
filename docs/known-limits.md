@@ -1,10 +1,12 @@
 # Known limits
 
-The functions were tested in the Arma Reforger Workbench by a single player. This list will change with every version.
+So far the trucks were tested in the Workbench and on a local dedicated server with one connected player, who joined after the trucks were in use. This list will change with every version.
 
 ## Not tested
 
-- Several players on a server: doors, boards, canvas flap, gun, tape, flags, lights, winch and trailer
+- Several real players at the same time, and players with a slow connection
+- Side boards, gun, lights and refuelling on a server
+- Conflict and other game modes than the Game Master
 - Consoles (Xbox, PlayStation)
 - Saved games
 - Damage by real weapons, shot-out wheels
@@ -28,6 +30,7 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 - The driver sits and moves like the one of the game's Ural 4320.
 - The brake lights come on during blackout too.
 - The canvas flap opens and closes at once, without a movement. People climb through it when it is closed.
+- The command post has no awning, and its two units at the front end of the cabin are only for show.
 - The convoy flag always blows towards the rear of the truck, whatever the wind. Through an open door the cloth may show.
 - The side boards open only on trucks without canvas, because the canvas is tied to them.
 - The winch cable is a straight line. It does not bend around trees or corners.
@@ -39,7 +42,7 @@ The functions were tested in the Arma Reforger Workbench by a single player. Thi
 
 ## Estimated values
 
-No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t, winding speed of the winch, place and size of the convoy flag, weight of the tank unit, centre of mass of the trailer, distance between the mines.
+No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t, winding speed of the winch, place and size of the convoy flag, antennas and arrangement of the equipment in the command post, weight of the tank unit, centre of mass of the trailer, distance between the mines.
 
 ## Report a problem
 

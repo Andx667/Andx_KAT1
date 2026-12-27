@@ -9,12 +9,12 @@ from mathutils.bvhtree import BVHTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
 TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; MANIFEST = os.path.join(OUT, f'manifest{TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz')
-SHEETS = ('Truck', 'Cab', 'Gear') if FIVE else ('Trailer',) if TAIL == '_miv' else ('Truck' + TAIL[1:-1],); LODS = {}
+SHEETS = ('Truck', 'Cab', 'Gear') if FIVE else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Truck' + TAIL[1:-1],); LODS = {}
 for o in O:
-    m = re.match(r'(KAT1_(?:\d+t_|MiV_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Hook|Cable|Tank|Mine|Load))_LOD(\d)$', o.name)
+    m = re.match(r'(KAT1_(?:\d+t_|MiV_|Shelter_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Hook|Cable|Tank|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room))_LOD(\d)$', o.name)
     if o.type == 'MESH' and m: LODS.setdefault(m[1], {})[int(m[2])] = o
-BASE = {n: LODS[n][0] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch', 'Hook', 'Cable', 'Tank', 'Mine', 'Load') for n in LODS if n.endswith('_' + k)}; LIFT = json.load(open(MANIFEST))['lift']; BODY = next(iter(BASE))
-PICTURE = ('Glass', 'Dials', 'Load_Class', 'Placards', 'Text_Tank', 'Number_Plate', 'Plate_Digit', 'Sign_')      # not on the sheets
+BASE = {n: LODS[n][0] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch', 'Hook', 'Cable', 'Tank', 'Mine', 'Load', 'Antennas', 'Ladder', 'Ladder_Rail', 'Door', 'Room') for n in LODS if n.endswith('_' + k)}; LIFT = json.load(open(MANIFEST))['lift']; BODY = next(iter(BASE))
+PICTURE = ('Glass', 'Dials', 'Radio', 'Load_Class', 'Placards', 'Text_Tank', 'Number_Plate', 'Plate_Digit', 'Sign_')      # not on the sheets
 for o in bpy.context.view_layer.objects: o.hide_set(False); o.select_set(False)
 
 
@@ -24,6 +24,7 @@ def geometry(me, s=''):
     return v.reshape(-1, 3), lv.reshape(-1, 3), no.reshape(-1, 3), np.array([not m.name.startswith(PICTURE) and m.name.endswith(s) for m in me.materials])[mi]
 
 
+def swatches(me): a = np.empty(len(me.polygons), 'i4'); me.attributes['swatch'].data.foreach_get('value', a); return a
 def getuv(me, layer): a = np.empty(len(me.loops) * 2, 'f4'); me.uv_layers[layer].data.foreach_get('uv', a); return a.reshape(-1, 3, 2)
 def setuv(me, layer, a): me.uv_layers[layer].data.foreach_set('uv', a.astype('f4').ravel())
 
@@ -64,7 +65,7 @@ area3 = lambda v, lv: np.linalg.norm(np.cross(v[lv[:, 1]] - v[lv[:, 0]], v[lv[:,
 def area2(uv): a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
 
 
-ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6}      # everybody looks at the wheels, and four of them share one place
+ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6, 'KAT1_Shelter_Room': 1.3}; LARGE = {20: .32, 21: .32, 6: .25}      # everybody looks at the wheels, and four of them share one place
 for s in SHEETS:
     G = [(n, o) for n, o in BASE.items() if geometry(o.data, '_' + s)[3].any()]; bpy.ops.object.select_all(action='DESELECT')
     for n, o in G:
@@ -74,6 +75,7 @@ for s in SHEETS:
     for n, o in G:                                             # rescale every piece around its corner
         v, lv, no, sel = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres'); isl, cnt = islands(lv, uv, sel); f = isl >= 0; ar = area3(v, lv)
         vis = np.bincount(isl[f], (ar * VIS[n])[f], cnt) / np.maximum(np.bincount(isl[f], ar[f], cnt), 1e-12); k = np.where(vis > .02, 1., .2) * BOOST.get(n, 1)
+        if n.endswith('_Room'): one = np.zeros(cnt, int); one[isl[f]] = swatches(o.data)[f]; k *= [LARGE.get(int(i), 1) for i in one]      # inside of the cabin: plain walls, floor and board leave their room on the sheet to everything else
         lo = np.full((cnt, 2), 1e9); np.minimum.at(lo, np.repeat(isl[f], 3), uv[f].reshape(-1, 2)); uv[f] = lo[isl[f]][:, None] + (uv[f] - lo[isl[f]][:, None]) * k[isl[f]][:, None, None]; setuv(o.data, 'UV_Metres', uv)
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', shape_method='CONCAVE', scale=True, margin_method='FRACTION', margin=.0006); bpy.ops.object.mode_set(mode='OBJECT'); fill = 0
@@ -83,14 +85,13 @@ for s in SHEETS:
     say(s, 'sheet used %.0f %%' % (fill * 100))
 
 # ---- lower detail levels: every face goes to the piece of the nearest face that looks the same way
-def swatches(me): a = np.empty(len(me.polygons), 'i4'); me.attributes['swatch'].data.foreach_get('value', a); return a
 
 
 def pattern(n, s): me = LODS[n][0].data; return *geometry(me, '_' + s), getuv(me, 'UV_Metres'), swatches(me), *ISL[n, s]
 
 
 if FIVE: np.savez(CABUV, *pattern(BODY, 'Cab'))
-elif TAIL != '_miv':      # the cab is the same: take over the places face by face, by the corners
+elif TAIL not in ('_miv', '_shelter'):      # the cab is the same: take over the places face by face, by the corners
     q = np.load(CABUV); q = [q[f'arr_{i}'] for i in range(8)]; q[7] = int(q[7]); ISL[BODY, 'Cab'] = q; me = BASE[BODY].data; v, lv, no, sh = geometry(me, '_Cab'); uv = getuv(me, 'UV_Metres'); key = lambda p: tuple(int(x) for x in np.round(p * 5000)); there = {}
     for i in np.nonzero(q[3])[0]: k = [key(q[0][c]) for c in q[1][i]]; there.setdefault(tuple(sorted(k)), dict(zip(k, q[4][i])))
     miss = 0
@@ -128,7 +129,7 @@ for o in O: o.hide_render = True
 B = []
 for i, (n, o) in enumerate(BASE.items()):
     q = O.new('bake_' + n, o.data.copy()); sc.collection.objects.link(q); q.location = (60 * i, 0, LIFT.get(n, 0)); q.data.uv_layers.active = q.data.uv_layers['UV_Metres']; q.data.uv_layers['UV_Metres'].active_render = True; B.append(q)
-    k = [i for i, m in enumerate(q.data.materials) if m.name.startswith(PICTURE[2:])]; b = bmesh.new(); b.from_mesh(q.data); bmesh.ops.delete(b, geom=[p for p in b.faces if p.material_index in k], context='FACES'); b.to_mesh(q.data); b.free()      # pictures would darken the paint behind them
+    k = [i for i, m in enumerate(q.data.materials) if m.name.startswith(('Dials', 'Radio') + PICTURE[3:])]; b = bmesh.new(); b.from_mesh(q.data); bmesh.ops.delete(b, geom=[p for p in b.faces if p.material_index in k], context='FACES'); b.to_mesh(q.data); b.free()      # pictures would darken the paint behind them
     q.data.attributes.new('turns', 'FLOAT', 'FACE').data.foreach_set('value', np.full(len(q.data.polygons), float(n == 'KAT1_Wheel'), 'f4'))      # a wheel turns: no dust from below
 img = {(s, k): bpy.data.images.new(f'surf_{s}_{k}', SIZE, SIZE, alpha=False, float_buffer=False) for s in SHEETS for k in 'ABN'}
 for im in img.values(): im.colorspace_settings.name = 'Non-Color'

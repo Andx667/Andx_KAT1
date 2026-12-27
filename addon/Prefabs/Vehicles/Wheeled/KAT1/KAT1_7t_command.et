@@ -1,0 +1,223 @@
+Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
+ ID "E0CC421422AD3F5D"
+ components {
+  RigidBody "{51DAA09FECF52BBF}" {
+   Mass 14750
+  }
+  SCR_BaseCompartmentManagerComponent "{20FB66C5DCB8DF72}" {
+   CompartmentSlots {
+    CargoCompartmentSlot Passenger_m01 : "{9BD4548866DA1807}Prefabs/Vehicles/Core/Configs/CargoCompartment_Base.conf" {
+     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+      ParentContextList {
+       "door_r01" "passenger_m_idle"
+      }
+     }
+     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+      ParentContextList {
+       "door_r01_int"
+      }
+     }
+     JumpOutAction SCR_JumpOutAction "{5D0B1D46E1FC958A}" {
+      ParentContextList {
+       "door_r01_int"
+      }
+     }
+     SwitchSeatAction SCR_SwitchSeatAction "{509D56665850650D}" {
+      ParentContextList {
+       "passenger_m_idle"
+      }
+     }
+     AdditionalActions {
+      SCR_RemoveCasualtyUserAction "{5D528255CC646B68}" {
+       ParentContextList {
+       "passenger_m_idle"
+      }
+      }
+      SCR_RemoveCasualtyUserAction "{61089D5E00C44348}" {
+       ParentContextList {
+       "door_r01"
+      }
+      }
+     }
+     PassengerPositionInfo EntitySlotInfo "{699366C6D607AD06}" {
+      PivotID "passenger_m_idle"
+     }
+     SeatType 4
+     DoorInfoList {
+      1
+     }
+     UIInfo SCR_ActionUIInfo "{50870A10CE897250}" {
+      Name "Passenger, middle"
+     }
+     BaseCoverage 0.3
+     ContextName "passenger_m_idle"
+     m_DefaultOccupantData SCR_DefaultOccupantData "{0BCB6C52C372507D}" {
+      m_sDefaultOccupantPrefab "{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"
+     }
+    }
+   }
+  }
+  SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
+   m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
+    Name "MAN KAT1 7 t (command post)"
+    Icon "{69691B5E759C0362}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Command.edds"
+    IconSetName ""
+    m_Image "{53172DB3520D7E58}UI/Textures/EditorPreviews/KAT1/KAT1_7t_command.edds"
+    m_aAuthoredLabels + {
+     TRAIT_RADIO
+    }
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{749427C531A2E7EF}" {
+      m_Value 420
+     }
+    }
+   }
+  }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   ActionContexts {
+    UserActionContext "{E3AD443DA02A02EC}" {
+     ContextName "board_l0"
+     Position PointInfo "{07AA0D2D68929DD6}" {
+      PivotID "v_board_l0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2DECC78C7B442401}" {
+     ContextName "board_l1"
+     Position PointInfo "{4EE3CB0A42117791}" {
+      PivotID "v_board_l1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{20AD11C250FEE7A7}" {
+     ContextName "board_r0"
+     Position PointInfo "{5C9223D8FFC9C7CB}" {
+      PivotID "v_board_r0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2A8E58C9B751DCB2}" {
+     ContextName "board_r1"
+     Position PointInfo "{DA624B2C76DA2D88}" {
+      PivotID "v_board_r1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{6A78E20337822951}" {
+     ContextName "post"
+     Position PointInfo "{F8886D8E61D125D7}" {
+      PivotID "v_root"
+      Offset 0 2.15 -5.01
+     }
+     Radius 0.7
+     Omnidirectional 1
+    }
+    UserActionContext "{2C07414787A5196C}" {
+     ContextName "cabindoor"
+     Position PointInfo "{C564859062C07BCF}" {
+      PivotID "v_root"
+      Offset -0.4 2.45 -5.01
+     }
+     Radius 0.8
+     Omnidirectional 1
+    }
+   }
+   additionalActions {
+    Andx_KAT1SignalAction "{60C82E11B95BE302}" {
+     ParentContextList {
+      "board_l0"
+     }
+     m_sSignalName "KAT1_Board_l0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{40474374CE21B5B9}" {
+     ParentContextList {
+      "board_l1"
+     }
+     m_sSignalName "KAT1_Board_l1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{06C946C138BB8286}" {
+     ParentContextList {
+      "board_r0"
+     }
+     m_sSignalName "KAT1_Board_r0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1SignalAction "{8314C779F9A6785A}" {
+     ParentContextList {
+      "board_r1"
+     }
+     m_sSignalName "KAT1_Board_r1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1CommandPostAction "{48AF165FB43C8FEE}" {
+     ParentContextList {
+      "post"
+     }
+     Duration 3
+    }
+    Andx_KAT1CabinDoorAction "{4EE66AC14807F529}" {
+     ParentContextList {
+      "cabindoor"
+     }
+     Duration 0.5
+    }
+   }
+  }
+  Andx_KAT1CommandPostComponent "{85C3EC559D147C16}" {
+   m_vLadderStowed 0.815 3.280 -4.680
+   m_vLadderSet -0.050 1.605 -5.010
+   m_vRail 0.272 0.000 -0.200
+   m_vHinge 0.500 1.580 -4.596
+   m_vLampFront 0.000 3.380 -1.450
+   m_vLampRear 0.000 3.380 -3.350
+  }
+  BaseRadioComponent "{51EAE034CD7B7A2C}" {
+   "Turned on" 1
+   Transceivers {
+    RelayTransceiver "{5A9ABE5DB2EE7018}" {
+     "Transmitting Range" 2000
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    RegisteringComponentSlotInfo Cargo {
+     Prefab "{4BF1B7B94E107EFF}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_command_post.et"
+    }
+    RegisteringComponentSlotInfo Crew {
+     Prefab "{1244A6EE9F79A625}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_room.et"
+    }
+    EntitySlotInfo Ladder {
+     PivotID "v_root"
+     Offset 0.815 3.280 -4.680
+     Prefab "{20D1B424D9B76487}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_ladder.et"
+    }
+    EntitySlotInfo CabinDoor {
+     PivotID "v_root"
+     Offset 0.500 1.580 -4.596
+     Prefab "{F222A996A86E360F}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_door.et"
+    }
+    EntitySlotInfo Antennas {
+     PivotID "v_root"
+     Offset 0.000 0.000 0.000
+     Prefab "{032119A7C55A11AF}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_antennas.et"
+    }
+   }
+  }
+ }
+ m_eVehicleType COMM_TRUCK
+}
