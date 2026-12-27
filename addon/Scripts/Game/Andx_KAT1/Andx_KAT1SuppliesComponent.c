@@ -1,4 +1,4 @@
-[ComponentEditorProps(category: "Andx_KAT1", description: "The supplies on the bed burn with the truck")]
+[ComponentEditorProps(category: "Andx_KAT1", description: "The supplies on the bed or in the workshop burn with the truck")]
 class Andx_KAT1SuppliesComponentClass : ScriptComponentClass
 {
 }
@@ -28,10 +28,34 @@ class Andx_KAT1SuppliesComponent : ScriptComponent
 
 		SCR_ResourceComponent resources = SCR_ResourceComponent.Cast(GetOwner().FindComponent(SCR_ResourceComponent));
 		if (!resources)
+		{
+			EmptyUnit();
 			return;
+		}
 
 		SCR_ResourceEncapsulator store = resources.GetEncapsulator(EResourceType.SUPPLIES);
 		if (store && store.GetAggregatedResourceValue() > 0)
 			store.RequestConsumtion(store.GetAggregatedResourceValue());
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! Workshop: the store belongs to the unit on the bed
+	protected void EmptyUnit()
+	{
+		SlotManagerComponent slots = SlotManagerComponent.Cast(GetOwner().FindComponent(SlotManagerComponent));
+		if (!slots)
+			return;
+
+		EntitySlotInfo unit = slots.GetSlotByName("Cargo");
+		if (!unit || !unit.GetAttachedEntity())
+			return;
+
+		SCR_ResourceComponent resources = SCR_ResourceComponent.Cast(unit.GetAttachedEntity().FindComponent(SCR_ResourceComponent));
+		if (!resources)
+			return;
+
+		SCR_ResourceContainer container = resources.GetContainer(EResourceType.SUPPLIES);
+		if (container)
+			container.SetResourceValue(0);
 	}
 }

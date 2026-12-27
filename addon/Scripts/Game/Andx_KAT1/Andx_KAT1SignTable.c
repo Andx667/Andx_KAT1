@@ -125,6 +125,8 @@ class Andx_KAT1SignTable
 		s_mMaterials.Insert("Symbol_Headquarters_Dark", "{FE745CF4A6156F91}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Headquarters_Dark.emat");
 		s_mMaterials.Insert("Symbol_Infantry", "{B8AA04147D3F4C9A}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Infantry.emat");
 		s_mMaterials.Insert("Symbol_Infantry_Dark", "{0B076108399DCCAD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Infantry_Dark.emat");
+		s_mMaterials.Insert("Symbol_Maintenance", "{A80BA8F6DF53EF7A}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Maintenance.emat");
+		s_mMaterials.Insert("Symbol_Maintenance_Dark", "{D85A3166A3B3040B}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Maintenance_Dark.emat");
 		s_mMaterials.Insert("Symbol_MechInfantry", "{0D0451A666B40235}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_MechInfantry.emat");
 		s_mMaterials.Insert("Symbol_MechInfantry_Dark", "{8F8E2DFC171E348B}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_MechInfantry_Dark.emat");
 		s_mMaterials.Insert("Symbol_Medical", "{1BFA77CA76B0843F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Medical.emat");

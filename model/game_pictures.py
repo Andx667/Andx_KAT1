@@ -207,6 +207,17 @@ def command():
     guide("command-post-inside", shot("command-post-inside", "-0.05 3.1 -4.3 0.1 2.5 -1 78"))
 
 
+def repair():
+    """Repair truck from behind, set up, and the workshop inside"""
+    truck("KAT1_7t_repair", place="2960 1640 20")
+    t("user", "2958.5 1631.5", 1)
+    act("Set up workshop")
+    time.sleep(4)
+    act("Open cabin door")
+    a = shot("repair-truck", "-6.4 3.4 -10.4 0 2 -2.6 42"); guide("repair-truck", a); shop("14_repair_truck", a)
+    guide("repair-truck-inside", shot("repair-truck-inside", "-0.05 3.1 -4.3 0.1 2.5 -1 78"))
+
+
 def previews():
     """Pictures for the Game Master. Run tools/build_addon.py afterwards, then tools/workbench.py import .edds"""
     out = wb.ROOT / "UI/Textures/EditorPreviews/KAT1"
@@ -224,6 +235,9 @@ def previews():
             a = shot(file.stem, "4.6 2.7 -6.4 0 1.15 0.35 31", 4 / 3)
         elif file.stem.endswith("mines"):
             a = shot(file.stem, "5.2 3.6 -9.8 0 1.5 -0.9 28", 4 / 3)
+        elif file.stem.endswith("repair"):      # set up, from behind: from the front it looks like the command post
+            t("post", "1", 7); act("Open cabin door")
+            a = shot(file.stem, "-6.6 3.6 -10.6 0 1.75 -1.2 27", 4 / 3)
         elif loaded:      # over the side boards on the load, or it looks like the version with benches
             a = shot(file.stem, f"{6.6 * long} {5.2 * long} {8.6 * long} 0 1.45 -0.3 23", 4 / 3)
         else:
@@ -242,6 +256,6 @@ def thumbnail():
     a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
 
 
-for scene in (types, bed, details, flags, cab, night, specials, supplies, command, previews, thumbnail):
+for scene in (types, bed, details, flags, cab, night, specials, supplies, command, repair, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()

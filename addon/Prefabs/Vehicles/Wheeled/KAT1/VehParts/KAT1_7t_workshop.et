@@ -1,0 +1,66 @@
+GenericEntity : "{B7DE6834C8563C93}Prefabs/Vehicles/Core/Vehicle_RepairBox_Base.et" {
+ ID "FA02816BE9A483AC"
+ components {
+  MeshObject "{4B42E716914465B9}" {
+   Object "{CF8C2010B88C1EB7}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Body.xob"
+  }
+  SCR_DamageManagerComponent "{3EBB276D48AFFF41}" {
+   "Additional hit zones" {
+    SCR_DestructibleHitzone RepairBox {
+     m_pDestructionHandler SCR_DestructionBaseHandler "{5C77025948537C40}" {
+      m_sWreckModel "{F3BF61944C559920}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Wreck.xob"
+      m_bAllowHideWreck 0
+     }
+    }
+   }
+  }
+  ActionsManagerComponent "{5DE2DEF6ECABCF45}" {
+   ActionContexts {
+    UserActionContext "{5DE2DEF6D279E725}" {
+     Position PointInfo "{5DE2DEF6DC4530F5}" {
+      Offset 0.75 1.95 -5.01
+      Angles 0 180 0
+     }
+     Radius 0.6
+    }
+   }
+   additionalActions {
+    SCR_OpenVehicleStorageAction "{5DE2DEF7E309D125}" {
+     ParentContextList {
+      "cargo"
+     }
+     m_bForceInventoryFromSelf 0
+    }
+   }
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+   m_sWreckModel "{F3BF61944C559920}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Wreck.xob"
+  }
+ }
+ {
+  GenericEntity {
+   ID "4539B7F4CBE2594E"
+   components {
+    SCR_EditableEntityVehicleCompartmentVisibilityChildComponent "{6C5C335F059E22B3}" {
+     m_State 96
+    }
+    SCR_EditableEntityVisibilityChildComponent "{6682141850F67773}" {
+     Enabled 0
+     m_State 96
+    }
+    SCR_SupportStationAreaMeshComponent "{4D9D8C911491828E}" {
+     m_vResolution 48
+     m_bStretchMaterial 1
+     m_Material "{0A8FAD171DB3DC49}Assets/Editor/VirtualArea/VirtualArea_01_Focused.emat"
+     m_bHideInWorkbench 1
+     m_fRadius 9
+    }
+    RplComponent "{F89D218FDFD19C17}" {
+    }
+    Hierarchy "{2E82FB5BB4A3FE75}" {
+    }
+   }
+   coords 0 0 -2.5
+  }
+ }
+}

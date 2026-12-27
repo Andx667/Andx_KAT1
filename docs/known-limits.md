@@ -4,7 +4,8 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 
 ## Not tested
 
-- Holding the supply actions as a real player on a server
+- Holding the supply and repair actions as a real player on a server
+- Taking wrecks apart with the repair truck
 - Several real players at the same time, and players with a slow connection
 - Gun and lights on a server
 - Conflict and other game modes than the Game Master
@@ -33,7 +34,7 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 - The command post has no awning, and its two units at the front end of the cabin are only for show.
 - The convoy flag always blows towards the rear of the truck, whatever the wind. Through an open door the cloth may show.
 - The side boards open only while the canvas is down, because the canvas is tied to them.
-- Supplies are only on trucks with an empty bed, not between the benches.
+- Supplies are only on trucks with an empty bed and in the repair truck, not between the benches.
 - The canvas goes up and down at once after the ten seconds, without a movement.
 - The winch cable is a straight line. It does not bend around trees or corners.
 - The trailer is pulled to the coupling by itself when you couple it. Its drawbar does not bend.
@@ -41,11 +42,12 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 - Mines leave the trailer without being seen on the chute, and the cages in the truck stay full to look at.
 - A buried mine keeps its top just above the ground, or no wheel would touch it.
 - The 7 t tanker with one tank is our own version, no photo shows it.
+- Tools and machines in the workshop are only for show.
 - The hoses of the tanker stay on their reels. Refuelling works as with the game's tankers.
 
 ## Estimated values
 
-No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t, winding speed of the winch, place and size of the convoy flag, antennas and arrangement of the equipment in the command post, weight of the tank unit, centre of mass of the trailer, distance between the mines.
+No reliable public figures were available for these, so they may change: engine torque and gear ratios, springs and dampers, centre of mass, steering angle of the second axle of the 10 t, winding speed of the winch, place and size of the convoy flag, antennas and arrangement of the equipment in the command post, the whole inside of the workshop, weight of the tank unit, centre of mass of the trailer, distance between the mines.
 
 ## Report a problem
 

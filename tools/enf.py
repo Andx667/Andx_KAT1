@@ -7,8 +7,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 ROOT = REPO / "addon"
 MAN = json.loads((REPO / "model" / "export" / "manifest.json").read_text())
-for _m in sorted([*(REPO / "model" / "export").glob("manifest_*t.json"), *(REPO / "model" / "export").glob("manifest_miv.json"), *(REPO / "model" / "export").glob("manifest_shelter.json")]):      # the other types: names of their own, except the sheets
-    _d = json.loads(_m.read_text()); MAN["sheets"].update(_d.pop("sheets")); MAN[_m.stem[9:]] = _d.pop("wheel", None) or _d.pop("miv", None) or _d.pop("shelter"); _d.pop("lift"); MAN.update(_d)
+for _m in sorted([*(REPO / "model" / "export").glob("manifest_*t.json"), *(REPO / "model" / "export").glob("manifest_miv.json"), *(REPO / "model" / "export").glob("manifest_shelter.json"), *(REPO / "model" / "export").glob("manifest_workshop.json")]):      # the other types: names of their own, except the sheets
+    _d = json.loads(_m.read_text()); MAN["sheets"].update(_d.pop("sheets")); MAN[_m.stem[9:]] = _d.pop("wheel", None) or _d.pop("miv", None) or _d.pop("shelter", None) or {}; _d.pop("lift"); MAN.update(_d)
 MAN.update(json.loads((REPO / "model" / "export" / "manifest_mirrors.json").read_text()))      # model/mirror_panes.py
 MAN.update(json.loads((REPO / "model" / "export" / "manifest_flag.json").read_text()))      # model/flag_pole.py
 MAN.update(json.loads((REPO / "model" / "export" / "manifest_canvas.json").read_text()))      # model/canvas.py

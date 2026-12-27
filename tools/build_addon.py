@@ -73,7 +73,7 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Truck7", "Truck10", "Trailer", "Shelter", "Gear"):
+for s in ("Truck", "Truck7", "Truck10", "Trailer", "Shelter", "Workshop", "Gear"):
     MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Shelter_Camo_BCR" if s == "Shelter" else "KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), 0.2, 0.25, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
 CABIN = dict(DisableInteriorProbes=0, DisablePriorityProbes=0)      # lit by the probe of the cabin, needs BOXVOL_Cabin in the model
@@ -128,7 +128,7 @@ LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", Emis
 CLOTHS = {n: emat(n, BCRMap=tex(f"KAT1_{n}_BCR"), MetalnessScale=0, DetailNormalPower=0.5, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 7\n  TilingV 7\n }}') for n in ("Canvas", "Canvas_Camo")}      # sheet of 6.6 m, see model/canvas.py
 MATERIAL.update(Canvas=CLOTHS["Canvas"], Canvas_Inside=CLOTHS["Canvas"], Canvas_Metal=emat("Canvas_Metal", Color="0.024 0.025 0.024 1", RoughnessScale=0.65, MetalnessScale=0.2))
 MATERIAL["Flag_Pole"] = emat("Flag_Pole", Color="0.035 0.045 0.03 1", RoughnessScale=0.7, MetalnessScale=0)
-XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_|Shelter_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room|Flag_Pole|Flap|Flap_Up)", n)}
+XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_|Shelter_|Workshop_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room|Flag_Pole|Flap|Flap_Up)", n)}
 MATERIAL.update({n: emat(n, folder="Lights/Data", Color=c, Emissive=e + " 0", EmissiveLV=lv, EmissiveAbsoluteLV=0, RoughnessScale=0.6) for n, c, e, lv in (("Glow_Cross", "0.58 0.58 0.56 1", "1 1 1", 0.5), ("Glow_Convoy", "0.42 0.012 0.01 1", "1 0.05 0.04", 2.5))})      # blackout lights
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
 LIGHTS = {n: model(n, "Lights") for n in MAN if "_Light_" in n}
@@ -1673,8 +1673,76 @@ def shelter_unit():
 }}''')
 
 
-COMMAND_POST = shelter_unit(); SH = MAN["shelter"]; game = lambda p: f"{p[0]:.3f} {p[2]:.3f} {p[1]:.3f}"      # from the model's axes to the game's
-COMMAND_ROOM = benches("KAT1_Shelter", "_Room", "_room", "0 -0.45 -0.3", False, f'  Andx_KAT1CabinLockComponent {I("cabinlock")} {{\n  }}\n  ParametricMaterialInstanceComponent "{{6A22B3EDE93B2240}}" {{\n   EmissiveMultiplier 0\n  }}\n')      # inside of the cabin with two seats
+def workshop_unit():
+    """the same cabin as workshop: repairing, taking wrecks apart and the store are those of the game's repair trucks"""
+    edge = next(k for k in TRUCKS if k.key == "KAT1_7t").body["bones"]["v_tailgate"][1]
+    return prefab("KAT1_7t_workshop", "VehParts", f'''GenericEntity : "{{B7DE6834C8563C93}}{CORE}Vehicle_RepairBox_Base.et" {{
+ ID "@ID@"
+ components {{
+  MeshObject "{{4B42E716914465B9}}" {{
+   Object {ref(XOB["Shelter_Body"])}
+  }}
+  SCR_DamageManagerComponent "{{3EBB276D48AFFF41}}" {{
+   "Additional hit zones" {{
+    SCR_DestructibleHitzone RepairBox {{
+     m_pDestructionHandler SCR_DestructionBaseHandler "{{5C77025948537C40}}" {{
+      m_sWreckModel {ref(XOB["Shelter_Wreck"])}
+      m_bAllowHideWreck 0
+     }}
+    }}
+   }}
+  }}
+  ActionsManagerComponent "{{5DE2DEF6ECABCF45}}" {{
+   ActionContexts {{
+    UserActionContext "{{5DE2DEF6D279E725}}" {{
+     Position PointInfo "{{5DE2DEF6DC4530F5}}" {{
+      Offset 0.75 1.95 {edge - 0.05:.2f}
+      Angles 0 180 0
+     }}
+     Radius 0.6
+    }}
+   }}
+   additionalActions {{
+    SCR_OpenVehicleStorageAction "{{5DE2DEF7E309D125}}" {{
+     ParentContextList {{
+      "cargo"
+     }}
+     m_bForceInventoryFromSelf 0
+    }}
+   }}
+  }}
+{part(XOB["Shelter_Wreck"])} }}
+ {{
+  GenericEntity {{
+   ID "{guid("workshoprange")}"
+   components {{
+    SCR_EditableEntityVehicleCompartmentVisibilityChildComponent {I("workshoprange1")} {{
+     m_State 96
+    }}
+    SCR_EditableEntityVisibilityChildComponent {I("workshoprange2")} {{
+     Enabled 0
+     m_State 96
+    }}
+    SCR_SupportStationAreaMeshComponent {I("workshoprange3")} {{
+     m_vResolution 48
+     m_bStretchMaterial 1
+     m_Material "{{0A8FAD171DB3DC49}}Assets/Editor/VirtualArea/VirtualArea_01_Focused.emat"
+     m_bHideInWorkbench 1
+     m_fRadius 9
+    }}
+    RplComponent {I("workshoprange4")} {{
+    }}
+    Hierarchy {I("workshoprange5")} {{
+    }}
+   }}
+   coords 0 0 -2.5
+  }}
+ }}
+}}''')
+
+
+COMMAND_POST, WORKSHOP = shelter_unit(), workshop_unit(); SH = MAN["shelter"]; game = lambda p: f"{p[0]:.3f} {p[2]:.3f} {p[1]:.3f}"      # from the model's axes to the game's
+COMMAND_ROOM, WORKSHOP_ROOM = (benches(room, "_Room", "_room", "0 -0.45 -0.3", False, f'  Andx_KAT1CabinLockComponent {I("cabinlock")} {{\n  }}\n  ParametricMaterialInstanceComponent "{{6A22B3EDE93B2240}}" {{\n   EmissiveMultiplier 0\n  }}\n') for room in ("KAT1_Shelter", "KAT1_Workshop"))      # inside of the cabin with two seats
 CABIN_DOOR, ANTENNAS, LADDER = (prefab("KAT1_Shelter_" + n.lower(), "VehParts", f'''GenericEntity {{
  ID "@ID@"
  components {{
@@ -1776,17 +1844,34 @@ SUPPLY_STORE = f'''  SCR_ResourceComponent {I("supplystore")} {{
 '''      # the M923A1's, starts empty
 
 
-def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False, flatbed=False):
+KIT_SLOT = "{FC2D5D9BB8DE3EA6}Prefabs/Vehicles/Core/VirtualSlots/Repair_VirtualArsenalSlot.et"      # repair kits for supplies, the game's
+KITS = f'''  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
+   MultiSlots {{
+    MultiSlotConfiguration {I("kits")} {{
+     SlotTemplate InventoryStorageSlot RepairKit {{
+      Prefab "{{33B2DFDCD0EBA3DB}}Prefabs/Items/Equipment/Kits/RepairKit_01/RepairKit_01_wrench.et"
+     }}
+     NumSlots 4
+    }}
+   }}
+  }}
+'''      # as many as in the game's repair trucks
+
+
+def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False, flatbed=False, repair=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
-    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["flatbed"] * flatbed + ["MG3"] * gun; bed = len(truck.axles) < 4 and not tanker and not command; supply = flatbed or len(truck.axles) == 4 and not (troops or tanker); empty = supply or mines or tanker; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
+    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["flatbed"] * flatbed + ["repair"] * repair + ["MG3"] * gun; cabin = command or repair; bed = len(truck.axles) < 4 and not tanker and not cabin; supply = flatbed or len(truck.axles) == 4 and not (troops or tanker); empty = supply or mines or tanker; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
-    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT.get(truck.key))] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", None)] * flatbed + [slot("RegisteringComponentSlotInfo", "Cargo", COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT.get(truck.key))] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", None)] * flatbed + [slot("RegisteringComponentSlotInfo", "Cargo", WORKSHOP if repair else COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", WORKSHOP_ROOM if repair else COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
  PivotID "v_root"
  Offset {game(SH.get(p, (0, 0, 0)))}
  Prefab {ref(f)}
-}}''' for n, p, f in (("Ladder", "ladder", LADDER), ("CabinDoor", "hinge", CABIN_DOOR), ("Antennas", "", ANTENNAS)))] * command
+}}''' for n, p, f in (("Ladder", "ladder", LADDER), ("CabinDoor", "hinge", CABIN_DOOR), ("Antennas", "", ANTENNAS))[:3 - repair])] * cabin + [f'''RegisteringComponentSlotInfo Arsenal {{
+ Prefab "{KIT_SLOT}"
+ DisablePhysicsInteraction 1
+}}'''] * repair
     if supply:
         slots += stacks(truck)
     if mines:
@@ -1821,7 +1906,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  }}
  Duration 2
 }}''')
-    if command:
+    if cabin:
         edge = truck.body["bones"]["v_tailgate"][1]
         for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 0.8, 0.5)):
             places.append(context(ctx, "v_root", off, r)); acts.append(f'''Andx_KAT1{cls} {I("act" + ctx)} {{
@@ -1855,7 +1940,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
    }}
   }}
 '''
-    traits = ["TRAIT_REFUELING"] * tanker + ["TRAIT_SUPPLYSTORAGE_LARGE"] * supply + ["TRAIT_RADIO"] * command + ["TRAIT_ARMED"] * gun
+    traits = ["TRAIT_REFUELING"] * tanker + ["TRAIT_SUPPLYSTORAGE_LARGE"] * supply + ["TRAIT_RADIO"] * command + ["TRAIT_REPAIRING", "TRAIT_ARSENAL", "TRAIT_SUPPLYSTORAGE_LARGE", "TRAIT_VEHICLE_REARMING"] * repair + ["TRAIT_ARMED"] * gun
     armed = (f'''
     m_aAuthoredLabels + {{
      {" ".join(traits)}
@@ -1865,28 +1950,38 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     }''' if gun else "") + (f'''
     m_EntityBudgetCost {{
      SCR_EntityBudgetValue {I("budgetcommand")} {{
-      m_Value 420
+      m_Value {420 if command else 125}
      }}
-    }}''' if command else "")
+    }}''' if cabin else "")
     heavy = f'''  RigidBody "{{51DAA09FECF52BBF}}" {{
    Mass {truck.mass + (1600 if tanker and len(truck.axles) == 3 else 3000)}
   }}
-''' if tanker or command else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel, on the 7 t 0.7 t and 1100 l; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
+''' if tanker or cabin else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel, on the 7 t 0.7 t and 1100 l; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
     fuel_icon = f'''
     Description "#AR-EditableEntity_SupportStationSystem_Fuel_Description"
     Icon "{{23EE5CFFB9D43382}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Fuel.edds"
     IconSetName ""''' if tanker else '''
     Icon "{69691B5E759C0362}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Command.edds"
-    IconSetName ""''' if command else ""
+    IconSetName ""''' if command else '''
+    Description "#AR-EditableEntity_SupportStationSystem_Repair_Description"
+    Icon "{B2F6F389EB78D030}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Repair_Truck.edds"
+    IconSetName ""''' if repair else ""
     post = f'''  Andx_KAT1CommandPostComponent {I("postscript")} {{
-   m_vLadderStowed {game(SH["ladder"])}
+{'   m_sName "workshop"' + nl if repair else ""}   m_vLadderStowed {game(SH["ladder"])}
    m_vLadderSet {MAN["KAT1_Shelter_Body"]["points"]["door"][0]:.3f} 1.605 {truck.body["bones"]["v_tailgate"][1] - 0.05:.3f}
    m_vRail {game(SH["rail"])}
    m_vHinge {game(SH["hinge"])}
    m_vLampFront {game([0, -1.45, 3.38])}
    m_vLampRear {game([0, -3.35, 3.38])}
   }}
-''' if command else ""
+''' if cabin else ""
+    if repair:
+        post += f'''  Andx_KAT1SuppliesComponent {I("supplyscript")} {{
+  }}
+  Andx_KAT1MarkingsComponent {I("markings")} {{
+   m_eSymbol Maintenance
+  }}
+'''
     radio = '''  BaseRadioComponent "{51EAE034CD7B7A2C}" {
    "Turned on" 1
    Transceivers {
@@ -1906,7 +2001,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     }}
    }}
   }}
-''' if gun else MINES if mines else ""      # with the other load, as the ammunition of the game's armed cars
+''' if gun else MINES if mines else KITS if repair else ""      # with the other load, as the ammunition of the game's armed cars
     slots_ = belts + f'''  SlotManagerComponent "{{55BCE45E438E4CFF}}" {{
    Slots {{
 {indent(nl.join(slots), 4)}
@@ -1926,7 +2021,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 }}''')
 
 
-VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True), (False,) * 6 + (True,), (False, True) + (False,) * 4 + (True,)) + ((True, False, False, False, True), (False,) * 5 + (True,), (False, False, False, True), (False, True, False, True)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
+VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True), (False,) * 6 + (True,), (False, True) + (False,) * 4 + (True,)) + ((True, False, False, False, True), (False,) * 5 + (True,), (False,) * 7 + (True,), (False, False, False, True), (False, True, False, True)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
 
 # ---------------------------------------------------------------- Game Master: it only offers what its edit mode lists, so our list is added to the game's prefab (same path and ID = change)
 REG = "Configs/Editor/PlaceableEntities/KAT1_Vehicles.conf"
@@ -1993,8 +2088,8 @@ write(LIST, f'''SCR_EditorAttributeList {{
   }}
   Andx_KAT1CommandPostEditorAttribute {I("gmpost")} {{
    m_UIInfo SCR_EditorAttributeUIInfo {I("gmpostinfo")} {{
-    Name "Command post set up"
-    Description "Tailgate and ladder down. Players can only spawn at this KAT1 while it is set up."
+    Name "Cabin set up"
+    Description "Tailgate and ladder down, the door can be opened. Players can only spawn at a command post while it is set up."
    }}
    m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
    m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"

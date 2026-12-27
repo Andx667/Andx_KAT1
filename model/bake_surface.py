@@ -9,9 +9,9 @@ from mathutils.bvhtree import BVHTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
 TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; MANIFEST = os.path.join(OUT, f'manifest{TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz')
-SHEETS = ('Truck', 'Cab', 'Gear') if FIVE else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Truck' + TAIL[1:-1],); LODS = {}
+SHEETS = ('Truck', 'Cab', 'Gear') if FIVE else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
 for o in O:
-    m = re.match(r'(KAT1_(?:\d+t_|MiV_|Shelter_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Hook|Cable|Tank|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room))_LOD(\d)$', o.name)
+    m = re.match(r'(KAT1_(?:\d+t_|MiV_|Shelter_|Workshop_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Hook|Cable|Tank|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room))_LOD(\d)$', o.name)
     if o.type == 'MESH' and m: LODS.setdefault(m[1], {})[int(m[2])] = o
 BASE = {n: LODS[n][0] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch', 'Hook', 'Cable', 'Tank', 'Mine', 'Load', 'Antennas', 'Ladder', 'Ladder_Rail', 'Door', 'Room') for n in LODS if n.endswith('_' + k)}; LIFT = json.load(open(MANIFEST))['lift']; BODY = next(iter(BASE))
 PICTURE = ('Glass', 'Dials', 'Radio', 'Load_Class', 'Placards', 'Text_Tank', 'Number_Plate', 'Plate_Digit', 'Sign_')      # not on the sheets
@@ -65,7 +65,7 @@ area3 = lambda v, lv: np.linalg.norm(np.cross(v[lv[:, 1]] - v[lv[:, 0]], v[lv[:,
 def area2(uv): a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
 
 
-ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6, 'KAT1_Shelter_Room': 1.3}; LARGE = {20: .32, 21: .32, 6: .25}      # everybody looks at the wheels, and four of them share one place
+ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6, 'KAT1_Shelter_Room': 1.3, 'KAT1_Workshop_Room': 1.3}; LARGE = {20: .32, 21: .32, 6: .25}      # everybody looks at the wheels, and four of them share one place
 for s in SHEETS:
     G = [(n, o) for n, o in BASE.items() if geometry(o.data, '_' + s)[3].any()]; bpy.ops.object.select_all(action='DESELECT')
     for n, o in G:
@@ -91,7 +91,7 @@ def pattern(n, s): me = LODS[n][0].data; return *geometry(me, '_' + s), getuv(me
 
 
 if FIVE: np.savez(CABUV, *pattern(BODY, 'Cab'))
-elif TAIL not in ('_miv', '_shelter'):      # the cab is the same: take over the places face by face, by the corners
+elif TAIL not in ('_miv', '_shelter', '_workshop'):      # the cab is the same: take over the places face by face, by the corners
     q = np.load(CABUV); q = [q[f'arr_{i}'] for i in range(8)]; q[7] = int(q[7]); ISL[BODY, 'Cab'] = q; me = BASE[BODY].data; v, lv, no, sh = geometry(me, '_Cab'); uv = getuv(me, 'UV_Metres'); key = lambda p: tuple(int(x) for x in np.round(p * 5000)); there = {}
     for i in np.nonzero(q[3])[0]: k = [key(q[0][c]) for c in q[1][i]]; there.setdefault(tuple(sorted(k)), dict(zip(k, q[4][i])))
     miss = 0

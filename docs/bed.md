@@ -59,7 +59,7 @@ Every truck with an empty bed carries **supplies**, for Conflict and other game 
 
 Park near a supply store, go to the tailgate and hold the action to load or unload supplies, as on the game's own trucks. Stacks of crates on the bed show how much is on board, one for every 250. They also fit under the canvas.
 
-Trucks with benches, a tank, the command post or the load of mines carry no supplies. If the truck is destroyed, its load is lost.
+Trucks with benches, a tank, the command post or the load of mines carry no supplies. The [repair truck](repair-truck.md#supplies) has a small store of its own. If the truck is destroyed, its load is lost.
 
 !!! note
 

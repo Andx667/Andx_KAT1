@@ -5,6 +5,10 @@ AREA = {'ctm': (0, 0, 1536, 1080), 'oa': (0, 1080, 1536, 576), 'oe': (0, 1656, 1
         'switch': (2600, 540, 480, 900), 'strip': (3140, 0, 240, 1200), 'spine0': (3400, 0, 160, 700), 'spine1': (3560, 0, 160, 700), 'spine2': (3720, 0, 160, 700), 'spine3': (3880, 0, 160, 700), 'dist': (3400, 720, 640, 820), 'lamp': (3140, 1240, 200, 200), 'form': (1560, 1560, 700, 990), 'list': (2290, 1560, 700, 990), 'clock': (3020, 1580, 512, 512),
         'set1': (1560, 2580, 1000, 480), 'set2': (1560, 3080, 1000, 410), 'vent': (3020, 2120, 400, 240)}
 TAGS = ['CTM250/1', 'CTM250/2', 'ADA/1', 'LEON/1', 'MUX120/1', 'X55', 'FMIA 120/240K', 'ANTENNE 1', 'ANTENNE 2', 'FERNSPR.', 'NETZ 230V~', 'KC']
+# workshop: ten for the bins, eight for the drawers, gas bottles, cans, transport boxes, drill press
+TAGS += ['MUTTERN M8', 'MUTTERN M10', 'SCHRAUBEN M8', 'SCHRAUBEN M12', 'SCHEIBEN', 'SPLINTE', 'SCHELLEN', 'SICHERUNGEN', 'LAMPEN 24 V', 'O-RINGE', 'MEISSEL', 'FEILEN', 'ZANGEN', 'GEWINDE', 'BOHRER', 'MESSZEUG', 'NIETEN', 'BITS',
+         'SAUERSTOFF', 'ACETYLEN', 'MOTORÖL', 'GETRIEBEÖL', 'BREMSFL.', 'KÜHLMITTEL', 'HYDRAULIKÖL', 'FETT', 'WERKZEUG', 'ABZIEHER', 'BREMSE', 'ELEKTRIK', 'BOHRM. 1']
+AREA['order'] = (1560, 3500, 418, 592)      # work order
 AREA.update({f'tag{i}': (2620 + i % 4 * 360, 2580 + i // 4 * 110, 340, 90) for i in range(len(TAGS))})
 # kind, x, y, radius: knob = black knob with pointer, plug = metal connector with a cable, port = connector with its cap, cap = black socket
 PARTS = {

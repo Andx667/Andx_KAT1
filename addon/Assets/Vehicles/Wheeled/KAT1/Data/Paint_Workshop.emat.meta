@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{62BAD242CBE4278D}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Workshop.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

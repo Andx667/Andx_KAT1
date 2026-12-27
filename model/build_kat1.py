@@ -1,14 +1,14 @@
 """Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
 Sizes: model/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
-Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t|miv|shelter] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
+Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t|miv|shelter|workshop] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
 import bpy, bmesh, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 # axles (y), front of the bumper, bed from/to, seats per bench, rear plate, centre of mass. The front axle is at the same place in every type, so that cab, gun, camouflage and action points fit all of them
 TYPES = {'5t': dict(axles=(2.25, -2.25), front=3.66, bed=(.80, -4.36), panels=2, seats=7, plate=-3.512, com=.34), '7t': dict(axles=(2.25, -1.55, -2.95), front=3.66, bed=(.80, -4.96), panels=2, seats=8, plate=-3.752, com=-.15),
          '10t': dict(axles=(2.25, .32, -3.35, -4.75), front=3.66, bed=(.80, -6.46), panels=3, seats=10, plate=-5.70, com=-1.12),
-         'miv': dict(axles=(0,)), 'shelter': dict(axles=(0,))}      # the mine laying trailer: miv.py; the cabin for the bed of the 7 t: shelter.py
+         'miv': dict(axles=(0,)), 'shelter': dict(axles=(0,)), 'workshop': dict(axles=(0,))}      # the mine laying trailer: miv.py; the cabin for the bed of the 7 t: shelter.py
 TYPE = next((k for k in TYPES if k in sys.argv), '5t'); T = TYPES[TYPE]; SIX, EIGHT = TYPE == '7t', TYPE == '10t'; pick = lambda a, b, c: c if EIGHT else b if SIX else a; STEER = pick(1, 1, 2); DR = T['axles'][-1] + 2.25; OPEN = 'open' in sys.argv      # DR: how far the rearmost axle moves against the 5 t
 bpy.ops.wm.read_homefile(use_empty=True); sc = bpy.context.scene
 col = bpy.data.collections.new('KAT1'); sc.collection.children.link(col)
@@ -149,8 +149,8 @@ def wheel(n, x, y, z, s):
     studs('Hub_Nuts_' + n, ring(.212, 10, .044), .017, .035); studs('Hub_Bolts_' + n, ring(.118, 12, .131, .5), .010, .010, GREEN); studs('Hub_Cap_' + n, [((x + .149 * s, y, z), (s, 0, 0))], .024, .012, RED, 12)
 
 
-if TYPE in ('miv', 'shelter'):      # the shelter only needs the wheels as a measure for its wreck
-    wheel('L1', -TX, 0, WR, -1); wheel('R1', TX, 0, WR, 1); exec(compile(open(os.path.join(HERE, TYPE + '.py'), encoding='utf8').read(), TYPE + '.py', 'exec')); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+if TYPE in ('miv', 'shelter', 'workshop'):      # the shelter only needs the wheels as a measure for its wreck
+    wheel('L1', -TX, 0, WR, -1); wheel('R1', TX, 0, WR, 1); exec(compile(open(os.path.join(HERE, TYPE.replace('workshop', 'shelter') + '.py'), encoding='utf8').read(), TYPE + '.py', 'exec')); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
     print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh().polygons) for o in col.objects if o.type != 'EMPTY')); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, f'kat1_{TYPE}.blend')); sys.exit()
 F = T['axles'][0]
 for i, y in enumerate(T['axles']):

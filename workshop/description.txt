@@ -12,6 +12,7 @@ KEEP THE OTHERS MOVING
 - Winch with 40 m of cable, to the front or the rear, on every truck
 - Supplies on every empty bed: 1,000 (5 t), 1,500 (7 t) or 2,500 (10 t), with stacks of crates that show the load
 - Fuel tanker with 2,300 litres on the 7 t or 4,600 litres on the 10 t
+- Repair truck on the 7 t: repairs vehicles nearby, with four repair kits, a store for 350 supplies and a workshop you can enter
 - Convoy flags: blue, and green for the last vehicle
 
 LEAD FROM THE TRUCK
@@ -36,6 +37,7 @@ VERSIONS
 - 10 t: empty flatbed for supplies, troop benches or fuel tanker, each with or without MG3
 - 7 t with canvas and a load of mines
 - 7 t with command post
+- 7 t as repair truck
 - 7 t as fuel tanker, with or without MG3
 - Mine laying trailer MiV 85
 All in Flecktarn.

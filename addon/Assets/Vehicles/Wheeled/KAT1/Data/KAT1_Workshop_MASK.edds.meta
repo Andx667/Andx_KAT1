@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{0CB1CE3156E627D7}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Workshop_MASK.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_Workshop_MASK.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

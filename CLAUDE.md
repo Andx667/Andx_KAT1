@@ -83,6 +83,9 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - The game lets nobody spawn at a vehicle that is not exactly at rest. Never use `ALWAYS_ACTIVE` in tests: the vehicle then trembles for good. `tool rest park`, then `tool rest` shows it; `tool spawnpoints 1` allows spawning at radio vehicles and lists the points.
 - Test in the flat world and in the Game Master: some faults show only in one. Spawn only on a free place, a second truck in the same spot pushes the first away.
 
+- The workshop of the repair truck is the same cabin with another room: `model/workshop_room.py`, `build_kat1.py -- workshop`, sheet `Workshop`, its labels on the sheet `Radio` (`TAGS` in `radio_panels.py`), script `Andx_KAT1CommandPostComponent` without antennas.
+- The game shows a repair only to a soldier with a repair kit in the hand: `tool kit` gives one to the test soldier (call it twice). `health Engine_01 0.3` damages.
+
 ## Server
 - Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. Start files and test helper: `../kat1_testserver` (never publish the helper `KAT1_NetTest`). Pack first (`-packAddon`), Workbench closed.
 - Clients never get `EOnFrame` or `EOnFixedFrame` for vehicles they do not simulate, `EntityFlags.ACTIVE` does not help. Move visible things with `CallLater(Tick, 0, true, owner)` and remove it in `OnDelete`.

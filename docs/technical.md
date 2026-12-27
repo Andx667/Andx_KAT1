@@ -4,7 +4,7 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 
 ## Files
 
-- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The twenty-two versions add canvas, benches, supplies, tank unit, radio cabin, mines and gun. `KAT1_MiV_85` is the trailer.
+- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The twenty-three versions add canvas, benches, supplies, tank unit, radio cabin, mines and gun. `KAT1_MiV_85` is the trailer.
 - **Generated:** `tools/build_addon.py` writes materials, prefabs, animations and import settings. `TRUCKS` in it holds axles, mass, engine, springs and dampers of each type. Resource IDs come from the file path and never change.
 - **Models:** the 7 t and 10 t have their own body, canvas, benches, rear lamps and wreck. Cab, wheels, gun, ring and hatch come from the 5 t.
 
@@ -24,7 +24,7 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 | `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |
 | `Andx_KAT1CanvasComponent` | Canvas up or down, its colour, rear flap |
 | `Andx_KAT1FlagComponent` | Convoy flag |
-| `Andx_KAT1CommandPostComponent` | Command post: tailgate, ladder, door, antennas, light, spawn point |
+| `Andx_KAT1CommandPostComponent` | Command post and workshop: tailgate, ladder, door, light; only on the command post antennas and spawn point |
 | `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
 | `Andx_KAT1PartComponent` | Parts that disappear or burn out on a wreck |
 
