@@ -1,0 +1,27 @@
+GenericEntity {
+ ID "20D1B424D9B76487"
+ components {
+  MeshObject "{F3AAA018F2D2CE16}" {
+   Object "{B4F61CE0AFDBF533}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Ladder.xob"
+  }
+  Hierarchy "{CBF3182BF2DC4BAF}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+ {
+  GenericEntity {
+   ID "7801297E8B8CB8AB"
+   components {
+    MeshObject "{299858FE74EEEC65}" {
+     Object "{29C2B84EC6418651}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Ladder_Rail.xob"
+    }
+    Hierarchy "{D6EBF72FA5CE5EBB}" {
+    }
+    Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+    }
+   }
+   coords 0.272 0.000 -0.200
+  }
+ }
+}

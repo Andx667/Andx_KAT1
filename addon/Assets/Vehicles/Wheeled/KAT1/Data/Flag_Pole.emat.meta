@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{9D3A8A9F652593DF}Assets/Vehicles/Wheeled/KAT1/Data/Flag_Pole.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

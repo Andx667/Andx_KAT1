@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "FE797A8967C54129"
+ components {
+  MeshObject "{6007D97AABA905B1}" {
+   Object "{7C63A4CC0059560A}Assets/Vehicles/Wheeled/KAT1/KAT1_Flag_Pole.xob"
+  }
+  Hierarchy "{D90A4D7C26BCEBB9}" {
+  }
+ }
+}

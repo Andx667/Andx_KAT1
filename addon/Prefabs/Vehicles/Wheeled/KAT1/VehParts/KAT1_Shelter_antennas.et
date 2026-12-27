@@ -1,0 +1,12 @@
+GenericEntity {
+ ID "032119A7C55A11AF"
+ components {
+  MeshObject "{43AFA38F1E29F8AD}" {
+   Object "{66EDABE578E8A115}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Antennas.xob"
+  }
+  Hierarchy "{2DD7F3DB1C8CED69}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

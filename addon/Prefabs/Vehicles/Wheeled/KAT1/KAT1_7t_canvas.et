@@ -60,10 +60,40 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
     m_Image "{E1E37599D7A449B2}UI/Textures/EditorPreviews/KAT1/KAT1_7t_canvas.edds"
    }
   }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   ActionContexts {
+    UserActionContext "{979083CD5FEA84A5}" {
+     ContextName "flap"
+     Position PointInfo "{753E55B509EC2774}" {
+      PivotID "v_root"
+      Offset 0 2.55 -4.98
+     }
+     Radius 0.6
+     Omnidirectional 1
+    }
+   }
+   additionalActions {
+    Andx_KAT1CanvasFlapAction "{AA24397CCF71C46E}" {
+     ParentContextList {
+      "flap"
+     }
+     Duration 2
+    }
+   }
+  }
+  Andx_KAT1CanvasComponent "{1F6AEDA225268F15}" {
+   m_sCamouflage "{9E15E89C0EAFA2F7}Assets/Vehicles/Wheeled/KAT1/Data/Canvas_Camo.emat"
+   m_sCloth "{590F99A9A5480734}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Canvas.xob"
+   m_sClosed "{97351FA5965ADD9A}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap.xob"
+   m_sOpen "{F9D7DF011B184B72}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap_Up.xob"
+  }
   SlotManagerComponent "{55BCE45E438E4CFF}" {
    Slots {
     EntitySlotInfo Canvas {
      Prefab "{190FCD3921481C26}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_canvas.et"
+    }
+    EntitySlotInfo Flap {
+     Prefab "{375F3A52342A6ACC}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_flap.et"
     }
    }
   }

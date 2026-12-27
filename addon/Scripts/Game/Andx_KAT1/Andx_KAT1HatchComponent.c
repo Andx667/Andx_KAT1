@@ -36,12 +36,25 @@ class Andx_KAT1HatchComponent : ScriptComponent
 		m_iOpen = m_Signals.AddOrFindMPSignal(OPEN, 0.1, 100);
 		m_iLift = m_Signals.AddOrFindSignal(LIFT);
 		m_iTurn = m_Signals.AddOrFindSignal(TURN);
-		SetEventMask(owner, EntityEvent.FRAME);
+		GetGame().GetCallqueue().CallLater(Tick, 0, true, owner);
 	}
 
 	//------------------------------------------------------------------------------------------------
-	override void EOnFrame(IEntity owner, float timeSlice)
+	override void OnDelete(IEntity owner)
 	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(Tick);
+
+		super.OnDelete(owner);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! By timer, not EOnFrame: the engine does not call that on clients for vehicles they do not simulate
+	protected void Tick(IEntity owner)
+	{
+		if (!owner)
+			return;
+
 		float target = 0;
 		if (m_Signals.GetSignalValue(m_iOpen) > 0.5)
 			target = 1;
@@ -49,7 +62,7 @@ class Andx_KAT1HatchComponent : ScriptComponent
 		if (m_fPosition == target)
 			return;
 
-		float step = timeSlice / DURATION;
+		float step = owner.GetWorld().GetTimeSlice() / DURATION;
 		if (target > m_fPosition)
 			m_fPosition = Math.Min(m_fPosition + step, 1);
 		else

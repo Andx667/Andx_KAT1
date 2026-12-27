@@ -4,7 +4,7 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 
 ## Files
 
-- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The fifteen versions add canvas, benches, tank unit, mines and gun. `KAT1_MiV_85` is the trailer.
+- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The sixteen versions add canvas, benches, tank unit, radio cabin, mines and gun. `KAT1_MiV_85` is the trailer.
 - **Generated:** `tools/build_addon.py` writes materials, prefabs, animations and import settings. `TRUCKS` in it holds axles, mass, engine, springs and dampers of each type. Resource IDs come from the file path and never change.
 - **Models:** the 7 t and 10 t have their own body, canvas, benches, rear lamps and wreck. Cab, wheels, gun, ring and hatch come from the 5 t.
 
@@ -17,12 +17,20 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 | `Andx_KAT1WarningLampsComponent` | Warning lamps on the dashboard |
 | `Andx_KAT1MirrorsComponent` | Live pictures in the mirrors |
 | `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
-| `Andx_KAT1WinchComponent` | Winch: which end is out, pull. The machine that simulates the truck applies the force |
+| `Andx_KAT1WinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
 | `Andx_KAT1HookComponent` | Hook that is carried and attached, draws the cable |
 | `Andx_KAT1HitchComponent` | Coupling at the rear of every truck: where it is |
 | `Andx_KAT1TrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
 | `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |
+| `Andx_KAT1CanvasComponent` | Colour of the canvas, rear flap |
+| `Andx_KAT1FlagComponent` | Convoy flag |
+| `Andx_KAT1CommandPostComponent` | Command post: tailgate, ladder, door, antennas, light, spawn point |
+| `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
 | `Andx_KAT1PartComponent` | Parts that disappear or burn out on a wreck |
+
+## Movement on every machine
+
+Clients do not run `EOnFrame` for vehicles that they do not simulate themselves. Doors, hatch, command post and carried items therefore move by a timer (`CallLater` with delay 0). The server decides on the states, each machine shows the movement.
 
 ## Mirrors
 
@@ -32,7 +40,7 @@ The player's view exposes the picture once more. `Mirror_View.emat` therefore le
 
 ## Trailer
 
-The game has no trailers. The server stores which truck the trailer hangs on and gives the trailer to the machine that simulates this truck. There a ball joint (`PhysicsJoint`) holds the eye of the drawbar on the coupling. Its points count from the centre of mass, not from the origin.
+The game has no trailers. The server stores which truck the trailer hangs on and gives the trailer to the driver of this truck. The server repeats the drive with the driver's inputs and corrects what differs, so both of them need the coupling. On each a ball joint (`PhysicsJoint`) holds the eye of the drawbar on the coupling. Its points count from the centre of mass, not from the origin.
 
 A trailer of your own needs `Andx_KAT1TrailerComponent` with the position of its eye. A truck of another mod can tow with `Andx_KAT1HitchComponent`.
 

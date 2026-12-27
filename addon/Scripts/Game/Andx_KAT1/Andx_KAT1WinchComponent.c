@@ -48,6 +48,8 @@ class Andx_KAT1WinchComponent : ScriptComponent
 		return Andx_KAT1HookComponent.Cast(hook.FindComponent(Andx_KAT1HookComponent));
 	}
 
+	protected IEntity m_Released; // vehicle whose brakes the winch holds open
+
 	//------------------------------------------------------------------------------------------------
 	bool IsPulling()
 	{
@@ -135,8 +137,12 @@ class Andx_KAT1WinchComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
+	//! The driver's machine and always the server too: it repeats the drive with the driver's inputs and corrects what differs
 	protected static bool IsSimulatedHere(IEntity entity)
 	{
+		if (Replication.IsServer())
+			return true;
+
 		RplComponent rpl = RplComponent.Cast(entity.FindComponent(RplComponent));
 		return !rpl || rpl.IsOwner();
 	}
@@ -145,7 +151,10 @@ class Andx_KAT1WinchComponent : ScriptComponent
 	override void EOnFixedFrame(IEntity owner, float timeSlice)
 	{
 		if (!m_bPulling)
+		{
+			ApplyBrakes();
 			return;
+		}
 
 		Andx_KAT1HookComponent hook = GetHook();
 		if (!hook || !hook.IsAttached() || Andx_KAT1PartComponent.IsWreck(owner))
@@ -174,12 +183,56 @@ class Andx_KAT1WinchComponent : ScriptComponent
 		if (target)
 			speed = speed - SpeedAt(target, end);
 
+		// the game brakes every car that stands still. Its own handbrake decides which of two vehicles moves
+		if (target && IsHandbrakeSet(owner))
+			ReleaseBrakes(target);
+		else
+			ReleaseBrakes(owner);
+
 		// full pull while standing, less and less as the winding speed is reached
 		float strength = Math.Lerp(m_fForceWound, m_fForceUnwound, Math.Clamp(distance / m_fCableLength, 0, 1));
 		float force = strength * Math.Clamp((m_fSpeed - vector.Dot(speed, direction)) / m_fSpeed, 0, 1);
 		Pull(owner, start, direction * force * timeSlice);
 		if (target)
 			Pull(target, end, direction * -force * timeSlice);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! The handbrake the driver has set, not the one the game uses by itself
+	protected static bool IsHandbrakeSet(IEntity vehicle)
+	{
+		BaseVehicleNodeComponent node = BaseVehicleNodeComponent.Cast(vehicle.FindComponent(BaseVehicleNodeComponent));
+		if (!node)
+			return false;
+
+		CarControllerComponent controller = CarControllerComponent.Cast(node.FindComponent(CarControllerComponent));
+		return controller && controller.GetPersistentHandBrake();
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void ReleaseBrakes(IEntity vehicle)
+	{
+		if (m_Released != vehicle)
+			ApplyBrakes();
+
+		m_Released = vehicle;
+		VehicleWheeledSimulation simulation = VehicleWheeledSimulation.Cast(vehicle.FindComponent(VehicleWheeledSimulation));
+		if (simulation && simulation.IsValid() && IsSimulatedHere(vehicle))
+			simulation.SetBreak(0, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! After winding: a handbrake that was set holds the vehicle again, otherwise it would roll away
+	protected void ApplyBrakes()
+	{
+		if (!m_Released)
+			return;
+
+		VehicleWheeledSimulation simulation = VehicleWheeledSimulation.Cast(m_Released.FindComponent(VehicleWheeledSimulation));
+		if (simulation && simulation.IsValid() && IsSimulatedHere(m_Released) && IsHandbrakeSet(m_Released))
+			simulation.SetBreak(0, true);
+
+		m_Released = null;
 	}
 
 	//------------------------------------------------------------------------------------------------

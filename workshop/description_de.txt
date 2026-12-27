@@ -5,12 +5,17 @@ Diese Mod ist zu großen Teilen mit KI entstanden. Mehr dazu unten unter „Mit 
 BRINGT EURE GRUPPE ANS ZIEL
 - Sitzbänke für 14 (5 t), 16 (7 t) oder 20 Soldaten (10 t)
 - Bordwand hinten zum Öffnen, mit ausklappbaren Tritten
-- 5 t und 7 t mit oder ohne Plane
+- 5 t und 7 t mit oder ohne Plane, oliv oder in Flecktarn, hinten verschließbar
 - Seitliche Bordwände, die sich bei Lkw ohne Plane einzeln herunterklappen lassen
 
 HALTET DIE ANDEREN IN BEWEGUNG
 - Seilwinde mit 40 m Seil nach vorn oder hinten, an jedem Lkw
 - Tankwagen mit 4.600 Litern auf dem 10 t
+- Kolonnenflaggen: blau, und grün für das letzte Fahrzeug
+
+FÜHRT VOM LKW AUS
+- Gefechtsstand auf dem 7 t: Funkkabine mit Tür zum Öffnen und zwei Bedienerplätzen
+- Ist er aufgebaut, kann eure Seite dort respawnen. Im Game Master dafür zuerst in den Spieleinstellungen „Bei Kommandolastern spawnen“ einschalten
 
 VERLEGT MINEN
 - Minenverleger MiV 85 als Anhänger für jeden KAT1: legt während der Fahrt Panzerabwehrminen, verdeckt oder offen, im Abstand von 4, 6 oder 8 m
@@ -29,6 +34,7 @@ VERSIONEN
 - 5 t und 7 t: offene Pritsche oder Plane, jeweils mit oder ohne MG3
 - 10 t: leere Pritsche, Sitzbänke oder Tankwagen, jeweils mit oder ohne MG3
 - 7 t mit Plane und Minen
+- 7 t mit Gefechtsstand
 - Minenverleger MiV 85
 Alle in Flecktarn.
 
@@ -36,8 +42,11 @@ FÜR MISSIONSBAUER
 Alle Versionen stehen in der Liste des Game Masters. Im World Editor liegen sie im Ordner Prefabs/Vehicles/Wheeled/KAT1. Kennzeichen, Lastenklasse und taktisches Zeichen (Symbol, Größenordnung, Text) lassen sich für jeden Lkw einstellen: Komponente Andx_KAT1MarkingsComponent.
 
 BEKANNTE GRENZEN
-- Frühe Version. Bisher nur von einem einzelnen Spieler getestet, noch nicht auf einem Server
+- Frühe Version. Auf einem lokalen Server mit einem Spieler getestet, noch nicht mit mehreren
 - Kein Nachschub
+
+QUELLTEXT UND FEHLER MELDEN
+GitHub: https://github.com/Andx667/Andx_KAT1
 
 BENÖTIGTE MOD
 Bundeswehr Mod (etwa 4 GB).

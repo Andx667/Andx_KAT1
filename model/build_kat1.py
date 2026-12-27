@@ -1,14 +1,14 @@
 """Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
 Sizes: model/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
-Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t|miv] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
+Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t|miv|shelter] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
 import bpy, bmesh, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 # axles (y), front of the bumper, bed from/to, seats per bench, rear plate, centre of mass. The front axle is at the same place in every type, so that cab, gun, camouflage and action points fit all of them
 TYPES = {'5t': dict(axles=(2.25, -2.25), front=3.66, bed=(.80, -4.36), panels=2, seats=7, plate=-3.512, com=.34), '7t': dict(axles=(2.25, -1.55, -2.95), front=3.66, bed=(.80, -4.96), panels=2, seats=8, plate=-3.752, com=-.15),
          '10t': dict(axles=(2.25, .32, -3.35, -4.75), front=3.66, bed=(.80, -6.46), panels=3, seats=10, plate=-5.70, com=-1.12),
-         'miv': dict(axles=(0,))}      # the mine laying trailer: miv.py
+         'miv': dict(axles=(0,)), 'shelter': dict(axles=(0,))}      # the mine laying trailer: miv.py; the cabin for the bed of the 7 t: shelter.py
 TYPE = next((k for k in TYPES if k in sys.argv), '5t'); T = TYPES[TYPE]; SIX, EIGHT = TYPE == '7t', TYPE == '10t'; pick = lambda a, b, c: c if EIGHT else b if SIX else a; STEER = pick(1, 1, 2); DR = T['axles'][-1] + 2.25; OPEN = 'open' in sys.argv      # DR: how far the rearmost axle moves against the 5 t
 bpy.ops.wm.read_homefile(use_empty=True); sc = bpy.context.scene
 col = bpy.data.collections.new('KAT1'); sc.collection.children.link(col)
@@ -113,6 +113,9 @@ def bend(pts, r, n=5):
     return out + [P[-1]]
 
 
+exec(compile(open(os.path.join(HERE, 'guide_cross.py'), encoding='utf-8').read(), 'guide_cross.py', 'exec'))
+
+
 def coil(name, c, r, z, turns=5, wire=.014):
     n = turns * 14; return tube(name, [(c[0] + r * math.cos(2 * math.pi * i / 14), c[1] + r * math.sin(2 * math.pi * i / 14), z[0] + (z[1] - z[0]) * i / n) for i in range(n + 1)], wire, DARK, res=0)
 
@@ -146,9 +149,9 @@ def wheel(n, x, y, z, s):
     studs('Hub_Nuts_' + n, ring(.212, 10, .044), .017, .035); studs('Hub_Bolts_' + n, ring(.118, 12, .131, .5), .010, .010, GREEN); studs('Hub_Cap_' + n, [((x + .149 * s, y, z), (s, 0, 0))], .024, .012, RED, 12)
 
 
-if TYPE == 'miv':
-    wheel('L1', -TX, 0, WR, -1); wheel('R1', TX, 0, WR, 1); exec(compile(open(os.path.join(HERE, 'miv.py'), encoding='utf8').read(), 'miv.py', 'exec')); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
-    print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh().polygons) for o in col.objects if o.type != 'EMPTY')); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'kat1_miv.blend')); sys.exit()
+if TYPE in ('miv', 'shelter'):      # the shelter only needs the wheels as a measure for its wreck
+    wheel('L1', -TX, 0, WR, -1); wheel('R1', TX, 0, WR, 1); exec(compile(open(os.path.join(HERE, TYPE + '.py'), encoding='utf8').read(), TYPE + '.py', 'exec')); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh().polygons) for o in col.objects if o.type != 'EMPTY')); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, f'kat1_{TYPE}.blend')); sys.exit()
 F = T['axles'][0]
 for i, y in enumerate(T['axles']):
     for s, n in ((-1, 'L'), (1, 'R')):
@@ -368,7 +371,7 @@ for s in (-1, 1):
     n = 'L' if s < 0 else 'R'; prism('Rear_Bracket_' + n, [(YR - .09, 1.27), (YR - .09, 1.10), (YR - .04, .97), (YR + .30, .97), (YR + .30, 1.27)], 'x', s * .46, s * .50, DARK, .006); tube('Rear_Shackle_' + n, bend([(s * .53, YR - .05, 1.05), (s * .53, YR - .15, 1.0), (s * .43, YR - .15, 1.0), (s * .43, YR - .05, 1.05)], .04), .014, DARK, res=1)
     lathe('Rear_Reflector_Low_' + n, [(.035, 0), (.035, .012), (.005, .014)], (s * .60, YR - .052, .93), RED, 16, 'y')
 for x, z in ((-.25, 1.20), (.25, 1.20), (.33, 1.12)): lathe(f'Air_Coupling_{x}', [(.035, -.05), (.035, 0), (.025, 0)], (x, YR - .04, z), RED if x > .3 else DARK, 14, 'y')
-lathe('Convoy_Plate', [(.11, -.004), (.11, .004)], (-.27, YR - .06, .82), GREEN, 28, 'y'); boxes('Convoy_Cross', [((-.27 - a, -.27 + a), (YR - .068, YR - .063), (.82 - b, .82 + b)) for a, b in ((.105, .030), (.030, .105))], WHITE, .15); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
+guide_cross(-.27, YR - .056, .82); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
 ring = RY
 for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * EIGHT: exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
@@ -382,24 +385,11 @@ for s in (-1, 1):
         y = y0 + .15 + i * (y1 - y0 - .3) / 4; box(f'Bench_Leg_{n}{i}', (s * .79, s * .82), (y - .02, y + .02), (1.58, BENCH - .03), DARK, 0); box(f'Bench_Arm_{n}{i}', (s * .79, s * 1.19), (y - .02, y + .02), (BENCH - .06, BENCH - .03), DARK, 0)
     for i in range(SEATS): point(f'S_{n}{i + 1}', (s * .95, y1 - (i + .5) * PITCH, BENCH))
 point('S_rear', (0, BR, 1.5))
-# ---- canvas on bows; the 10 t never had one
+# ---- canvas on bows; the 10 t never had one. Only for the pictures here: canvas.py exports it by itself
 if not OPEN and not EIGHT:
-    arc = [(1.235, 2.10), (1.235, 2.72)] + [(1.235 * math.cos(a), 2.72 + .75 * math.sin(a) ** .85) for a in (math.radians(d) for d in range(12, 90, 13))]
-    around = lambda d: [(x - d, z - (d if z > 2.8 else 0)) for x, z in arc] + [(0, 3.47 - d)] + [(d - x, z - (d if z > 2.8 else 0)) for x, z in reversed(arc)]
-    BOWS = [BR + .06 + i * (BF - BR - .14) / 4 for i in range(5)]; NY = 33; arc0 = around(0); m = len(arc0); v = []; hem = 2.07
-    for j in range(NY):      # the cloth sinks a little between the bows and flutters at the hem
-        y = BR - .02 + (BF - BR + .05) * j / (NY - 1); near = min(abs(y - b) for b in BOWS); sink = min(near / .55, 1) ** 1.4 * .030
-        for i, (x, z) in enumerate(arc0):
-            w = .006 * math.sin(j * 2.3 + i) if z < 2.8 else 0; side = 1 if x > 0 else -1
-            v.append((x + (side * (.024 + w) if z < 2.2 else -side * sink * .55 if z < 2.8 else -x * sink * .3), y, (hem + .012 * math.cos(j * math.pi)) if z < 2.2 else z - (sink if z > 2.8 else 0)))
-    f = [(j * m + i, j * m + i + 1, (j + 1) * m + i + 1, (j + 1) * m + i) for j in range(NY - 1) for i in range(m - 1)]; k = (NY - 1) * m; f.append(tuple(range(k, k + m)))      # closed at the front, open at the rear, as in canvas_43
-    cover = mesh('Canvas', v, f, CANVAS); q = cover.modifiers.new('Thick', 'SOLIDIFY'); q.thickness = .012; q.offset = -1
-    tube('Canvas_Edge', [(x + (.02 if x > 0 else -.02) * (z < 2.2), BR - .02, max(z, hem)) for x, z in arc0], .012, CANVAS, res=1); tube('Canvas_Edge_Front', [(x, BF + .03, max(z, hem)) for x, z in arc0], .014, CANVAS, res=1)
-    for s in (-1, 1):
-        n = 'L' if s < 0 else 'R'; k = 17 if SIX else 15; ys = [BR + .10 + i * (BF - BR - .25) / (k - 1) for i in range(k)]
-        small(tube('Canvas_Rope_' + n, [p for i, y in enumerate(ys) for p in ((s * 1.272, y - .05, 2.125), (s * 1.278, y, 2.14), (s * 1.272, y + .05, 2.125), (s * 1.255, y + .16, 2.02))][:-1], .005, DARK, res=0), .3)
-        studs('Canvas_Eyelets_' + n, [((s * 1.266, y, 2.14), (s, 0, 0)) for y in ys], .017, .006, DARK, 8)
-    for i in range(5): tube(f'Canvas_Bow_{i}', [(x, BR + .06 + i * (BF - BR - .14) / 4, z) for x, z in around(.062)], .018, DARK, res=1)
+    import canvas as canvas_parts
+    assert canvas_parts.BEDS['7t' if SIX else '5t'][:2] == (BR, BF), 'canvas.py has another bed'
+    for i, (v, f, _, m) in enumerate(canvas_parts.pieces(BR, BF, 17 if SIX else 15)['Canvas']): mesh(f'Canvas_{i}', v, f, DARK if m == 'Canvas_Metal' else CANVAS)
 
 # seen from afar: how long parts stay in the detail levels (0.5 and more: third, 1 and more: last)
 for o in col.objects:

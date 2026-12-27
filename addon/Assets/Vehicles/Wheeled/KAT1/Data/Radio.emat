@@ -1,0 +1,7 @@
+MatPBRBasic {
+ BCRMap "{C51D33AA26FAF710}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Radio_BCR.edds"
+ EmissiveMap "{78EA483E5211D4F9}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Radio_EM.edds"
+ Emissive 1 1 1 0
+ EmissiveLV 2
+ EmissiveAbsoluteLV 0
+}

@@ -7,7 +7,7 @@ Bundeswehr MAN KAT1 trucks for Arma Reforger, by [Andx](https://github.com/Andx6
 | Type | Wheels | Versions |
 | --- | --- | --- |
 | 5 t | 4x4 | Open bed or canvas, with or without MG3 |
-| 7 t | 6x6 | Open bed or canvas, with or without MG3 |
+| 7 t | 6x6 | Open bed or canvas, with or without MG3, load of mines, command post |
 | 10 t | 8x8 | Empty flatbed, troop benches or fuel tanker, with or without MG3 |
 
 Every truck can tow the mine laying trailer MiV 85.
@@ -16,7 +16,7 @@ All have Flecktarn paint, a working cab with live mirrors, blackout lights, a wi
 
 **Requires** the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B087BFF710C) (about 4 GB).
 
-**Status:** works in Workbench with one player. Not tested on a server, not released yet. See the [known limits](docs/known-limits.md).
+**Status:** works in Workbench and on a local dedicated server with one connected player. Not tested with several players, not released yet. See the [known limits](docs/known-limits.md).
 
 ## Quick start
 
@@ -27,7 +27,7 @@ All have Flecktarn paint, a working cab with live mirrors, blackout lights, a wi
 
 ## More
 
-- [User guide](docs/index.md): cab, bed, MG3, winch, tanker, mine laying trailer, plates and signs
+- [User guide](docs/index.md): cab, bed, MG3, winch, tanker, command post, mine laying trailer, plates and signs
 - [Contributing](CONTRIBUTING.md): tools, folders and rules
 - [Origin](ORIGIN.md): how the model was made by an AI, and its sources
 - [Technical notes](docs/technical.md): prefabs, components, mirrors

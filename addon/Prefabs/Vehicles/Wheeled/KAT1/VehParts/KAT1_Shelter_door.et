@@ -1,0 +1,12 @@
+GenericEntity {
+ ID "F222A996A86E360F"
+ components {
+  MeshObject "{DADCF756235DA573}" {
+   Object "{0545CFD38DABE178}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Door.xob"
+  }
+  Hierarchy "{218A7DBECAD3CF8A}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

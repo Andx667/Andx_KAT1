@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{F222A996A86E360F}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_door.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

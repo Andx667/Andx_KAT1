@@ -6,6 +6,10 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - **Hard dependency**: Bundeswehr Mod (`59673B087BFF710C`). Refer to its files, never copy them
 - **Read first**: `model/PLAN.md` (decisions, data, next step) and the lessons in `../Andx_Fennek/CLAUDE.md`
 
+## Goals (Andx, for all of their mods)
+- Highest possible quality in textures, models and features, without forgetting user experience and actual playability.
+- Where feasible, choose the server authoritative solution: the server decides and simulates, clients send inputs and show the result.
+
 ## Rules
 1. `addon/` is the only part that gets published. Model scripts exist once, in `model/`.
 2. Never edit generated files, change the script that writes them.
@@ -23,6 +27,11 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - MG3, ring and hatch lid: `model/roof_gun.py`. Plates and signs: `model/markings.py`, pictures by `model/make_sign_textures.py`; the materials are slots that `Andx_KAT1MarkingsComponent` exchanges.
 - `model/build_kat1.py` takes its sizes from `TYPES`: 5 t, 7 t, 10 t; `pick(a, b, c)` chooses a value per type, `SIX` and `EIGHT` mark parts only the 7 t or 10 t has. The front axle is at y = 2.25 in every type, so cab, gun, camouflage, seats and action points in front are the same numbers everywhere; only what lies behind differs.
 - Helper scripts share their variables with `build_kat1.py`. Give new ones names of their own: `winch.py` once overwrote `RY`, the middle of the roof ring, and hatch, MG3 and gunner of every truck moved to the tail.
+- Convoy flag: pole by `model/flag_pole.py` (own manifest, no baking), cloth is the game's flag made smaller. Both are local entities that `Andx_KAT1FlagComponent` spawns only while a flag is up.
+- Canvas: `model/canvas.py` exports cloth, bows and both states of the flap (own manifest); `build_kat1.py` only borrows the pieces for its pictures. `python model/make_canvas_textures.py` draws olive and camouflage. The sheet is the unrolled cloth, 6.6 m wide, no baking.
+- A material that changes only on one side of a cloth means that the faces look the wrong way: the game draws only front faces, Blender's renders both.
+- Settings in the Game Master's window: one more entry in `Configs/Editor/AttributeLists/Edit.conf` and a class like `Andx_KAT1CanvasEditorAttribute`. `tool canvas 1` calls it (open the Game Master first).
+- `python tools/workbench.py import .xob` builds only the models: use it after a change to a single type.
 - Winch: `model/winch.py`. Tank unit: `model/tank.py`. Side boards have a bone each, parts are called `Bed_Board_...`.
 - Mine laying trailer with its stand-in mine: `model/miv.py`, run by `build_kat1.py -- miv`, exported by `export_miv.py`, which `export_kat1.py` runs. Sheet `Trailer`.
 - When the truck is destroyed the game swaps only the body for `KAT1_..._Wreck`. Attached parts need `Andx_KAT1PartComponent` (hides or swaps them). The wreck has no bones or points, so whatever stays attached sits at the origin of the truck: `KAT1_Mount_Wreck` is modelled in the truck's coordinates.
@@ -60,6 +69,25 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Measure the frame rate by switching between with and without several times: it drifts by a third within a minute.
 - Hands do not fit the wheel: move the wheel (`GRIP` in `cab_interior.py`), not the pose. The pose belongs to the Ural's wheel.
 - Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
+
+- Previews for the Game Master are 4:3 and imported with the game's profile `TextureEntityPreview.conf` (sRGB), otherwise they are squashed and too bright. `python model/game_pictures.py KAT1_7t` takes a single one, `thumbnail` the picture for the Workbench launcher.
+
+## Command post
+- Colliders of two attached units push each other away and the truck jumps: those of the room belong to the body of the cabin, the room keeps only FireGeo (without any geometry the game logs an error).
+- An attached part has a destruction handler of its own that may hide it (`m_bAllowHideWreck`), now before, now after our burnt model comes. Give both the same model.
+- A list of points (`array<vector>`) in a prefab is read wrongly: use single vector attributes.
+- `AddChild` moves a light: set its place afterwards with `SetOrigin`, in world coordinates.
+- The spawn point draws a white wall in the Game Master: `m_fHeight 0` on its area mesh.
+- `SetCompartmentAccessible` does not keep anyone out, a lock component does (`Andx_KAT1CabinLockComponent`).
+- The game lets nobody spawn at a vehicle that is not exactly at rest. Never use `ALWAYS_ACTIVE` in tests: the vehicle then trembles for good. `tool rest park`, then `tool rest` shows it; `tool spawnpoints 1` allows spawning at radio vehicles and lists the points.
+- Test in the flat world and in the Game Master: some faults show only in one. Spawn only on a free place, a second truck in the same spot pushes the first away.
+
+## Server
+- Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. Start files and test helper: `../kat1_testserver` (never publish the helper `KAT1_NetTest`). Pack first (`-packAddon`), Workbench closed.
+- Clients never get `EOnFrame` or `EOnFixedFrame` for vehicles they do not simulate, `EntityFlags.ACTIVE` does not help. Move visible things with `CallLater(Tick, 0, true, owner)` and remove it in `OnDelete`.
+- The server keeps simulating a vehicle that a client drives and corrects the client. Joints, forces and brakes must work on both: `IsOwner() || Replication.IsServer()`.
+- The game brakes a car that stands still, also with a driver. `GetPersistentHandBrake` is what the driver has set.
+- A new spawn is refused with `NOT_ALLOWED_TIMER` until the respawn timer has run out.
 
 ## Trailer
 - The game has none. `PhysicsJoint.CreateBallSocket` counts its points from the centre of mass of each body, and joined bodies do not collide.

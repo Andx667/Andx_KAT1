@@ -1,0 +1,36 @@
+MetaFileClass {
+ Name "{29C2B84EC6418651}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Ladder_Rail.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_Shelter_Ladder_Rail.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{EB8EB2486A065232}" {
+     SourceMaterial "Paint_Shelter"
+     AssignedMaterial "{E474853CDF2DFFC7}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Shelter.emat"
+    }
+   }
+   Common TXOCommonClass "{3C2BC011067F45D6}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{1FB09FAAA051453E}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{6EA5C19E6D0CABE8}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{86D0DB18D9B1AB5F}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{1F5E6E746161F071}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

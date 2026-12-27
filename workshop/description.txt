@@ -5,12 +5,17 @@ This mod was made with major contributions from AI. See "Made with AI" below.
 CARRY YOUR SQUAD
 - Benches for 14 (5 t), 16 (7 t) or 20 soldiers (10 t)
 - Tailgate that opens, with fold-out steps
-- 5 t and 7 t with or without canvas
+- 5 t and 7 t with or without canvas, olive or camouflaged, with a rear flap that closes
 - Side boards that fold down one by one on trucks without canvas
 
 KEEP THE OTHERS MOVING
 - Winch with 40 m of cable, to the front or the rear, on every truck
 - Fuel tanker with 4,600 litres on the 10 t
+- Convoy flags: blue, and green for the last vehicle
+
+LEAD FROM THE TRUCK
+- Command post on the 7 t: radio cabin with a door that opens and two operator seats
+- Set it up and your side can respawn there. In the Game Master, first tick "Spawn near command trucks" in the game settings
 
 LAY MINES
 - Trailer MiV 85 that any KAT1 can tow: lays anti-tank mines while you drive, buried or on the surface, 4, 6 or 8 m apart
@@ -29,6 +34,7 @@ VERSIONS
 - 5 t and 7 t: open bed or canvas, each with or without MG3
 - 10 t: empty flatbed, troop benches or fuel tanker, each with or without MG3
 - 7 t with canvas and a load of mines
+- 7 t with command post
 - Mine laying trailer MiV 85
 All in Flecktarn.
 
@@ -36,8 +42,11 @@ FOR MISSION MAKERS
 All versions are in the Game Master's list. In the World Editor they are in the folder Prefabs/Vehicles/Wheeled/KAT1. Number plate, load class and tactical sign (symbol, unit size, text) can be changed for each truck: component Andx_KAT1MarkingsComponent.
 
 KNOWN LIMITS
-- Early version. Tested by a single player only, not yet on a server
+- Early version. Tested on a local server with one player, not yet with several players
 - No supplies
+
+SOURCE AND BUG REPORTS
+GitHub: https://github.com/Andx667/Andx_KAT1
 
 REQUIRED MOD
 Bundeswehr Mod (about 4 GB).
