@@ -1,0 +1,17 @@
+GenericEntity {
+ ID "B10DB81943A717F1"
+ components {
+  ParametricMaterialInstanceComponent "{8EBE3AA1D54B027B}" {
+   EmissiveMultiplier 0
+   UseUserParamAlpha 0
+   ApplyPropertiesWhenMeshChanged 1
+  }
+  MeshObject "{980512100890CF6C}" {
+   Object "{F2567AE2EEFA9B04}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_Light_Dials.xob"
+  }
+  Hierarchy "{B0D784C0C9326669}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

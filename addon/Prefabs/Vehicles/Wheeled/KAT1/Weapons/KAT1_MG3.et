@@ -1,6 +1,8 @@
 GenericEntity : "{D557477145C304EC}Prefabs/Weapons/MachineGuns/M240/MG_M240_coax_base.et" {
  ID "39E221664253F19D"
  components {
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
   MeshObject "{CFBAA4B701F95D69}" {
    Object "{759BB2A5ED3D3E28}Assets/Vehicles/Wheeled/KAT1/KAT1_MG3.xob"
   }

@@ -86,7 +86,7 @@ MetaFileClass {
      SourceMaterial "Sign_Symbol"
      AssignedMaterial "{BA2E6D76B0E7B5DD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport.emat"
     }
-    MaterialAssignClass "{6B3576B907B3407E}" {
+    MaterialAssignClass "{6B36049E0DAF75A1}" {
      SourceMaterial "DefaultGeneratedMaterial"
      AssignedMaterial "{64C595986A6DFDCE}system/materials/meshObjectDefault.emat"
     }

@@ -18,8 +18,10 @@
    - Later, optional: winch (type 461)
    - Later: working mirrors (wish of 2026-12-26, also for the Fennek). Not looked into yet: what a live picture per mirror costs in performance
 8. [x] 7 t, type 452 (below)
-9. [ ] **Next:** test on a server, guide, Workshop texts
-10. [ ] 10 t
+9. [x] 10 t flatbed, type 454 (below)
+10. [x] Features for all three types: blackout lights, wreck, dashboard lighting and warning lamps, roof hatch that opens (below)
+11. [ ] **Next:** test on a server, guide, Workshop texts
+12. [ ] Later: see "Ideas for later"
 
 ## Data, Lkw 5 t mil gl (MAN type 451, with winch 461)
 Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-5t-mil-gl/
@@ -122,7 +124,7 @@ Lkw 7 t mil gl, MAN type 452, 6x6. Versions: `KAT1_7t`, `KAT1_7t_canvas`, `KAT1_
 | Wheelbase | 3.80 + 1.40 m | the same |
 | Bed inside | 5.61 x 2.38 m | 5.67 x 2.40 m |
 | Weight | 11.3 t empty (11.7 t with winch), 18.7 t loaded | 11.75 t with crew and fuel |
-| Engine | Deutz BF8L413F, 253 kW / 320 PS (the two do not fit together) | 235 kW, which is 320 PS |
+| Engine | Deutz BF8L413F, 253 kW / 320 PS (the two do not fit together) | 235 kW, which is 320 PS; the sign on a truck in `refs/mns` (DSC04153) says the same |
 | Speed, tank | 90 km/h, 270 l | 87 km/h in a wide curve and still rising, 270 l |
 
 Same cab, wheels, gun, plates and signs as the 5 t. Different after photos (`refs/ulrich7`): third axle, longer bed, short storage box on the right, silencer further ahead, second exhaust pipe behind the tank, cylinder ahead of the second axle, lamps between the rear wheels, rear plate on the left mudflap, no jerrycans on the left, no spade.
@@ -132,6 +134,47 @@ Tested in Workbench on 2026-12-27 (single player): stands level within 2 cm on f
 Estimates: torque 1080 Nm, share of the axles in the torque (40/30/30), springs and dampers, centre of mass, 16 seats on the benches, course of the right exhaust pipe below the truck, places of air tanks and drive shafts. The camouflage is that of the 5 t, stretched by a tenth along the bed: the photos of the 7 t show nearly the same scheme.
 
 Fixed for both types: the sign on the tailgate now moves with it. Before, it stayed in the air when the tailgate was open.
+
+## 10 t
+Lkw 10 t mil gl, MAN type 454, 8x8, without the loading crane of type 464. Versions: `KAT1_10t`, `KAT1_10t_MG3` with an empty bed, `KAT1_10t_troops`, `KAT1_10t_troops_MG3` with benches. Source: https://www.ulrichwrede.de/rundgang-um-fahrzeuge/man-rmmv-familie/lkw-10t-mil-gl/
+
+| | source | in the game |
+| --- | --- | --- |
+| Length, width | 10.12 m, 2.50 m | the same |
+| Wheelbase | 1.93 + 3.67 + 1.40 m | the same |
+| Bed inside | 7.11 x 2.38 m | 7.17 x 2.40 m |
+| Weight | 13.8 t empty, 25.4 t loaded | 14.2 t with crew and fuel |
+| Engine | Deutz BF8L413F, 320 PS | 235 kW, as in the 7 t |
+| Speed, tank | 90 km/h, 270 l | 76 km/h in a wide curve and still rising, then the test field ended; 270 l |
+
+The real one is an open cargo truck: no canvas, no seats in the bed. The benches (20 seats) are an addition for the game, because there are no supplies to carry. Both front axles steer, the second one less (24 against 33 degrees), so that all wheels roll around the same point.
+
+Different from the 7 t after photos (`refs/ulrich10`, `refs/mns` 10to 2): fourth axle, three side boards, storage boxes behind the second axle, wheel chocks behind the right box, silencer below the left one with its open end pointing outwards, two jerrycans on the right.
+
+Tested in Workbench on 2026-12-27 (single player): stands level within 2 cm, 0 to 60 km/h in 18 s, from 60 km/h to a stop in 15 m, turning circle about 20 m, all 23 seats filled and driving with them, in and out at the bed and as gunner, firing, tape, tailgate, load of the empty bed, lamps at night. The prefabs of 5 t and 7 t did not change through it.
+
+Estimates: steering angle of the second axle, torque and its even share, springs and dampers, centre of mass, course of the exhaust pipe inside the frame, places of gearbox, shafts and air tanks. The winch of the real truck is left out. Camouflage: that of the 5 t on the two front boards, mirrored on the third.
+
+## Blackout lights, dashboard, hatch, wreck (2026-12-27, all types)
+- **Blackout lights:** the driver switches them with the light switch. White cross and two small red lamps at the rear; the normal lights go out, and switching those on ends blackout. Nothing at the front, because the photos show no lamp for it. Not solved: the brake lights still come on during blackout. AI drivers switch the normal lights on by themselves at night.
+- **Dashboard:** the four gauges glow with the normal and the blackout lights. Warning lamps that work: high beam, indicators, handbrake, battery and oil pressure (engine off), cylinder head temperature (engine below half health). They are lit when somebody sits at the wheel or the engine runs. The other fields stay dark.
+- **Roof hatch:** in versions without MG3 the lid lifts, swivels to the left and lies down where the version with the gun has it. Nobody can stand in it. Guess: the flat handle.
+- **Wreck:** burnt body on its rims, driver's door open, without glass, canvas and benches. The MG3 on its ring stays on it as a burnt model.
+
+Tested in Workbench (single player): all actions as driver, lamps by night, hatch from inside and outside, destruction by setting the health to zero, with crew on board. Not tested: multiplayer, damage by real weapons, single shot-out wheels, saved games.
+
+## Ideas for later (2026-12-27, kept on the user's word, nothing decided)
+| Version | Pictures in `refs/mns` | Use in the game | Effort |
+| --- | --- | --- | --- |
+| Fuel tanker: two tanks and pump on the bed of a 10 t (or 5 t) | 10to 1, 62 | refuels; the game has tankers to refer to | small to medium |
+| Shelter truck: command, radio, workshop | a few of `ulrich7`, outside only | command post or repair truck, the game has both | small while closed |
+| Tipper 7 t, type 453 | Kipper 1 to 3, 280 | low | medium |
+| 10 t with loading crane, type 464 | 10to 3, 52 | low | medium as a fixed crane |
+| Decontamination truck 7 t | Entgiftungsanlage, 21 | none | medium |
+| Folding bridge carrier, type 455 | FSB 1 to 3, 314 | only if the bridge can be laid | very high |
+| Mine layer MiV 85, bridge trailer | 222 and 14 | no towing found in the game | not recommended |
+
+Features: orange beacon, folding side boards, canvas closed at the rear, load class number on the cab, camouflaged canvas as an option, loads as decoration (no supplies), working mirrors. Suggested first: tanker, then shelter truck, then tipper.
 
 ## Missing references
 Box for the belt on the ring mount, benches in the bed, bed from above, reversing lamp.

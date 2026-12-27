@@ -1,0 +1,47 @@
+MetaFileClass {
+ Name "{F0B3F53E2F5EE3C8}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_10t_Light_Convoy.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_10t_Light_Convoy.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{6A754B43658650B8}" {
+     SourceMaterial "Glow_Convoy"
+     AssignedMaterial "{4372870CD7584363}Assets/Vehicles/Wheeled/KAT1/Lights/Data/Glow_Convoy.emat"
+    }
+    MaterialAssignClass "{7D4C34EAAA583BD4}" {
+     SourceMaterial "Glow_Cross"
+     AssignedMaterial "{1116A1CC68C1E15B}Assets/Vehicles/Wheeled/KAT1/Lights/Data/Glow_Cross.emat"
+    }
+   }
+   MeshParams {
+    MeshParam KAT1_10t_Light_Convoy {
+    }
+   }
+   Common TXOCommonClass "{DB8F946DE00145E2}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{C0D9A1902825F7F1}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{D677E9D8C07B737F}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{EB2982EA898AC414}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{E51B70DA25E63DA4}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

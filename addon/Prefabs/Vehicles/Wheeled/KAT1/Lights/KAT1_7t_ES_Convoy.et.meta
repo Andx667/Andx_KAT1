@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{D6608838D66B98CC}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_7t_ES_Convoy.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

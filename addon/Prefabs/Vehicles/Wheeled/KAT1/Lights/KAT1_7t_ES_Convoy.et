@@ -1,0 +1,17 @@
+GenericEntity {
+ ID "D6608838D66B98CC"
+ components {
+  ParametricMaterialInstanceComponent "{1579839B07EE3484}" {
+   EmissiveMultiplier 0
+   UseUserParamAlpha 0
+   ApplyPropertiesWhenMeshChanged 1
+  }
+  MeshObject "{AFF0013AD96550C3}" {
+   Object "{DCB77BC07F862553}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_7t_Light_Convoy.xob"
+  }
+  Hierarchy "{7961D53A10BC73E0}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

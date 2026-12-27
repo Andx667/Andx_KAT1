@@ -1,0 +1,17 @@
+GenericEntity {
+ ID "CE5A779192C8F989"
+ components {
+  ParametricMaterialInstanceComponent "{DFB2AC5EE59D0F5F}" {
+   EmissiveMultiplier 0
+   UseUserParamAlpha 0
+   ApplyPropertiesWhenMeshChanged 1
+  }
+  MeshObject "{77CBAFD2C0757595}" {
+   Object "{EFEB54B9AC394692}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_Light_Warn_Handbrake.xob"
+  }
+  Hierarchy "{9B1F0351D17B7F55}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

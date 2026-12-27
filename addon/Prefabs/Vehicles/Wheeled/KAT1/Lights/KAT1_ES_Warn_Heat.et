@@ -1,0 +1,17 @@
+GenericEntity {
+ ID "0E65E6C6371AE55C"
+ components {
+  ParametricMaterialInstanceComponent "{3EAA46BAFB89814D}" {
+   EmissiveMultiplier 0
+   UseUserParamAlpha 0
+   ApplyPropertiesWhenMeshChanged 1
+  }
+  MeshObject "{FF9A07593E40D712}" {
+   Object "{3B7554982DCFE8A6}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_Light_Warn_Heat.xob"
+  }
+  Hierarchy "{40D1554465359271}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

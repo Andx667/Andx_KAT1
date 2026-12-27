@@ -144,7 +144,7 @@ for n, x, y in (('L', (-.262, -.259), (.008, .118)), ('R', (-.131, -.128), (.008
 box('Mount_Pitch_Box_Floor', (-.260, -.130), (GY + .010, GY + .116), (GZ - .185, GZ - .134), GREEN, 0)      # raised, hidden under the belt; the box is open beside its lid
 box('Mount_Pitch_Box_Lid', (-.266, -.205), (GY + .004, GY + .122), (GZ - .060, GZ - .050), GREEN, .003)
 boxes('Mount_Pitch_Bracket', [((-.128, -.036), (GY + .03, GY + .09), (GZ - .082, GZ - .074)), ((-.128, -.120), (GY + .03, GY + .09), (GZ - .15, GZ - .074))], GREEN, .3)
-# ---- closed lid
-lathe('Hatch_Lid', [(.435, .052), (.445, .060), (.445, .100), (.435, .110), (.10, .114)], (0, RY, 2.80), GREEN, 48, 'z'); lathe('Hatch_Pad', [(.355, -.045), (.372, -.040), (.372, .06), (.02, .06), (.02, -.045)], (0, RY, 2.785), PAD, 40, 'z', False)
-tube('Hatch_Handle', bend([(-.09, RY - .20, 2.745), (-.09, RY - .20, 2.70), (.09, RY - .20, 2.70), (.09, RY - .20, 2.745)], .015), .007, DARK, res=1)
+# ---- closed lid, the same as the open one above
+lathe('Hatch_Lid', [(.435, .052), (.445, .060), (.445, .100), (.435, .110), (.10, .114)], (0, RY, 2.80), GREEN, 48, 'z'); lathe('Hatch_Pad', [(.355, 0), (.372, .004), (.372, .06), (.02, .06), (.02, 0)], (0, RY, 2.785), PAD, 40, 'z', False)
+tube('Hatch_Handle', bend([(-.09, RY - .20, 2.782), (-.09, RY - .245, 2.782), (.09, RY - .245, 2.782), (.09, RY - .20, 2.782)], .015), .007, DARK, res=1)      # folded flat (a guess), so that the open lid can lie on the roof as on the version with the gun
 point('P_mount', (0, RY, RZ)); point('P_jaw', JAW); point('P_gun', (0, GY, GZ)); point('P_muzzle', (0, GY + .786, GZ)); point('P_gunner', (0, RY, STAND + .005))

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{1116A1CC68C1E15B}Assets/Vehicles/Wheeled/KAT1/Lights/Data/Glow_Cross.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

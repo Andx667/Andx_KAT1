@@ -1,0 +1,65 @@
+MetaFileClass {
+ Name "{2D35D8B72868AB74}Assets/Vehicles/Wheeled/KAT1/KAT1_10t_Benches.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_10t_Benches.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{876EA3A14CC91533}" {
+     SourceMaterial "Paint_Truck10"
+     AssignedMaterial "{806FB64A0E3B743C}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Truck10.emat"
+    }
+    MaterialAssignClass "{5246DA4E0945981E}" {
+     SourceMaterial "Parts_Truck10"
+     AssignedMaterial "{EBD40B908140C7CE}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck10.emat"
+    }
+   }
+   MeshParams {
+    MeshParam KAT1_10t_Benches {
+    }
+   }
+   GeometryParams {
+    GeometryParam UCX_FG_Bench_L {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bench_R {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{F889673FA32C67A5}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{E0A49FFE8D80A57D}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{46E812D8BDB3CE7E}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{6B8F8E1EEE216449}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{598A96699BB4CD1E}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

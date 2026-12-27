@@ -22,6 +22,17 @@ class Andx_KAT1Driver
 class Andx_KAT1LightsAction : SCR_LightsPresenceUserAction
 {
 	//------------------------------------------------------------------------------------------------
+	//! The switch has one position for blackout and one for normal lights
+	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
+	{
+		super.PerformAction(pOwnerEntity, pUserEntity);
+
+		BaseLightManagerComponent lights = GetLightManager();
+		if (lights && RplSession.Mode() != RplMode.Client && lights.GetLightsState(ELightType.Presence))
+			lights.SetLightsState(ELightType.SearchLight, false);
+	}
+
+	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
 		return Andx_KAT1Driver.IsDriver(user, GetOwner()) && super.CanBeShownScript(user);

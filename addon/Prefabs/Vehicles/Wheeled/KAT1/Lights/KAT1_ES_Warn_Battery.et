@@ -1,0 +1,17 @@
+GenericEntity {
+ ID "31DB68365D5CCEFF"
+ components {
+  ParametricMaterialInstanceComponent "{C087A744D313BE13}" {
+   EmissiveMultiplier 0
+   UseUserParamAlpha 0
+   ApplyPropertiesWhenMeshChanged 1
+  }
+  MeshObject "{599E824E80A13193}" {
+   Object "{E35670EC38CAF93F}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_Light_Warn_Battery.xob"
+  }
+  Hierarchy "{875C5D0B15237404}" {
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+ }
+}

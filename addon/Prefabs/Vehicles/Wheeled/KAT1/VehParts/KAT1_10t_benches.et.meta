@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{4ED469379AA18E25}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_benches.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

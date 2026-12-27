@@ -1,0 +1,58 @@
+Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
+ ID "CACCC32FFAAF80E4"
+ components {
+  SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
+   m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
+    Name "MAN KAT1 10 t (MG3)"
+    m_aAuthoredLabels + {
+     TRAIT_ARMED
+    }
+    m_aOccupantFillCompartmentTypes {
+     PILOT TURRET CARGO
+    }
+   }
+  }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   ActionContexts {
+    UserActionContext "{DE18EE9E326C26BA}" {
+     ContextName "load"
+     Position PointInfo "{E70767A2D99AC11C}" {
+      PivotID "v_body"
+      Offset 0 0.62 -6.46
+      Angles 0 180 0
+     }
+     Radius 1.1
+     Omnidirectional 0
+    }
+   }
+   additionalActions {
+    SCR_OpenVehicleStorageAction "{CC629C1BE96AE1BE}" : "{4758882BA3638A5D}Prefabs/Vehicles/Core/Configs/Actions/OpenVehicleStorageAction.conf" {
+     ParentContextList {
+      "load"
+     }
+     "Sort Priority" 16
+    }
+   }
+  }
+  SCR_UniversalInventoryStorageComponent "{5916C58171230A92}" {
+   MultiSlots {
+    MultiSlotConfiguration "{8217161BDD805DA5}" {
+     SlotTemplate InventoryStorageSlot MG3_Belt {
+      Prefab "{96DD0591AFDCC579}Prefabs/Weapons/Magazines/Magazine_M240_Coax/Box_762x51_M240_coax_200rnd_4Ball_1Tracer.et"
+     }
+     NumSlots 4
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    EntitySlotInfo Hatch {
+     Prefab ""
+    }
+    RegisteringComponentSlotInfo Turret {
+     Prefab "{B1DA60FC85CA42C1}Prefabs/Vehicles/Wheeled/KAT1/Weapons/KAT1_MG3_mount.et"
+    }
+   }
+  }
+ }
+}

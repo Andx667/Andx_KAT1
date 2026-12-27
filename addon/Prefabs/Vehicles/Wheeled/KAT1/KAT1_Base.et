@@ -134,6 +134,15 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      }
      ParentSurface "Light_Indicator_RR"
     }
+    SCR_LightSlot "{78A09F6D9827770C}" : "{50D459CD2CEC9DAD}Prefabs/Vehicles/Core/Lights/Light_Dashboard.conf" {
+     LightType SearchLight
+     LightPositionInfo EntitySlotInfo "{62D93B1CDA051AC1}" {
+      Offset -0.27 0.82 -4.136
+     }
+     LightPrefab "{47E7444C0693878E}Prefabs/Vehicles/Core/Lights/VehicleLight_Dashboard_small.et"
+     LightRadiusOverride 0.1
+     ParentSurface "Light_Convoy"
+    }
    }
    EmissiveSurfaceSlots {
     SCR_EmissiveLightSurfaceSlot Light_Head_L {
@@ -187,6 +196,26 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      RegisterDamage 1
      LightType 82
      EmissiveOnMultiplier 30
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Convoy {
+     Prefab "{4EC17D94B754152F}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Convoy.et"
+     LightType 1024
+     EmissiveOnMultiplier 1
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Dials {
+     Prefab "{B10DB81943A717F1}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Dials.et"
+     LightType 1026
+     EmissiveOnMultiplier 1
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Warn_High {
+     Prefab "{D9780014CFFA0EA5}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Warn_High.et"
+     LightType 512
+     EmissiveOnMultiplier 1
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Warn_Blink {
+     Prefab "{9237FD4C7318617D}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Warn_Blink.et"
+     LightType 256
+     EmissiveOnMultiplier 1
     }
    }
    LightAction {
@@ -469,6 +498,13 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
   }
   SCR_WheeledDamageManagerComponent "{141326E9FD94FE40}" {
    "Additional hit zones" {
+    SCR_FlammableHitZone Hull {
+     m_pDestructionHandler SCR_DestructionBaseHandler "{DA2EA523AA0702FE}" {
+      m_sWreckModel "{B7789E1AB9E4BEBB}Assets/Vehicles/Wheeled/KAT1/KAT1_Wreck.xob"
+      m_iWreckDelay 1
+     }
+     m_vParticleOffset 0 1.4 1.6
+    }
     SCR_EngineHitZone Engine_01 : "{ECA22E4426890E42}Prefabs/Vehicles/Core/Configs/HitZones/Engine_Truck.conf" {
      ColliderNames {
       "UCX_FG_Engine"
@@ -697,6 +733,18 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
       "v_step_r"
      }
     }
+    ProcAnimParams "{9F338BAF8546BD62}" {
+     ResourceName "{FF2C25DC1DD9F0A7}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_HatchLift.pap"
+     BoneNames {
+      "v_hatch_lift"
+     }
+    }
+    ProcAnimParams "{69C46F8BDD774B0C}" {
+     ResourceName "{C016ABFA35C459C4}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_HatchTurn.pap"
+     BoneNames {
+      "v_hatch"
+     }
+    }
     ProcAnimParams "{802EC993B43F4284}" {
      ResourceName "{14BDF8F35889E334}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Needle_Speed.pap"
      BoneNames {
@@ -725,6 +773,11 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
   }
   Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
    m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+  }
+  Andx_KAT1HatchComponent "{8888495272A115BE}" {
+  }
+  Andx_KAT1WarningLampsComponent "{14BD8EDB277E2305}" {
+   m_iBrightness 1
   }
   Andx_KAT1DoorComponent "{8F02A6702DCA11CC}" {
    m_aSignals {
@@ -771,8 +824,24 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      PivotID "v_root"
      Prefab ""
     }
+    EntitySlotInfo Warn_Handbrake {
+     PivotID "v_root"
+     Prefab "{CE5A779192C8F989}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Warn_Handbrake.et"
+    }
+    EntitySlotInfo Warn_Battery {
+     PivotID "v_root"
+     Prefab "{31DB68365D5CCEFF}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Warn_Battery.et"
+    }
+    EntitySlotInfo Warn_Oil {
+     PivotID "v_root"
+     Prefab "{3C8E442479968EDD}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Warn_Oil.et"
+    }
+    EntitySlotInfo Warn_Heat {
+     PivotID "v_root"
+     Prefab "{0E65E6C6371AE55C}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_ES_Warn_Heat.et"
+    }
     EntitySlotInfo Hatch {
-     PivotID "mount_slot"
+     PivotID "v_hatch"
      Prefab "{EE151BF93C502C6A}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_hatch.et"
     }
     RegisteringComponentSlotInfo Turret {
@@ -884,6 +953,24 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Radius 0.12
      Omnidirectional 1
     }
+    UserActionContext "{95633DD2FFB287A3}" {
+     ContextName "hatch"
+     Position PointInfo "{3A6310B821654C0F}" {
+      PivotID "v_body"
+      Offset 0 1.975 3.0
+     }
+     Radius 0.4
+     Omnidirectional 1
+    }
+    UserActionContext "{FA82B7A4AACB0312}" {
+     ContextName "hatch_out"
+     Position PointInfo "{D222EC1D8F5D6074}" {
+      PivotID "v_body"
+      Offset 0 2.225 3.0
+     }
+     Radius 0.5
+     Omnidirectional 1
+    }
     UserActionContext "{D1FAACCDFFAF20EF}" {
      ContextName "plate_front"
      Position PointInfo "{524F950A62C600A6}" {
@@ -940,6 +1027,19 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      m_sSignalName "KAT1_Tailgate"
      m_sTextOn "Open tailgate"
      m_sTextOff "Close tailgate"
+    }
+    Andx_KAT1HatchAction "{1C0F2AD537E84934}" {
+     ParentContextList {
+      "hatch" "hatch_out"
+     }
+     m_sSignalName "KAT1_Hatch"
+     m_sTextOn "Open roof hatch"
+     m_sTextOff "Close roof hatch"
+    }
+    Andx_KAT1BlackoutAction "{9EF2F52C896827CE}" {
+     ParentContextList {
+      "light_switch"
+     }
     }
     Andx_KAT1PlateTapeAction "{9AB7FE224BA5AC89}" {
      ParentContextList {

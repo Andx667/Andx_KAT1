@@ -1,13 +1,14 @@
 """Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
 Sizes: docs/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
-Run: blender -b --factory-startup -P build_kat1.py [-- 7t] [open|fast]   -> kat1_5t.blend or kat1_7t.blend, renders/*.png (the 7 t in renders/7t)"""
+Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
 import bpy, bmesh, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 # axles (y), front of the bumper, bed from/to, seats per bench, rear plate, centre of mass. The front axle is at the same place in every type, so that cab, gun, camouflage and action points fit all of them
-TYPES = {'5t': dict(axles=(2.25, -2.25), front=3.66, bed=(.80, -4.36), panels=2, seats=7, plate=-3.512, com=.34), '7t': dict(axles=(2.25, -1.55, -2.95), front=3.66, bed=(.80, -4.96), panels=2, seats=8, plate=-3.752, com=-.15)}
-TYPE = next((k for k in TYPES if k in sys.argv), '5t'); T = TYPES[TYPE]; SIX = TYPE == '7t'; DR = T['axles'][-1] + 2.25; OPEN = 'open' in sys.argv      # DR: how far the rearmost axle moves against the 5 t
+TYPES = {'5t': dict(axles=(2.25, -2.25), front=3.66, bed=(.80, -4.36), panels=2, seats=7, plate=-3.512, com=.34), '7t': dict(axles=(2.25, -1.55, -2.95), front=3.66, bed=(.80, -4.96), panels=2, seats=8, plate=-3.752, com=-.15),
+         '10t': dict(axles=(2.25, .32, -3.35, -4.75), front=3.66, bed=(.80, -6.46), panels=3, seats=10, plate=-5.70, com=-1.12)}
+TYPE = next((k for k in TYPES if k in sys.argv), '5t'); T = TYPES[TYPE]; SIX, EIGHT = TYPE == '7t', TYPE == '10t'; pick = lambda a, b, c: c if EIGHT else b if SIX else a; STEER = pick(1, 1, 2); DR = T['axles'][-1] + 2.25; OPEN = 'open' in sys.argv      # DR: how far the rearmost axle moves against the 5 t
 bpy.ops.wm.read_homefile(use_empty=True); sc = bpy.context.scene
 col = bpy.data.collections.new('KAT1'); sc.collection.children.link(col)
 
@@ -149,21 +150,23 @@ for i, y in enumerate(T['axles']):
     for s, n in ((-1, 'L'), (1, 'R')):
         wheel(f'{n}{i + 1}', s * TX, y, WR, s)
         coil(f'Spring_{n}{i + 1}', (s * .60, y, 0), .085, (.74, 1.16)); lathe(f'Spring_Seat_{n}{i + 1}', [(.11, .70), (.11, .74)], (s * .60, y, 0), DARK, 20, 'z'); box(f'Spring_Top_{n}{i + 1}', (s * .44, s * .72), (y - .13, y + .13), (1.16, 1.21), DARK)
-        q = -1 if i == 0 else 1      # the arms run from the axle towards the middle of the truck
+        q = -1 if i < STEER else 1      # the arms run from the axle towards the middle of the truck
         tube(f'Arm_{n}{i + 1}', [(s * .52, y, .52), (s * .50, y + q * 1.05, .84)], .035, DARK); lathe(f'Arm_Eye_{n}{i + 1}', [(.055, -.05), (.055, .05)], (s * .50, y + q * 1.05, .84), DARK, 16); box(f'Arm_Hanger_{n}{i + 1}', (s * .43, s * .47), (y + q * 1.05 - .09, y + q * 1.05 + .09), (.80, 1.05), DARK)
         tube(f'Damper_{n}{i + 1}', [(s * .66, y - q * .16, .60), (s * .56, y - q * .24, 1.0)], .036, DARK); tube(f'Damper_Rod_{n}{i + 1}', [(s * .56, y - q * .24, 1.0), (s * .52, y - q * .27, 1.16)], .018, DARK)
         lathe(f'Drum_{n}{i + 1}', [(.12, .70), (.21, .73), (.21, .85), (.12, .86)], (0, y, WR), DARK, 28) if s > 0 else lathe(f'Drum_{n}{i + 1}', [(.12, -.70), (.21, -.73), (.21, -.85), (.12, -.86)], (0, y, WR), DARK, 28)
     lathe(f'Axle_{i + 1}', [(.085, -.76), (.080, -.42), (.125, -.24), (.19, -.14), (.20, 0), (.19, .14), (.125, .24), (.080, .42), (.085, .76)], (0, y, WR), GREEN, 24); lathe(f'Diff_{i + 1}', [(.07, -.27), (.09, -.22), (.17, -.16), (.17, .10), (.13, .20), (.05, .22)], (0, y, WR + .02), GREEN, 24, 'y')
     studs(f'Diff_Bolts_{i + 1}', [((.150 * math.cos(a), y + .14, WR + .02 + .150 * math.sin(a)), (0, 1, 0)) for a in (k * math.pi / 5 for k in range(10))], .011, .035)
-    tube(f'Track_Rod_{i + 1}', [(-.60, y + .24, .60), (.45, y + .24, 1.02)] if i == 0 else [(-.60, y - .24, .60), (.45, y - .24, 1.02)], .025, DARK)
+    tube(f'Track_Rod_{i + 1}', [(-.60, y + .24, .60), (.45, y + .24, 1.02)] if i < STEER else [(-.60, y - .24, .60), (.45, y - .24, 1.02)], .025, DARK)
 # ---- frame and drive: rails as channels
 F0Y = (T['bed'][1] + .35, T['front'] - .2)
 for s in (-1, 1):
     box(f'Frame_{s}', (s * .43, s * .44), F0Y, (.98, 1.24), DARK, 0); boxes(f'Frame_Flanges_{s}', [((s * .36, s * .43), F0Y, z) for z in ((.98, .992), (1.228, 1.24))], DARK)
-    studs(f'Frame_Bolts_{s}', [((s * .44, y, z), (s, 0, 0)) for y in [k * .42 - 3.7 for k in range(-2 if SIX else 0, 16)] if y > F0Y[0] + .03 for z in (1.04, 1.18)], .014, .012)
-for y in (-4.45, -3.6, -2.25, -1.05, -.2, .7) if SIX else (-3.9, -2.9, -1.6, -.4, .7): boxes(f'Cross_{y}', [((-.43, .43), (y - .05, y + .05), (1.02, 1.03)), ((-.43, .43), (y - .05, y + .05), (1.19, 1.20)), ((-.43, .43), (y - .005, y + .005), (1.03, 1.19))], DARK)
-box('Engine', (-.42, .42), (1.0, 2.2), (.80, 1.54), DARK, .05); box('Gearbox', (-.22, .22), (-.35, .9), (.72, 1.0), DARK, .05); box('Transfer_Case', (-.28, .22), (-.62, -.30), (.62, 1.0), DARK, .05)
-for i, (a, b) in enumerate((((0, T['axles'][1] + .27, .68), (0, -.62, .82)), ((0, -.30, .72), (0, 1.98, .68)), ((0, -2.68, .68), (0, -1.82, .68)))[:3 if SIX else 2]):
+    studs(f'Frame_Bolts_{s}', [((s * .44, y, z), (s, 0, 0)) for y in [k * .42 - 3.7 for k in range(pick(0, -2, -6), 16)] if y > F0Y[0] + .03 for z in (1.04, 1.18)], .014, .012)
+for y in pick((-3.9, -2.9, -1.6, -.4, .7), (-4.45, -3.6, -2.25, -1.05, -.2, .7), (-5.95, -5.25, -4.05, -2.75, -1.75, -.75, .75)): boxes(f'Cross_{y}', [((-.43, .43), (y - .05, y + .05), (1.02, 1.03)), ((-.43, .43), (y - .05, y + .05), (1.19, 1.20)), ((-.43, .43), (y - .005, y + .005), (1.03, 1.19))], DARK)
+box('Engine', (-.42, .42), (1.0, 2.2), (.80, 1.54), DARK, .05); box('Gearbox', (-.22, .22), pick((-.35, .9), (-.35, .9), (.62, 1.0)), pick((.72, 1.0), (.72, 1.0), (.82, 1.10)), DARK, .05); box('Transfer_Case', (-.28, .22), pick((-.62, -.30), (-.62, -.30), (-1.35, -1.0)), (.62, pick(1.0, 1.0, 1.05)), DARK, .05)
+SHAFTS = [((0, T['axles'][1] + .27, .68), (0, -.62, .82)), ((0, -.30, .72), (0, 1.98, .68)), ((0, -2.68, .68), (0, -1.82, .68))][:3 if SIX else 2]
+if EIGHT: SHAFTS = [((0, -3.08, .68), (0, -1.35, .82)), ((0, -1.0, .72), (0, .05, .68)), ((0, .59, .68), (0, 1.98, .68)), ((0, -4.48, .68), (0, -3.62, .68)), ((0, -1.0, .97), (0, .62, .97))]
+for i, (a, b) in enumerate(SHAFTS):
     tube(f'Shaft_{i}', [a, b], .04, DARK)
     for p in (a, b): lathe(f'Shaft_Joint_{i}{p[1]}', [(.03, -.07), (.075, -.06), (.075, -.03), (.055, 0), (.075, .03), (.075, .06), (.03, .07)], p, DARK, 16, 'y')
 # ---- cab: side outline cut with the front outline
@@ -275,7 +278,7 @@ def point(name, p):
 
 
 for n, p in {'P_driver_idle': (SX, SY, SZ), 'P_passenger_m_idle': (.24, SY, SZ), 'P_passenger_r_idle': (.78, SY, SZ), 'P_getin_l': (-1.75, F + .85, 0), 'P_getin_r': (1.75, F + .85, 0), 'P_door_l': (-1.22, DY[1], 1.8), 'P_door_r': (1.22, DY[1], 1.8),
-             'P_steering': SW, 'P_fuel': (1.17, F - 1.15, 1.80), 'P_exhaust': (-.95, -.76 if SIX else -.86, .80), 'P_com': (0, T['com'], 1.10)}.items(): point(n, p)
+             'P_steering': SW, 'P_fuel': (1.17, F - 1.15, 1.80), 'P_exhaust': pick((-.95, -.86, .80), (-.95, -.76, .80), (-1.20, -1.98, .80)), 'P_com': (0, T['com'], 1.10)}.items(): point(n, p)
 # ---- right side behind the door: spare wheel with ladder, tank; left: silencer
 wheel('Spare', .99, F - .61, 2.27, 1)
 prism('Spare_Gusset', [(F + .06, 1.93), (F - .24, 1.635), (F + .06, 1.635)], 'x', .95, 1.245, GREEN, .006); box('Tank_Lid', (.76, 1.262), (CB - .01, F - .50), (1.59, 1.665), GREEN, .012)
@@ -285,19 +288,25 @@ box('Ladder_Foot', (1.24, 1.29), (F - .87, F - .35), (1.745, 1.79), GREEN, .005)
 box('Spare_Carrier', (.76, .84), (F - .72, F - .50), (1.66, 2.80), DARK, .01)
 BF, BR = T['bed']
 for s in (-1, 1):
-    n = 'L' if s < 0 else 'R'; X = s * 1.19; short = SIX and s > 0; box(f'Storage_{s}', (s * .62, X), (-.55 if short else -.86, .14), (.98, 1.42), GREEN, .012)
-    for i in range(7 if short else 11): prism(f'Storage_Rib_{n}{i}', fillet([((-.475 if short else -.80) + i * .0835 + a, z) for a, z in ((0, 1.04), (.045, 1.04), (.045, 1.36), (0, 1.36))], .018, 2), 'x', X, X + s * .010, GREEN, .004)
-    boxes(f'Storage_Latch_{n}', [((X, X + s * .028), (y - .014, y + .014), z) for y in ((-.40, -.02) if short else (-.72, -.36, 0)) for z in ((1.24, 1.385), (.985, 1.045))], GREEN, .2)
-    studs('Marker_Box_' + n, [((X, (-.51 if s > 0 else -.82) if SIX else .10, 1.0), (s, 0, 0))], .034, .012, ORANGE, 16)
-SIL = .03 if SIX else -.34; lathe('Silencer', [(.02, -.46), (.15, -.44), (.155, -.42), (.155, .30), (.15, .32), (.02, .34)], (-1.0, SIL, .80), DARK, 32, 'y')
-tube('Exhaust_Pipe', bend([(-.80, .98, 1.30), (-.92, .84, 1.24), (-.98, .62, .86), (-1.0, .30, .80), (-1.0, -.02, .80)], .12), .055, DARK); lathe('Exhaust_Flex', [(.055, -.10)] + [(.055 + .012 * (i % 2), -.09 + i * .012) for i in range(16)] + [(.055, .10)], (0, 0, 0), DARK, 20, 'z')
-o = bpy.data.objects['Exhaust_Flex']; o.data.transform(Matrix.Translation((-.955, .73, 1.05)) @ Vector((.06, .22, .38)).to_track_quat('Z', 'Y').to_matrix().to_4x4())
-lathe('Exhaust_End', [(.085, -.26), (.085, 0), (.078, 0), (.078, -.26)], (-1.0, -.45 if SIX else -.79, .78), DARK, 28, 'y', False)
-for s, y in ((1, (-1.32, -.98)), (-1, (-2.44, -2.09)), (1, (-2.44, -2.09))) if SIX else ((1, (-1.32, -.98)), (-1, (-1.75, -1.40)), (1, (-1.75, -1.40))): lathe(f'Air_Tank_{s}{y[0]}', [(.02, y[0]), (.08, y[0] + .015), (.10, y[0] + .05), (.10, y[1] - .05), (.08, y[1] - .015), (.02, y[1])], (s * .62, 0, 1.10), DARK, 24, 'y')
+    n = 'L' if s < 0 else 'R'; X = s * 1.19; y0, y1, ribs, first, hooks, lamp = pick((-.86, .14, 11, -.80, (-.72, -.36, 0), .10), (-.55, .14, 7, -.475, (-.40, -.02), -.51) if s > 0 else (-.86, .14, 11, -.80, (-.72, -.36, 0), -.82), (-1.50, -.38, 12, -1.42, (-1.34, -.94, -.54), -1.46))
+    box(f'Storage_{s}', (s * .62, X), (y0, y1), (.98, 1.42), GREEN, .012)
+    for i in range(ribs): prism(f'Storage_Rib_{n}{i}', fillet([(first + i * .0835 + a, z) for a, z in ((0, 1.04), (.045, 1.04), (.045, 1.36), (0, 1.36))], .018, 2), 'x', X, X + s * .010, GREEN, .004)
+    boxes(f'Storage_Latch_{n}', [((X, X + s * .028), (y - .014, y + .014), z) for y in hooks for z in ((1.24, 1.385), (.985, 1.045))], GREEN, .2)
+    studs('Marker_Box_' + n, [((X, lamp, 1.0), (s, 0, 0))], .034, .012, ORANGE, 16)
+SIL = pick(-.34, .03, -1.27); lathe('Silencer', [(.02, -.46), (.15, -.44), (.155, -.42), (.155, .30), (.15, .32), (.02, .34)], (-1.0, SIL, .80), DARK, 32, 'y')
+if EIGHT:      # past the second axle inside the frame: that part is a guess; the open end points outwards (refs/ulrich10, 009)
+    tube('Exhaust_Pipe', bend([(-.33, 1.02, .92), (-.33, -.48, .92), (-.92, -.72, .86), (-1.0, -.90, .80), (-1.0, -1.05, .80)], .12), .055, DARK); tube('Exhaust_End', bend([(-1.0, -1.70, .79), (-1.0, -1.88, .79), (-1.19, -1.98, .79)], .10), .075, DARK, res=2); studs('Exhaust_Mouth', [((-1.189, -1.9795, .79), (-.19, -.10, 0))], .064, .003, BLACK, 20, .11)
+else: tube('Exhaust_Pipe', bend([(-.80, .98, 1.30), (-.92, .84, 1.24), (-.98, .62, .86), (-1.0, .30, .80), (-1.0, -.02, .80)], .12), .055, DARK)
+if not EIGHT: lathe('Exhaust_Flex', [(.055, -.10)] + [(.055 + .012 * (i % 2), -.09 + i * .012) for i in range(16)] + [(.055, .10)], (0, 0, 0), DARK, 20, 'z')
+if not EIGHT: o = bpy.data.objects['Exhaust_Flex']; o.data.transform(Matrix.Translation((-.955, .73, 1.05)) @ Vector((.06, .22, .38)).to_track_quat('Z', 'Y').to_matrix().to_4x4())
+if not EIGHT: lathe('Exhaust_End', [(.085, -.26), (.085, 0), (.078, 0), (.078, -.26)], (-1.0, -.45 if SIX else -.79, .78), DARK, 28, 'y', False)
+for s, y in pick(((1, (-1.32, -.98)), (-1, (-1.75, -1.40)), (1, (-1.75, -1.40))), ((1, (-1.32, -.98)), (-1, (-2.44, -2.09)), (1, (-2.44, -2.09))), ((1, (-2.75, -2.40)), (-1, (-4.24, -3.89)), (1, (-4.24, -3.89)))): lathe(f'Air_Tank_{s}{y[0]}', [(.02, y[0]), (.08, y[0] + .015), (.10, y[0] + .05), (.10, y[1] - .05), (.08, y[1] - .015), (.02, y[1])], (s * .62, 0, 1.10), DARK, 24, 'y')
 if SIX:      # only the 7 t, from refs/ulrich7 (75, 77): second exhaust pipe behind the tank, which crosses below the gearbox to the silencer (that part is a guess), air tank below the short box, cylinder ahead of the second axle, lamps between the wheels
     tube('Exhaust_Pipe_R', bend([(.72, .885, 1.62), (1.0, .885, 1.52), (1.03, .69, 1.25), (1.03, .69, .90), (.93, .87, .78), (.45, .95, .68), (-.55, .95, .68), (-.94, .74, .78), (-.985, .55, .84)], .12), .055, DARK); boxes('Exhaust_Clamp_R', [((.965, 1.095), (.625, .755), (1.12, 1.15))], DARK, .1)
-    lathe('Air_Tank_Box', [(.02, -.32), (.08, -.305), (.10, -.27), (.10, .02), (.08, .055), (.02, .07)], (.95, 0, .87), DARK, 24, 'y'); lathe('Brake_Cylinder', [(.05, .60), (.11, .62), (.15, .70), (.15, .76), (.10, .79), (.03, .80)], (0, -1.0, 1.10), DARK, 24)
-    for s in (-1, 1): n = 'L' if s < 0 else 'R'; box('Marker_Mid_Holder_' + n, (s * 1.0, s * 1.01), (-2.29, -2.21), (1.06, 1.30), DARK, 0); studs('Marker_Mid_' + n, [((s * 1.01, -2.25, 1.10), (s, 0, 0))], .034, .012, ORANGE, 16)
+    lathe('Brake_Cylinder', [(.05, .60), (.11, .62), (.15, .70), (.15, .76), (.10, .79), (.03, .80)], (0, -1.0, 1.10), DARK, 24)
+if SIX or EIGHT:
+    y = pick(0, 0, -.90); lathe('Air_Tank_Box', [(.02, y - .32), (.08, y - .305), (.10, y - .27), (.10, y + .02), (.08, y + .055), (.02, y + .07)], (.95, 0, .87), DARK, 24, 'y'); y = sum(T['axles'][-2:]) / 2
+    for s in (-1, 1): n = 'L' if s < 0 else 'R'; box('Marker_Mid_Holder_' + n, (s * 1.0, s * 1.01), (y - .04, y + .04), (1.06, 1.30), DARK, 0); studs('Marker_Mid_' + n, [((s * 1.01, y, 1.10), (s, 0, 0))], .034, .012, ORANGE, 16)
 # ---- bed
 box('Bed_Floor', (-1.22, 1.22), (BR + .03, BF - .03), (1.50, 1.565), WOOD); boxes('Bed_Planks', [((-1.188 + i * .1485, -1.188 + i * .1485 + .143), (BR + .045, BF - .055), (1.56, 1.58)) for i in range(16)], WOOD, 1.2); box('Board_Front', (-1.25, 1.25), (BF - .05, BF), (1.42, 2.53), GREEN); box('Board_Rear', (-1.19, 1.19), (BR, BR + .04), (1.50, 2.32), GREEN)
 boxes('Board_Front_Ribs', [((-1.25, 1.25), (BF, BF + .025), (z, z + .05)) for z in (1.42, 1.95, 2.48)] + [((x - .03, x + .03), (BF, BF + .025), (1.47, 2.48)) for x in (-1.22, -.62, 0, .62, 1.22)])
@@ -305,7 +314,7 @@ L = (BF - .06 - BR - .06) / T['panels']
 # pressed side boards: section from the photo side_right, (how far in from the outer face, height)
 PRESS = [(0, 2.32), (0, 2.225), (.006, 2.22), (.006, 2.085), (.024, 2.07), (.024, 1.965), (0, 1.94), (0, 1.86), (.024, 1.835), (.024, 1.60), (0, 1.565), (0, 1.50)]
 for s in (-1, 1):
-    n = 'L' if s < 0 else 'R'; box('Bed_Beam_' + n, (s * 1.17, s * 1.25), (BR, BF), (1.42, 1.50), GREEN)
+    n = 'L' if s < 0 else 'R'; SEAM = BF - .06 - 2 * L; [box('Bed_Beam_' + n + e, (s * 1.17, s * 1.25), y, (1.42, 1.50), GREEN) for e, y in ([('', (BR, SEAM)), ('_Front', (SEAM, BF))] if EIGHT else [('', (BR, BF))])]      # 10 t: cut where the camouflage has its seam
     for i in range(T['panels']):
         a = BF - .06 - i * L; b = a - L; y0, y1 = b + .05, a - .03; W = y1 - y0
         prism(f'Board_{n}{i}', [(s * (1.238 - d), z) for d, z in PRESS] + [(s * 1.20, 1.50), (s * 1.20, 2.32)], 'y', y0, y1, GREEN)
@@ -315,8 +324,8 @@ for s in (-1, 1):
         box(f'Post_{n}{i}', (s * 1.18, s * 1.262), (b - .045, b + .045), (1.36, 2.36), GREEN)
     box(f'Post_Front_{n}', (s * 1.18, s * 1.262), (BF - .075, BF + .015), (1.36, 2.53), GREEN)
     # below the bed: plate with holes, mudguard with flap
-    plate = prism('Subframe_' + n, [(y + (-.48 if SIX else 0), z) for y, z in ((-2.62, 1.42), (-.92, 1.42), (-1.12, 1.27), (-2.40, 1.27))], 'x', s * 1.0, s * 1.012, DARK)
-    for y in [y + (-.48 if SIX else 0) for y in (-2.32, -2.17, -2.02, -1.50, -1.35, -1.20)]: cut(plate, prism('t', fillet([(y - .035, 1.29), (y + .035, 1.29), (y + .035, 1.40), (y - .035, 1.40)], .034, 3), 'x', s * .9, s * 1.1), 'DIFFERENCE')
+    plate = prism('Subframe_' + n, [(y + pick(0, -.48, -2.28), z) for y, z in ((-2.62, 1.42), (-.92, 1.42), (-1.12, 1.27), (-2.40, 1.27))], 'x', s * 1.0, s * 1.012, DARK)
+    for y in [y + pick(0, -.48, -2.28) for y in (-2.32, -2.17, -2.02, -1.50, -1.35, -1.20)]: cut(plate, prism('t', fillet([(y - .035, 1.29), (y + .035, 1.29), (y + .035, 1.40), (y - .035, 1.40)], .034, 3), 'x', s * .9, s * 1.1), 'DIFFERENCE')
     RA = T['axles'][-1]; guard = [(.10, 1.405), (-.32, 1.405), (-.50, 1.37), (-.63, 1.25), (-.70, 1.10), (-.735, .96)]
     prism('Mudguard_' + n, [(RA + y, z) for y, z in guard] + [(RA + y * .985 + .010, z - .012) for y, z in reversed(guard)], 'x', s * .80, s * 1.21, BLACK, 0); prism('Mudflap_' + n, [(RA - .735, 1.02), (RA - .775, .70), (RA - .767, .70), (RA - .725, 1.02)], 'x', s * .80, s * 1.21, BLACK, 0)
     boxes('Mudguard_Bar_' + n, [((s * .44, s * 1.19), (RA - .60, RA - .57), (1.28, 1.31))], DARK); studs('Marker_Rear_' + n, [((s * 1.21, RA - .72, 1.06), (s, 0, 0))], .034, .012, ORANGE, 16)
@@ -362,8 +371,8 @@ for s in (-1, 1):
         y = y0 + .15 + i * (y1 - y0 - .3) / 4; box(f'Bench_Leg_{n}{i}', (s * .79, s * .82), (y - .02, y + .02), (1.58, BENCH - .03), DARK, 0); box(f'Bench_Arm_{n}{i}', (s * .79, s * 1.19), (y - .02, y + .02), (BENCH - .06, BENCH - .03), DARK, 0)
     for i in range(SEATS): point(f'S_{n}{i + 1}', (s * .95, y1 - (i + .5) * PITCH, BENCH))
 point('S_rear', (0, BR, 1.5))
-# ---- canvas on bows
-if not OPEN:
+# ---- canvas on bows; the 10 t never had one
+if not OPEN and not EIGHT:
     arc = [(1.235, 2.10), (1.235, 2.72)] + [(1.235 * math.cos(a), 2.72 + .75 * math.sin(a) ** .85) for a in (math.radians(d) for d in range(12, 90, 13))]
     around = lambda d: [(x - d, z - (d if z > 2.8 else 0)) for x, z in arc] + [(0, 3.47 - d)] + [(d - x, z - (d if z > 2.8 else 0)) for x, z in reversed(arc)]
     BOWS = [BR + .06 + i * (BF - BR - .14) / 4 for i in range(5)]; NY = 33; arc0 = around(0); m = len(arc0); v = []; hem = 2.07
@@ -397,7 +406,7 @@ def size(names):
     return [round(max(p[i] for p in P) - min(p[i] for p in P), 2) for i in range(3)], round(max(p.z for p in P), 2)
 
 
-print('SIZE length', size(('Bumper', 'Board_Rear'))[0][1], 'width', size(('Bumper',))[0][0], 'cab top', size(('Cab', 'Roof'))[1], 'canvas top', size(('Canvas',))[1] if not OPEN else '-', 'bed inside', round(BF - BR - .09, 2), 'x', 2.4)
+print('SIZE length', size(('Bumper', 'Board_Rear'))[0][1], 'width', size(('Bumper',))[0][0], 'cab top', size(('Cab', 'Roof'))[1], 'canvas top', size(('Canvas',))[1] if not OPEN and not EIGHT else '-', 'bed inside', round(BF - BR - .09, 2), 'x', 2.4)
 print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh().polygons) for o in col.objects if o.type != 'EMPTY'))
 if not OPEN: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, f'kat1_{TYPE}.blend'))
 if 'fast' in sys.argv: sys.exit()      # without the pictures
@@ -410,15 +419,15 @@ cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); sc.collection.ob
 for e in ('BLENDER_EEVEE', 'BLENDER_EEVEE_NEXT'):
     try: sc.render.engine = e; break
     except TypeError: pass
-sc.render.resolution_x, sc.render.resolution_y = 1000, 560; os.makedirs(os.path.join(HERE, 'renders', *(['7t'] if SIX else [])), exist_ok=True)
+sc.render.resolution_x, sc.render.resolution_y = 1000, 560; os.makedirs(os.path.join(HERE, 'renders', *pick([], ['7t'], ['10t'])), exist_ok=True)
 for n, p, t, lens in (('front', (-6.5, 9.5, 2.2), (0, .1, 1.45), 45), ('rear', (6.5, -10, 2.6), (0, -.2, 1.5), 45), ('right', (17, -.3, 1.6), (0, -.35, 1.6), 62), ('left', (-17, -.3, 1.6), (0, -.35, 1.6), 62)):
-    cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *(['7t'] if SIX else []), n + ('_open' if OPEN else '') + '.png'); bpy.ops.render.render(write_still=True)
+    cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *pick([], ['7t'], ['10t']), n + ('_open' if OPEN else '') + '.png'); bpy.ops.render.render(write_still=True)
 for n, p, t, lens in (('close_front', (-3.0, 7.0, 1.7), (-.3, 3.3, 1.55), 40), ('close_left', (-5.2, 3.0, 1.7), (-1.0, 1.75, 1.55), 40), ('close_right', (4.6, 3.6, 2.1), (1.0, 1.9, 1.75), 38), ('close_bed', (5.0, -1.2, 1.5), (1.0, -1.9, 1.4), 38), ('close_rear', (-1.9, -8.0, 1.5), (-.1, -4.0, 1.35), 42), ('close_roof', (-1.9, .4, 4.1), (0, 2.3, 2.75), 32), ('close_tank', (3.6, .3, 2.0), (1.1, .85, 1.35), 36), ('close_cans', (3.4, -4.4, 1.7), (1.1, -3.6, 1.45), 34), ('close_left_rear', (-3.6, -4.2, 1.5), (-1.1, -3.1, 1.3), 34), ('close_battery', (-3.2, 1.0, 1.4), (-1.1, 1.5, 1.15), 34), ('close_latch', (2.3, -4.1, 1.95), (1.2, -3.9, 1.72), 40), ('close_gun', (-1.9, 4.6, 3.75), (0, 3.2, 3.05), 38), ('close_plate', (.5, 6.3, 1.5), (-.2, 3.6, 1.45), 45), ('close_sign', (-.2, -6.8, 1.5), (-.1, -4.2, 1.3), 34), ('close_under', (-3.6, .6, .55), (-.4, -1.4, .95), 32)):
-    cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *(['7t'] if SIX else []), n + '.png'); bpy.ops.render.render(write_still=True)
-cam.location = (-1.6, 4.9, 2.7); cam.data.lens = 30; cam.rotation_euler = (Vector((-.2, 2.9, 1.8)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *(['7t'] if SIX else []), 'cab.png')
+    cam.location = p; cam.data.lens = lens; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *pick([], ['7t'], ['10t']), n + '.png'); bpy.ops.render.render(write_still=True)
+cam.location = (-1.6, 4.9, 2.7); cam.data.lens = 30; cam.rotation_euler = (Vector((-.2, 2.9, 1.8)) - cam.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *pick([], ['7t'], ['10t']), 'cab.png')
 for o in col.objects:
     if o.name.startswith(('Windscreen', 'Wiper', 'Mirror', 'Door_Glass')): o.hide_render = True
 bpy.ops.render.render(write_still=True)
 light = bpy.data.objects.new('Cabin', bpy.data.lights.new('Cabin', 'POINT')); light.data.energy = 25; light.data.shadow_soft_size = .3; light.location = (0, F + .8, 2.62); sc.collection.objects.link(light)
 for n, p, t, lens in (('in_driver', (-.66, 2.72, 2.42), (-.60, 3.55, 1.88), 18), ('in_right', (-.75, 2.65, 2.40), (.70, 3.45, 1.70), 17), ('in_rear', (.05, 3.48, 2.30), (-.1, 2.4, 1.95), 15), ('in_feet', (-.35, 2.95, 1.95), (-.70, 3.5, 1.42), 18), ('in_door', (.2, 2.75, 2.1), (1.2, 3.0, 1.6), 18), ('in_panel', (-.62, 3.02, 2.33), (-.60, 3.45, 1.87), 26)):
-    cam.location = p; cam.data.lens = lens; cam.data.clip_start = .02; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *(['7t'] if SIX else []), n + '.png'); bpy.ops.render.render(write_still=True)
+    cam.location = p; cam.data.lens = lens; cam.data.clip_start = .02; cam.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.join(HERE, 'renders', *pick([], ['7t'], ['10t']), n + '.png'); bpy.ops.render.render(write_still=True)
