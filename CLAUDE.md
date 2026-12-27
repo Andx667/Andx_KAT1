@@ -30,9 +30,10 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out, `-- 7t` or `-- 10t` builds the others)
 2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`; the same with `kat1_7t.blend` and `kat1_10t.blend` writes `manifest_7t.json` and `manifest_10t.json`
 3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py`, then the same with `kat1_export_7t.blend` and `kat1_export_10t.blend`, always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7)
-4. `python model/make_textures.py [Paint] [Truck] [Truck7] [Gear] [Cab] [Dials]` writes the textures; the six can run side by side; `python model/make_sign_textures.py` for plates and signs
-5. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
-6. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
+4. `blender -b --factory-startup model/kat1_5t.blend -P model/mirror_panes.py` writes the live glass of the mirrors and `manifest_mirrors.json`: only after a change to the mirrors
+5. `python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Gear] [Cab] [Dials]` writes the textures; the seven can run side by side; `python model/make_sign_textures.py` for plates and signs
+6. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
+7. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
 
 - Camouflage: first UV set, traced shapes in `model/camo_pattern.py`. Painted parts that stay plain green are listed in `GREEN` in `export_kat1.py`. Plain colours are swatches: the order in `export_kat1.py` and `make_textures.py` must match.
 - No noise in the `_MCR` textures: the game multiplies strongly and compression makes steps of it, seen as pale blotches. No folded or repeated UVs on large faces: they give stripes.
@@ -45,6 +46,11 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - After getting in, the game refuses getting out for 6 to 7 seconds.
 - Turning parts: game angle = minus the Blender angle about the same axis. Look at them half way: a tailgate that turned 180 degrees the wrong way looks right when open. `tool trace` names the collider at a point.
 - Spring rate = load of the wheel without its own mass / `MaxTravelDown` gives the stance of the model.
+- Mirrors: `MIRRORS` in `build_addon.py` holds direction, field of view, size, distance, pictures per second and range. A render target fills every surface on its entity, so each mirror has a pane of its own. The player's view exposes the picture once more: `Mirror_View` leaves the light as it is and `Mirror` has `DisablePrexposure 0`, otherwise it is white by day.
+- `GetBoneIndex` returns numbers that can be negative. Only -1 means that there is no such bone.
+- Scripts in `WorkbenchGame` load only when Workbench starts, those in `Game` also with `validate`.
+- Measure the frame rate by switching between with and without several times: it drifts by a third within a minute.
+- Hands do not fit the wheel: move the wheel (`GRIP` in `cab_interior.py`), not the pose. The pose belongs to the Ural's wheel.
 - Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
 
 ## Engine

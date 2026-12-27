@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "1FE78C4FA0E5990D"
+ components {
+  MeshObject "{CA8A47215FB2B1D4}" {
+   Object "{36308A9915754EBD}Assets/Vehicles/Wheeled/KAT1/Mirrors/KAT1_Mirror_L.xob"
+  }
+  Hierarchy "{965C932C2FB69E0D}" {
+  }
+ }
+}

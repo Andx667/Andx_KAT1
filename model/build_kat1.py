@@ -240,9 +240,13 @@ for s in (-1, 1):
     arch = [(.86, .93), (.40, 1.635), (-.57, 1.635), (-.80, .89), (-.68, .89), (-.475, 1.495), (.325, 1.495), (.74, .93)]
     prism('Arch_' + n, [(F + y, z) for y, z in arch], 'x', s * 1.10, s * 1.268, GREEN, .006)
     studs('Arch_Bolts_' + n, [((s * 1.268, F + y, z), (s, 0, 0)) for y, z in ((.76, 1.00), (.58, 1.27), (.41, 1.53), (.28, 1.60), (-.10, 1.60), (-.46, 1.60), (-.57, 1.53), (-.66, 1.25), (-.75, .96))], .011, .008)
-    tube('Mirror_Arm_' + n, bend([(s * 1.14, CF + .01, 2.51), (s * 1.22, CF + .03, 2.55), (s * 1.44, CF + .08, 2.54), (s * 1.44, CF + .08, 2.06), (s * 1.24, CF + .03, 2.00), (s * 1.16, CF + .01, 2.00)], .07), .012, BLACK)
+    # mirrors: turned so that the driver sees straight back in them. EYE is the one of the game's driver; the right one stands further ahead, or the pillar hides it
+    EYE = Vector((-.65, F + .544, 2.44)); C = Vector((s * 1.43, CF + (.105 if s < 0 else .28), 2.29)); w = (EYE - C) * Vector((1, 1, 0)); face = (w.normalized() + Vector((0, -1, 0))).normalized(); turn = Matrix.Translation(C) @ Matrix.Rotation(math.atan2(face.x, -face.y), 4, 'Z')
+    ax, ay = (C - face * .075).x, (C - face * .075).y
+    tube('Mirror_Arm_' + n, bend([(s * 1.14, CF + .01, 2.51), (s * 1.22, CF + .03, 2.55), (ax, ay, 2.54), (ax, ay, 2.06), (s * 1.24, CF + .03, 2.00), (s * 1.16, CF + .01, 2.00)], .07), .012, BLACK)
     boxes('Mirror_Feet_' + n, [((s * 1.10, s * 1.18), (CF - .03, CF + .03), (z - .035, z + .035)) for z in (2.51, 2.00)], DARK, .1)
-    box('Mirror_' + n, (s * 1.32, s * 1.50), (CF + .10, CF + .15), (2.09, 2.49), BLACK, .025); box('Mirror_Glass_' + n, (s * 1.335, s * 1.485), (CF + .095, CF + .099), (2.105, 2.475), GLASS, 0); tube('Mirror_Clamp_' + n, [(s * 1.44, CF + .08, 2.29), (s * 1.41, CF + .15, 2.29)], .016, BLACK, res=1)
+    for o in (box('Mirror_' + n, (-.09, .09), (.004, .054), (-.20, .20), BLACK, .025), box('Mirror_Glass_' + n, (-.075, .075), (0, .004), (-.185, .185), GLASS, 0)): o.data.transform(turn)
+    tube('Mirror_Clamp_' + n, [turn @ Vector((0, y, 0)) for y in (.05, .085)], .016, BLACK, res=1)
     # corner pods that keep dirt off the door, with the indicator below
     pod = fillet([(s * 1.09, CF - .04), (s * 1.10, CF + .095), (s * 1.285, CF + .075), (s * 1.285, CF - .045)], .04, 4)
     prism('Pod_' + n, pod, 'z_', 1.50, 1.90, GREEN, .02)

@@ -840,6 +840,44 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
   Andx_KAT1WarningLampsComponent "{14BD8EDB277E2305}" {
    m_iBrightness 1
   }
+  Andx_KAT1MirrorsComponent "{DA698E424201E0C8}" {
+   m_sExposure "{158B462CB8581876}Assets/Vehicles/Wheeled/KAT1/Data/Mirror_View.emat"
+   m_aMirrors {
+    Andx_KAT1Mirror "{2CD291605730164F}" {
+     m_sPane "{1FE78C4FA0E5990D}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_mirror_L.et"
+     m_vPosition -1.4297 2.29 3.7241
+     m_vFace 0.3417 0 -0.9398
+     m_vAim 184 -8 0
+     m_fFov 40
+     m_vPixels 259 640 0
+     m_fDistance 3
+     m_iFps 30
+     m_fView 600
+    }
+    Andx_KAT1Mirror "{0DF559ECB9C74A07}" {
+     m_sPane "{136413DB025B3445}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_mirror_R.et"
+     m_vPosition 1.4295 2.29 3.8991
+     m_vFace -0.515 0 -0.8572
+     m_vAim 176 -8 0
+     m_fFov 40
+     m_vPixels 259 640 0
+     m_fDistance 3
+     m_iFps 30
+     m_fView 600
+    }
+    Andx_KAT1Mirror "{0E158F67DE9D733A}" {
+     m_sPane "{6EC24A1100EB48DB}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_mirror_Kerb.et"
+     m_vPosition 1.2547 2.5683 2.86
+     m_vFace -0.291 -0.9567 0
+     m_vAim 90 -52 0
+     m_fFov 60
+     m_vPixels 354 256 0
+     m_fDistance 1.5
+     m_iFps 15
+     m_fView 60
+    }
+   }
+  }
   Andx_KAT1DoorComponent "{8F02A6702DCA11CC}" {
    m_aSignals {
     "KAT1_Door_L" "KAT1_Door_R"

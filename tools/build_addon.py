@@ -73,6 +73,8 @@ MATERIAL["Paint_Cab"] = emat("Paint_Cab", "MatPBRMulti", **surface("Cab", "paint
 MATERIAL["Parts_Cab"] = emat("Parts_Cab", "MatPBRMulti", **surface("Cab", "parts", ("KAT1_Cab_BCR", "KAT1_Cab_Metal_NMO"), 0.06, 0.03, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"]["Cab"], 1.2, 0, 0.25), False, **CABIN))
 MATERIAL["Dials"] = emat("Dials", **CABIN, BCRMap=tex("KAT1_Dials_BCR"))
 MATERIAL["Dials_Glow"] = emat("Dials_Glow", **CABIN, BCRMap=tex("KAT1_Dials_BCR"), EmissiveMap=tex("KAT1_Dials_EM"), Emissive="1 1 1 0", EmissiveLV=0.5, EmissiveAbsoluteLV=0)
+MATERIAL["Mirror"] = emat("Mirror", "MatCommon", Color="0.9 0.9 0.9 1", CastShadow=0, ReceiveShadow=0, NoDecals=1, CrossFade=0, AlbedoMap='"$rendertarget"', DisablePrexposure=0, DisableEmptyRTRender=1)      # live picture, see Andx_KAT1MirrorsComponent
+MIRROR_VIEW = emat("Mirror_View", "HDREffect", TargetBrightness=0.18, SpeedDarkToBright=20, SpeedBrightToDark=20, ToneMapping="Linear", HDR=0, BloomIntensity=0, Vignette=0)      # leaves the picture unexposed: the eye behind the wheel exposes it together with everything else
 MATERIAL["Wreck_Burnt"] = emat("Wreck_Burnt", BCRMap=tex("KAT1_Wreck_BCR"), NMOMap=tex("KAT1_Paint_NMO"))
 MATERIAL["Glass"] = emat("Glass", "MatPBRBasicGlass", Color="0.13 0.17 0.165 1", ZWrite=0, Sort="translucent", CastShadow=0, Cull="none", AlphaMul=0.3, BlendMode="AlphaBlend", RoughnessScale=0.12, DielectricReflectance=0.05, FresnelPower=1.7, FresnelBias=0.1)
 MATERIAL["Number_Plate"] = emat("Number_Plate", BCRMap=tex("KAT1_Plate_BCR"))      # everything but the digits
@@ -175,6 +177,37 @@ CANVAS7, CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
 {part()} }}
 }}''') for n in ("7t_canvas", "canvas", "hatch"))
 
+# mirrors: aim (yaw, pitch, roll), vertical field of view in degrees, height of the picture in pixels, distance in metres up to which it is live, pictures per second, range of view in metres.
+# Estimates, set by eye from the driver's seat. The driver cannot see into the kerb mirror: only the seat below it is near enough
+MIRRORS = {"L": ("184 -8 0", 40, 640, 3, 30, 600), "R": ("176 -8 0", 40, 640, 3, 30, 600), "Kerb": ("90 -52 0", 60, 256, 1.5, 15, 60)}
+
+
+def mirror(n):
+    m = MAN["KAT1_Mirror_" + n]; aim, fov, high, near, fps, view = MIRRORS[n]; xyz = lambda v: f"{v[0]:g} {v[2]:g} {v[1]:g}"
+    pane = prefab("KAT1_mirror_" + n, "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  MeshObject {I("mirrormesh")} {{
+   Object {ref(model("KAT1_Mirror_" + n, "Mirrors"))}
+  }}
+  Hierarchy {I("mirrorhierarchy")} {{
+  }}
+ }}
+}}''')
+    return f'''Andx_KAT1Mirror {I("mirror" + n)} {{
+ m_sPane {ref(pane)}
+ m_vPosition {xyz(m["centre"])}
+ m_vFace {xyz(m["face"])}
+ m_vAim {aim}
+ m_fFov {fov}
+ m_vPixels {round(high * m["size"][0] / m["size"][1])} {high} 0
+ m_fDistance {near}
+ m_iFps {fps}
+ m_fView {view}
+}}'''
+
+
+MIRROR_SLOTS = nl.join(mirror(n) for n in MIRRORS)
 GLOW = re.compile(r"_Light_(Convoy|Dials|Warn_\w+)$")      # these only glow: no lamp to shoot out or repair
 SURFACE = {n: prefab(n.replace("Light", "ES"), "Lights", f'''GenericEntity {{
  ID "@ID@"
@@ -757,6 +790,12 @@ def base():
   }}
   Andx_KAT1WarningLampsComponent {I("warninglamps")} {{
    m_iBrightness {WARNING}
+  }}
+  Andx_KAT1MirrorsComponent {I("mirrors")} {{
+   m_sExposure {ref(MIRROR_VIEW)}
+   m_aMirrors {{
+{indent(MIRROR_SLOTS, 4)}
+   }}
   }}
   Andx_KAT1DoorComponent {I("doors")} {{
    m_aSignals {{

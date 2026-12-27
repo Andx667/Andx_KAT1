@@ -156,6 +156,8 @@ class Andx_KAT1Tool : NetApiHandler
 			thermalWorld.SetCameraPostProcessEffect(thermalWorld.GetCurrentCameraId(), 11, PostProcessEffectType.ThermalImaging, arg);
 			return "ok";
 		}
+		if (cmd == "mirrors")
+			return Mirrors();
 		if (cmd == "dampening")
 		{
 			// how much the seat of the player muffles sounds from outside
@@ -705,7 +707,7 @@ class Andx_KAT1Tool : NetApiHandler
 					continue;
 				vector mat[4];
 				entity.GetAnimation().GetBoneMatrix(entity.GetAnimation().GetBoneIndex(name), mat);
-				text += i.ToString() + " " + name + " " + s_Vehicle.CoordToLocal(entity.CoordToParent(mat[3])).ToString() + "\n";
+				text += i.ToString() + " " + name + " " + s_Vehicle.CoordToLocal(entity.CoordToParent(mat[3])).ToString() + " up " + s_Vehicle.VectorToLocal(entity.VectorToParent(mat[1])).ToString() + " forward " + s_Vehicle.VectorToLocal(entity.VectorToParent(mat[2])).ToString() + "\n";
 			}
 		}
 		return text;
@@ -857,6 +859,19 @@ class Andx_KAT1Tool : NetApiHandler
 			}
 		}
 		return text;
+	}
+
+	//! State of the mirrors, pictures per second and the player's eye in vehicle space
+	protected string Mirrors()
+	{
+		if (!s_Vehicle)
+			return "no vehicle";
+		Andx_KAT1MirrorsComponent mirrors = Andx_KAT1MirrorsComponent.Cast(s_Vehicle.FindComponent(Andx_KAT1MirrorsComponent));
+		if (!mirrors)
+			return "no mirrors";
+		vector camera[4];
+		GetGame().GetWorld().GetCurrentCamera(camera);
+		return mirrors.CountOn().ToString() + " on, fps " + System.GetFPS() + " eye " + s_Vehicle.CoordToLocal(camera[3]) + " looks " + s_Vehicle.VectorToLocal(camera[2]);
 	}
 
 	protected static ref array<float> s_aCamera;

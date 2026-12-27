@@ -16,7 +16,8 @@
 6. [x] Corrections of the outside after `refs/mns` (below)
 7. [x] Functions: MG3, number plates with tape, tactical signs (below)
    - Later, optional: winch (type 461)
-   - Later: working mirrors (wish of 2026-12-26, also for the Fennek). Not looked into yet: what a live picture per mirror costs in performance
+   - [x] Working mirrors (2026-12-27, also in the Fennek): live picture in both side mirrors and the kerb mirror, only for a player in the cab who looks their way. Two mirrors at once cost about 5 to 8 % of the frame rate (Workbench, Arland, by day). Tested on the 5 t by day and night, 7 t (as passenger, and as a wreck) and 10 t (by day), one player
+   - [x] Steering wheel moved to the hands of the crew pose, column 25 degrees instead of 20
 8. [x] 7 t, type 452 (below)
 9. [x] 10 t flatbed, type 454 (below)
 10. [x] Features for all three types: blackout lights, wreck, dashboard lighting and warning lamps, roof hatch that opens (below)
@@ -153,7 +154,7 @@ Different from the 7 t after photos (`refs/ulrich10`, `refs/mns` 10to 2): fourth
 
 Tested in Workbench on 2026-12-27 (single player): stands level within 2 cm, 0 to 60 km/h in 18 s, from 60 km/h to a stop in 15 m, turning circle about 20 m, all 23 seats filled and driving with them, in and out at the bed and as gunner, firing, tape, tailgate, load of the empty bed, lamps at night. The prefabs of 5 t and 7 t did not change through it.
 
-Estimates: steering angle of the second axle, torque and its even share, springs and dampers, centre of mass, course of the exhaust pipe inside the frame, places of gearbox, shafts and air tanks. The winch of the real truck is left out. Camouflage: that of the 5 t on the two front boards, mirrored on the third.
+Estimates: place of the right mirror (further ahead than on the photos, or the pillar hides it from the driver), direction and field of view of the mirrors, steering angle of the second axle, torque and its even share, springs and dampers, centre of mass, course of the exhaust pipe inside the frame, places of gearbox, shafts and air tanks. The winch of the real truck is left out. Camouflage: that of the 5 t on the two front boards, mirrored on the third.
 
 ## Blackout lights, dashboard, hatch, wreck (2026-12-27, all types)
 - **Blackout lights:** the driver switches them with the light switch. White cross and two small red lamps at the rear; the normal lights go out, and switching those on ends blackout. Nothing at the front, because the photos show no lamp for it. Not solved: the brake lights still come on during blackout. AI drivers switch the normal lights on by themselves at night.
@@ -174,7 +175,7 @@ Tested in Workbench (single player): all actions as driver, lamps by night, hatc
 | Folding bridge carrier, type 455 | FSB 1 to 3, 314 | only if the bridge can be laid | very high |
 | Mine layer MiV 85, bridge trailer | 222 and 14 | no towing found in the game | not recommended |
 
-Features: orange beacon, folding side boards, canvas closed at the rear, load class number on the cab, camouflaged canvas as an option, loads as decoration (no supplies), working mirrors. Suggested first: tanker, then shelter truck, then tipper.
+Features: orange beacon, folding side boards, canvas closed at the rear, load class number on the cab, camouflaged canvas as an option, loads as decoration (no supplies). Suggested first: tanker, then shelter truck, then tipper.
 
 ## Missing references
 Box for the belt on the ring mount, benches in the bed, bed from above, reversing lamp.
