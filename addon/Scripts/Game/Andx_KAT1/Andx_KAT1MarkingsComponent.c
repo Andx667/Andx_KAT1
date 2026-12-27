@@ -13,7 +13,8 @@ enum Andx_EKAT1Symbol
 	Artillery,
 	AirDefence,
 	Medical,
-	Headquarters
+	Headquarters,
+	Maintenance
 }
 
 enum Andx_EKAT1Echelon

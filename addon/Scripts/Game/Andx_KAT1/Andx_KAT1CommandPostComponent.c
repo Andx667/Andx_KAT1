@@ -1,8 +1,9 @@
-[ComponentEditorProps(category: "Andx/KAT1", description: "Command post in the cabin: sets up ladder and tailgate, opens the door, switches the spawn point")]
+[ComponentEditorProps(category: "Andx/KAT1", description: "Cabin as command post or workshop: sets up ladder and tailgate, opens the door, switches the spawn point")]
 class Andx_KAT1CommandPostComponentClass : ScriptComponentClass
 {
 }
 
+//! Command post or workshop: the workshop has no antennas and no spawn point.
 //! Ladder, door and antennas hang in the slots "Ladder", "CabinDoor" and "Antennas". They are entities without replication: the server decides on the two states here, every machine moves the parts itself.
 //! Order: tailgate down, ladder to the ground, then the antennas are up, the spawn point works and the door can be opened. Packing up runs backwards.
 class Andx_KAT1CommandPostComponent : ScriptComponent
@@ -12,6 +13,9 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 
 	[Attribute(defvalue: "0", uiwidget: UIWidgets.CheckBox, desc: "Door open at the start, only while set up"), RplProp(onRplName: "OnChanged")]
 	protected bool m_bDoorOpen;
+
+	[Attribute("command post", UIWidgets.EditBox, "Name in the actions: set up ..., pack up ...")]
+	protected string m_sName;
 
 	[Attribute("0 0 0", UIWidgets.EditBox, "Upper end of the ladder while it is stowed")]
 	protected vector m_vLadderStowed;
@@ -61,6 +65,12 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	bool IsDoorOpen()
 	{
 		return m_bDoorOpen;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	string GetName()
+	{
+		return m_sName;
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -118,14 +128,17 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 		EntitySlotInfo ladderSlot = Slot("Ladder");
 		EntitySlotInfo doorSlot = Slot("CabinDoor");
 		EntitySlotInfo antennas = Slot("Antennas");
-		if (!ladderSlot || !doorSlot || !antennas || !ladderSlot.GetAttachedEntity() || !doorSlot.GetAttachedEntity() || !antennas.GetAttachedEntity())
+		if (!ladderSlot || !doorSlot || !ladderSlot.GetAttachedEntity() || !doorSlot.GetAttachedEntity() || (antennas && !antennas.GetAttachedEntity()))
 			return false;
 
 		// stowed inside while packed up. The wreck has none: Andx_KAT1PartComponent hides them
-		if (m_fLadder >= 1 && !Andx_KAT1PartComponent.IsWreck(GetOwner()))
-			antennas.GetAttachedEntity().SetFlags(EntityFlags.VISIBLE | EntityFlags.TRACEABLE, true);
-		else
-			antennas.GetAttachedEntity().ClearFlags(EntityFlags.VISIBLE | EntityFlags.TRACEABLE, true);
+		if (antennas)
+		{
+			if (m_fLadder >= 1 && !Andx_KAT1PartComponent.IsWreck(GetOwner()))
+				antennas.GetAttachedEntity().SetFlags(EntityFlags.VISIBLE | EntityFlags.TRACEABLE, true);
+			else
+				antennas.GetAttachedEntity().ClearFlags(EntityFlags.VISIBLE | EntityFlags.TRACEABLE, true);
+		}
 
 		// in a bow: away from the cabin, then down to the edge
 		float way = Smooth(Math.Clamp((m_fLadder - TAILGATE_SHARE) / (1 - TAILGATE_SHARE), 0, 1));
@@ -203,7 +216,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! Light in the cabin, displays and lamps glow: only while the command post is set up. A server without a picture needs none. The walls keep the light inside by their shadow
+	//! Light in the cabin, displays and lamps glow: only while the cabin is set up. A server without a picture needs none. The walls keep the light inside by their shadow
 	protected void SetLamps(bool on)
 	{
 		EntitySlotInfo room = Slot("Crew");
@@ -369,7 +382,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	}
 }
 
-//! At the rear: sets the command post up or packs it up
+//! At the rear: sets the command post or the workshop up, or packs it up
 class Andx_KAT1CommandPostAction : ScriptedUserAction
 {
 	protected Andx_KAT1CommandPostComponent m_Post;
@@ -397,15 +410,15 @@ class Andx_KAT1CommandPostAction : ScriptedUserAction
 	override bool GetActionNameScript(out string outName)
 	{
 		if (m_Post && m_Post.IsSetUp())
-			outName = "Pack up command post";
-		else
-			outName = "Set up command post";
+			outName = "Pack up " + m_Post.GetName();
+		else if (m_Post)
+			outName = "Set up " + m_Post.GetName();
 
 		return true;
 	}
 }
 
-//! Door of the cabin, only while the command post is set up
+//! Door of the cabin, only while it is set up
 class Andx_KAT1CabinDoorAction : Andx_KAT1CommandPostAction
 {
 	//------------------------------------------------------------------------------------------------
@@ -433,7 +446,7 @@ class Andx_KAT1CabinDoorAction : Andx_KAT1CommandPostAction
 	}
 }
 
-//! Game Master, properties of the command post: set up or packed up
+//! Game Master, properties of command post and workshop: set up or packed up
 [BaseContainerProps(), SCR_BaseEditorAttributeCustomTitle()]
 class Andx_KAT1CommandPostEditorAttribute : SCR_BaseEditorAttribute
 {

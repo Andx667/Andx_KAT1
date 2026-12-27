@@ -32,6 +32,7 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - A material that changes only on one side of a cloth means that the faces look the wrong way: the game draws only front faces, Blender's renders both.
 - Settings in the Game Master's window: one more entry in `Configs/Editor/AttributeLists/Edit.conf` and a class like `Andx_KAT1CanvasEditorAttribute`. `tool canvas 1` calls it (open the Game Master first).
 - `python tools/workbench.py import .xob` builds only the models: use it after a change to a single type.
+- Supplies: `stacks()` and `SUPPLY_STORE` in `tools/build_addon.py`, only on beds without benches. GM Arland starts with supplies switched off: `tool supplies on`, then `tool supplies 600` fills the truck. Wait 1.5 s between two supply actions, the game updates the numbers late.
 - Winch: `model/winch.py`. Tank unit: `model/tank.py`. Side boards have a bone each, parts are called `Bed_Board_...`.
 - Mine laying trailer with its stand-in mine: `model/miv.py`, run by `build_kat1.py -- miv`, exported by `export_miv.py`, which `export_kat1.py` runs. Sheet `Trailer`.
 - When the truck is destroyed the game swaps only the body for `KAT1_..._Wreck`. Attached parts need `Andx_KAT1PartComponent` (hides or swaps them). The wreck has no bones or points, so whatever stays attached sits at the origin of the truck: `KAT1_Mount_Wreck` is modelled in the truck's coordinates.
@@ -81,6 +82,9 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - `SetCompartmentAccessible` does not keep anyone out, a lock component does (`Andx_KAT1CabinLockComponent`).
 - The game lets nobody spawn at a vehicle that is not exactly at rest. Never use `ALWAYS_ACTIVE` in tests: the vehicle then trembles for good. `tool rest park`, then `tool rest` shows it; `tool spawnpoints 1` allows spawning at radio vehicles and lists the points.
 - Test in the flat world and in the Game Master: some faults show only in one. Spawn only on a free place, a second truck in the same spot pushes the first away.
+
+- The workshop of the repair truck is the same cabin with another room: `model/workshop_room.py`, `build_kat1.py -- workshop`, sheet `Workshop`, its labels on the sheet `Radio` (`TAGS` in `radio_panels.py`), script `Andx_KAT1CommandPostComponent` without antennas.
+- The game shows a repair only to a soldier with a repair kit in the hand: `tool kit` gives one to the test soldier (call it twice). `health Engine_01 0.3` damages.
 
 ## Server
 - Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. Start files and test helper: `../kat1_testserver` (never publish the helper `KAT1_NetTest`). Pack first (`-packAddon`), Workbench closed.

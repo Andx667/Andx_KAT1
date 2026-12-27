@@ -5,7 +5,7 @@ import bpy, bmesh, json, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import camo_pattern as CP
 OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
-TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; BOX = TYPE == 'shelter'; MIV = TYPE == 'miv'; OWN = MIV or BOX; K = 'KAT1' if FIVE else 'KAT1_MiV' if MIV else 'KAT1_Shelter' if BOX else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1      # steered axles
+TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; BOX = TYPE in ('shelter', 'workshop'); MIV = TYPE == 'miv'; OWN = MIV or BOX; K = 'KAT1' if FIVE else 'KAT1_MiV' if MIV else 'KAT1_Workshop' if TYPE == 'workshop' else 'KAT1_Shelter' if BOX else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1      # steered axles
 O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY']
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'export'), exist_ok=True); bpy.context.view_layer.update()
 P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('P_')}
@@ -48,7 +48,7 @@ SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT
 SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat', 'Gun_Black', 'Gun_Steel', 'Gun_Brass', 'Gun_Copper', 'Mint', 'Floor', 'Blue', 'Lit_Green', 'Seat_Brown'); PAINT = 40
 if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas', 'Benches')}      # one sheet of its own; the inside of the cab stays on that of the 5 t
 if MIV: SHEET = {K + '_Body': 'Trailer', K + '_Mine': 'Trailer', K + '_Load': 'Trailer'}
-if BOX: SHEET = {K + '_Body': 'Shelter', K + '_Antennas': 'Shelter', K + '_Ladder': 'Shelter', K + '_Ladder_Rail': 'Shelter', K + '_Door': 'Shelter', K + '_Room': 'Shelter'}
+if BOX: SHEET = {K + '_Body': 'Shelter', K + '_Antennas': 'Shelter', K + '_Ladder': 'Shelter', K + '_Ladder_Rail': 'Shelter', K + '_Door': 'Shelter', K + '_Room': 'Workshop' if TYPE == 'workshop' else 'Shelter'}
 SHEET[K + '_Tank'] = SHEET[K + '_Body']; SHEET[K + '_Tank_Wreck'] = SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
@@ -251,8 +251,9 @@ if FIVE:
 if by['Tank']:      # tank unit of the tanker, on the bed
     C = coll(K + '_Tank')
     for k in range(LEVELS): lod(K + '_Tank', by['Tank'], Matrix(), None, k, C)
+    SHELLS = [i for i in (1, 2) if f'Fuel_Shell_{i}' in O]
     PUMP = ((-1.03, 1.03), bb('Fuel_Tray')[1], (1.58, 2.60))
-    for i in (1, 2):
+    for i in SHELLS:
         collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'FireGeo', 'fuel_tank_2E934203697527B6'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'Vehicle')
     cube('UCX_FG_Pump', *PUMP, C, None, None, 'FireGeo'); cube('UCX_Pump', *PUMP, C, None, None, 'Vehicle')
     for n, p in (('COM_FuelTank', P['tank_com']), ('fuel_cap', P['tank_cap']), ('pump', P['tank_pump'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = T(p); C.objects.link(e)
@@ -355,7 +356,7 @@ for i, y in enumerate(AXLES, 1): cube(f'UCX_Axle_{i}', (-TX - .15, TX + .15), (y
 collider('UTM_FG_Cab', tri(raw(['Cab'], DN)), C, None, None, 'FireGeo'); save(C)
 if by['Tank']:
     C = wreck(K + '_Tank_Wreck', [o for o in by['Tank'] if not re.search(r'^Mark_|Hose|Chain|Nozzle|Bolts', o.name) and Vector(o.dimensions).length > .12], DN)
-    for i in (1, 2): collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'FireGeo'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'Vehicle')
+    for i in SHELLS: collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'FireGeo'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'Vehicle')
     save(C)
 # places are those on the truck: the wreck has no mount_slot, so the game puts the ring to the origin of the truck
 if FIVE: C = wreck('KAT1_Mount_Wreck', [o for o in by['Mount'] + by['MG3'] if Vector(o.dimensions).length > .05], DN); collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], DN)), C, None, None, 'FireGeo'); save(C)

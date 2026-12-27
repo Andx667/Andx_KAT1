@@ -144,6 +144,10 @@ class Andx_KAT1Tool : NetApiHandler
 			return SpawnPoints(arg);
 		if (cmd == "canvas")
 			return Setting(Andx_KAT1CanvasEditorAttribute, arg);
+		if (cmd == "supplies")
+			return Supplies(arg);
+		if (cmd == "fitted")
+			return Setting(Andx_KAT1CanvasFittedEditorAttribute, arg);
 		if (cmd == "post")
 			return Setting(Andx_KAT1CommandPostEditorAttribute, arg);
 		if (cmd == "trailer")
@@ -222,6 +226,8 @@ class Andx_KAT1Tool : NetApiHandler
 			return Input(arg);
 		if (cmd == "mine")
 			return Mine(arg);
+		if (cmd == "kit")
+			return Kit();
 		if (cmd == "detach")
 			return Detach(arg);
 		if (cmd == "parts")
@@ -432,6 +438,63 @@ class Andx_KAT1Tool : NetApiHandler
 	}
 
 	//! "litres": sets the tank of the towed vehicle, or of the vehicle itself. Without a number only the state of both
+	//! Store of every vehicle standing here, with its stacks; a number sets that of the current one, "on" switches supplies on in the game mode
+	protected string Supplies(string arg)
+	{
+		string text;
+		SCR_BaseGameMode mode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
+		if (mode && arg == "on")
+		{
+			mode.SetResourceTypeEnabled(true);
+			arg = "";
+		}
+		if (mode)
+			text = "supplies in this mode: " + mode.IsResourceTypeEnabled().ToString() + "\n";
+		foreach (IEntity vehicle : s_aSpawned)
+		{
+			if (!vehicle)
+				continue;
+			SCR_ResourceComponent resources = SCR_ResourceComponent.Cast(vehicle.FindComponent(SCR_ResourceComponent));
+			SlotManagerComponent slots = SlotManagerComponent.Cast(vehicle.FindComponent(SlotManagerComponent));
+			if (!resources && slots && slots.GetSlotByName("Cargo") && slots.GetSlotByName("Cargo").GetAttachedEntity()) // workshop: the unit on the bed has the store
+				resources = SCR_ResourceComponent.Cast(slots.GetSlotByName("Cargo").GetAttachedEntity().FindComponent(SCR_ResourceComponent));
+			if (!resources)
+				continue;
+			SCR_ResourceEncapsulator store = resources.GetEncapsulator(EResourceType.SUPPLIES);
+			SCR_ResourceContainer own = resources.GetContainer(EResourceType.SUPPLIES);
+			if (store)
+			{
+				if (!arg.IsEmpty() && vehicle == s_Vehicle)
+				{
+					float change = arg.ToFloat() - store.GetAggregatedResourceValue();
+					if (change > 0)
+						store.RequestGeneration(change);
+					else
+						store.RequestConsumtion(-change);
+				}
+				text += "store " + store.GetAggregatedResourceValue() + "/" + store.GetAggregatedMaxResourceValue();
+			}
+			else if (own && !arg.IsEmpty() && vehicle == s_Vehicle)
+				own.SetResourceValue(arg.ToFloat());
+			if (!store && own)
+				text += "container " + own.GetResourceValue() + "/" + own.GetMaxResourceValue();
+			IEntity child = vehicle.GetChildren();
+			while (child)
+			{
+				resources = SCR_ResourceComponent.Cast(child.FindComponent(SCR_ResourceComponent));
+				if (resources && resources.GetContainer(EResourceType.SUPPLIES))
+				{
+					text += " | " + vehicle.CoordToLocal(child.GetOrigin()).ToString() + " " + resources.GetContainer(EResourceType.SUPPLIES).GetResourceValue();
+					if (child.GetFlags() & EntityFlags.VISIBLE)
+						text += " visible";
+				}
+				child = child.GetSibling();
+			}
+			text += "\n";
+		}
+		return text;
+	}
+
 	protected string Fuel(string arg)
 	{
 		string text;
@@ -971,6 +1034,41 @@ class Andx_KAT1Tool : NetApiHandler
 		if (words.Count() > 0 && words[0] == "all")
 			damage.SetHealthScaled(words[1].ToFloat());
 		return text;
+	}
+
+	//! Puts a repair kit into the hand of the test soldier: without one the game hides every repair. Also counts the kits in the vehicle
+	protected string Kit()
+	{
+		if (!s_Vehicle || !s_User)
+			return "no vehicle or no soldier";
+		int kits;
+		array<IEntity> items = {};
+		InventoryStorageManagerComponent load = InventoryStorageManagerComponent.Cast(s_Vehicle.FindComponent(InventoryStorageManagerComponent));
+		if (load)
+			load.GetItems(items);
+		foreach (IEntity item : items)
+		{
+			if (item.FindComponent(SCR_SupportStationGadgetComponent))
+				kits++;
+		}
+		InventoryStorageManagerComponent pockets = InventoryStorageManagerComponent.Cast(s_User.FindComponent(InventoryStorageManagerComponent));
+		SCR_GadgetManagerComponent gadgets = SCR_GadgetManagerComponent.GetGadgetManager(s_User);
+		if (!pockets || !gadgets)
+			return "the soldier has no pockets";
+		IEntity held = gadgets.GetHeldGadget();
+		if (!held)
+		{
+			items.Clear();
+			pockets.GetItems(items);
+			foreach (IEntity item : items)
+			{
+				if (item.FindComponent(SCR_SupportStationGadgetComponent) && item.GetPrefabData().GetPrefabName().Contains("RepairKit"))
+					gadgets.SetGadgetMode(item, EGadgetMode.IN_HAND);
+			}
+			if (!gadgets.GetHeldGadget())
+				pockets.TrySpawnPrefabToStorage("{33B2DFDCD0EBA3DB}Prefabs/Items/Equipment/Kits/RepairKit_01/RepairKit_01_wrench.et");
+		}
+		return "kits in the vehicle " + kits + ", in hand " + gadgets.GetHeldGadget();
 	}
 
 	//! The player takes over the test soldier and sees through their eyes; the free camera ends

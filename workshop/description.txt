@@ -5,12 +5,14 @@ This mod was made with major contributions from AI. See "Made with AI" below.
 CARRY YOUR SQUAD
 - Benches for 14 (5 t), 16 (7 t) or 20 soldiers (10 t)
 - Tailgate that opens, with fold-out steps
-- 5 t and 7 t with or without canvas, olive or camouflaged, with a rear flap that closes
-- Side boards that fold down one by one on trucks without canvas
+- 5 t and 7 t with a canvas that you can put up and take down in the game, olive or camouflaged, with a rear flap that closes
+- Side boards that fold down one by one while the canvas is down
 
 KEEP THE OTHERS MOVING
 - Winch with 40 m of cable, to the front or the rear, on every truck
-- Fuel tanker with 4,600 litres on the 10 t
+- Supplies on every empty bed: 1,000 (5 t), 1,500 (7 t) or 2,500 (10 t), with stacks of crates that show the load
+- Fuel tanker with 2,300 litres on the 7 t or 4,600 litres on the 10 t
+- Repair truck on the 7 t: repairs vehicles nearby, with four repair kits, a store for 350 supplies and a workshop you can enter
 - Convoy flags: blue, and green for the last vehicle
 
 LEAD FROM THE TRUCK
@@ -31,10 +33,12 @@ A CAB THAT WORKS
 - Roof hatch to open and close
 
 VERSIONS
-- 5 t and 7 t: open bed or canvas, each with or without MG3
-- 10 t: empty flatbed, troop benches or fuel tanker, each with or without MG3
+- 5 t and 7 t: benches with open bed or canvas, or an empty flatbed for supplies, each with or without MG3
+- 10 t: empty flatbed for supplies, troop benches or fuel tanker, each with or without MG3
 - 7 t with canvas and a load of mines
 - 7 t with command post
+- 7 t as repair truck
+- 7 t as fuel tanker, with or without MG3
 - Mine laying trailer MiV 85
 All in Flecktarn.
 
@@ -43,7 +47,6 @@ All versions are in the Game Master's list. In the World Editor they are in the 
 
 KNOWN LIMITS
 - Early version. Tested on a local server with one player, not yet with several players
-- No supplies
 
 SOURCE AND BUG REPORTS
 GitHub: https://github.com/Andx667/Andx_KAT1

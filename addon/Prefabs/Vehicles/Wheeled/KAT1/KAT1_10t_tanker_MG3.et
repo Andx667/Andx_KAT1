@@ -93,7 +93,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
      }
      "Sort Priority" 16
     }
-    Andx_KAT1SignalAction "{60C82E11B95BE302}" {
+    Andx_KAT1BoardAction "{60C82E11B95BE302}" {
      ParentContextList {
       "board_l0"
      }
@@ -101,7 +101,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{40474374CE21B5B9}" {
+    Andx_KAT1BoardAction "{40474374CE21B5B9}" {
      ParentContextList {
       "board_l1"
      }
@@ -109,7 +109,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{248AAF1964045B50}" {
+    Andx_KAT1BoardAction "{248AAF1964045B50}" {
      ParentContextList {
       "board_l2"
      }
@@ -117,7 +117,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{06C946C138BB8286}" {
+    Andx_KAT1BoardAction "{06C946C138BB8286}" {
      ParentContextList {
       "board_r0"
      }
@@ -125,7 +125,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{8314C779F9A6785A}" {
+    Andx_KAT1BoardAction "{8314C779F9A6785A}" {
      ParentContextList {
       "board_r1"
      }
@@ -133,7 +133,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{BDFD85590DF1361A}" {
+    Andx_KAT1BoardAction "{BDFD85590DF1361A}" {
      ParentContextList {
       "board_r2"
      }

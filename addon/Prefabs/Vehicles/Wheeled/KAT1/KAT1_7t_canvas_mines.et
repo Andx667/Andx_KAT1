@@ -98,6 +98,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
    }
   }
   Andx_KAT1CanvasComponent "{1F6AEDA225268F15}" {
+   m_bRemovable 0
    m_sCamouflage "{9E15E89C0EAFA2F7}Assets/Vehicles/Wheeled/KAT1/Data/Canvas_Camo.emat"
    m_sCloth "{590F99A9A5480734}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Canvas.xob"
    m_sClosed "{97351FA5965ADD9A}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap.xob"

@@ -19,10 +19,11 @@ The trucks need the **Bundeswehr Mod** (about 4 GB). The Workshop offers to down
 | Open bed with benches | yes | yes | (troops) |
 | Canvas | (canvas) | (canvas) | none, as on the real truck |
 | MG3 on the roof | (MG3), (canvas, MG3) | (MG3), (canvas, MG3) | (MG3), (troops, MG3) |
-| Empty flatbed | no | no | plain version and (MG3) |
-| Fuel tanker | no | no | (tanker), (tanker, MG3) |
+| Empty flatbed for [supplies](bed.md#supplies) | (flatbed), (flatbed, MG3) | (flatbed), (flatbed, MG3) | plain version and (MG3) |
+| Fuel tanker | no | (tanker), (tanker, MG3) | (tanker), (tanker, MG3) |
 | Load of mines | no | (canvas, mines) | no |
 | Radio cabin | no | (command post) | no |
+| Workshop cabin | no | (repair) | no |
 
 The [mine laying trailer](mine-layer.md) **MiV 85** is a vehicle of its own in the list.
 
@@ -70,10 +71,12 @@ All special functions work like doors: look at the part and use the action that 
 | Cab doors | Get in, get out, open and close |
 | Rear corners of the bed | Open and close the tailgate |
 | Rear edge of the canvas | Close the [flap](bed.md#canvas), roll it up |
-| Side boards | Open and close each one (versions without canvas) |
+| Right rear corner of the bed | Put up the [canvas](bed.md#canvas), take it down (5 t and 7 t) |
+| Side boards | Open and close each one (while the canvas is down) |
 | Front and rear, right side | Take the [winch](winch.md) hook |
 | Pump at the rear of the tanker | [Refuel](tanker.md) vehicles and canisters |
 | Rear of the command post | [Set it up](command-post.md), pack it up, open the cabin door |
+| Rear of the repair truck | Take [repair kits](repair-truck.md), load supplies, set up the workshop, open the cabin door |
 | Tailgate | Climb into the bed, open the storage |
 | Roof hatch, from inside or outside | Open and close it (versions without MG3) |
 | Number plates | Tape them over, remove the tape |

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{D85A3166A3B3040B}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Maintenance_Dark.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

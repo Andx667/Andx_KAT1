@@ -236,6 +236,9 @@ def radio():
             while x < 600 * rnd.uniform(.7, 1): w = rnd.uniform(24, 90); q = np.arange(0, w, 5); p.l(*np.column_stack([x + q, 152 + i * 60 + 9 * np.sin(q * .55 + rnd.uniform(0, 6)) * rnd.uniform(.5, 1.2, len(q))]).ravel(), c=(36, 48, 104), w=3); x += w + 16
     p = At('lamp', (250, 250, 244)); g.rectangle((p.x, p.y, p.x + p.w, p.y + p.h), fill=(255, 250, 236)); p = At('vent', (150, 170, 146)); [p.r(14, 14 + i * 28, 386, 28 + i * 28, (40, 46, 40)) for i in range(8)]
     for i, t in enumerate(RP.TAGS): dark = i < 6; p = At(f'tag{i}', K if dark else (222, 176, 30) if t == 'KC' else (232, 230, 220)); p.t(170, 46, t, 50 if len(t) < 10 else 40, W if dark else K)
+    p = At('order', (232, 228, 212)); p.t(209, 40, 'ARBEITSAUFTRAG', 34, K); p.r(24, 74, 394, 560, None, K, 3); [p.l(24, 74 + i * 54, 394, 74 + i * 54, c=(90, 90, 88), w=2) for i in range(1, 9)]; p.l(150, 74, 150, 506, c=(90, 90, 88), w=2)
+    for i, t in enumerate(('FAHRZEUG', 'KM-STAND', 'MANGEL', '', '', 'TEILE', '', 'GEPRÜFT')):
+        t and p.t(87, 101 + i * 54, t, 20, K); q = np.arange(0, 60 + (i * 67) % 150, 4); p.l(*np.column_stack([164 + q, 103 + i * 54 + 7 * np.sin(q * .55 + i) * (.6 + .4 * np.sin(q * .13 + 2 * i))]).ravel(), c=(36, 48, 104), w=3)
     glow.resize((2048, 2048), Image.LANCZOS).save(os.path.join(OUT, 'KAT1_Radio_EM.tif'), compression='tiff_lzw')
     im = im.resize((2048, 2048), Image.LANCZOS); im.putalpha(125); im.save(os.path.join(OUT, 'KAT1_Radio_BCR.tif'), compression='tiff_lzw'); print('RADIO')
 

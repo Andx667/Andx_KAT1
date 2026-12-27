@@ -1,0 +1,206 @@
+GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" {
+ ID "1B22217B4E6F8A83"
+ components {
+  MeshObject "{4B42E716914465B9}" {
+   Object "{46B069607A975640}Assets/Vehicles/Wheeled/KAT1/KAT1_Workshop_Room.xob"
+  }
+  SCR_BaseCompartmentManagerComponent "{2CD4A765A7D52986}" {
+   DoorInfoList {
+    CompartmentDoorInfo "{3FC00D4BB4083522}" {
+     AnimDoorIndex 2
+     ContextName "PassengerR"
+     EntryPositionInfo PointInfo "{C992CC01EA9F5933}" {
+      PivotID "passenger_getin"
+     }
+     ExitPositionInfo PointInfo "{951A3E19AEECFFBB}" {
+      PivotID "passenger_getout_r"
+     }
+     ExitTeleportPositionInfo PointInfo "{454A39AC7996DF19}" {
+      PivotID "passenger_getout_r"
+     }
+     GetInAligningTeleport 1
+     FakeDoor 1
+     AccessibilitySettings CompartmentAccessibilityContext "{2FA618F99920A91F}" : "{FB02B55D34E3C2F2}Prefabs/Vehicles/Wheeled/Ural4320/CompartmentAccess_Ural4320_cargo.conf" {
+     }
+    }
+    CompartmentDoorInfo "{A316F93C086639C4}" {
+     AnimDoorIndex 3
+     ContextName "PassengerL"
+     EntryPositionInfo PointInfo "{F022A1E028D58704}" {
+      PivotID "passenger_getin"
+     }
+     ExitPositionInfo PointInfo "{7ACE32175ACBC59F}" {
+      PivotID "passenger_getout_l"
+     }
+     ExitTeleportPositionInfo PointInfo "{B3969DD75C0F0F9A}" {
+      PivotID "passenger_getout_l"
+     }
+     GetInAligningTeleport 1
+     FakeDoor 1
+     AccessibilitySettings CompartmentAccessibilityContext "{DE6B4D52EFBB70AC}" : "{FB02B55D34E3C2F2}Prefabs/Vehicles/Wheeled/Ural4320/CompartmentAccess_Ural4320_cargo.conf" {
+     }
+    }
+   }
+   CompartmentSlots {
+    CargoCompartmentSlot Passenger_l1 : "{37948103A66BDE7B}Prefabs/Vehicles/Wheeled/Ural4320/CargoCompartment_Ural4320.conf" {
+     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+      ParentContextList {
+       "door_rear" "passenger_l1"
+      }
+     }
+     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+      ParentContextList {
+       "door_rear_int"
+      }
+     }
+     JumpOutAction SCR_JumpOutAction "{5D0B1D46E1FC958A}" {
+      ParentContextList {
+       "door_rear_int"
+      }
+     }
+     SwitchSeatAction SCR_SwitchSeatAction "{509D56665850650D}" {
+      ParentContextList {
+       "passenger_l1"
+      }
+     }
+     AdditionalActions {
+      SCR_RemoveCasualtyUserAction "{5D528255CC646B68}" {
+       ParentContextList {
+       "passenger_l1"
+      }
+      }
+      SCR_RemoveCasualtyUserAction "{61089D5E00C44348}" {
+       ParentContextList {
+       "door_rear"
+      }
+      }
+     }
+     PassengerPositionInfo EntitySlotInfo "{699366C6D607AD06}" {
+      PivotID "passenger_l1_idle"
+     }
+     SeatType 2
+     DoorInfoList {
+      1
+     }
+     OverrideExitPositionInfo PointInfo "{02C3670788368A3B}" {
+      PivotID "passenger_l1_idle"
+      Offset 0 0 0.25
+     }
+     ContextName "passenger_l1"
+     m_DefaultOccupantData SCR_DefaultOccupantData "{CD619AD5F10B2A04}" {
+      m_sDefaultOccupantPrefab "{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"
+     }
+    }
+    CargoCompartmentSlot Passenger_r1 : "{37948103A66BDE7B}Prefabs/Vehicles/Wheeled/Ural4320/CargoCompartment_Ural4320.conf" {
+     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+      ParentContextList {
+       "door_rear" "passenger_r1"
+      }
+     }
+     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+      ParentContextList {
+       "door_rear_int"
+      }
+     }
+     JumpOutAction SCR_JumpOutAction "{5D0B1D46E1FC958A}" {
+      ParentContextList {
+       "door_rear_int"
+      }
+     }
+     SwitchSeatAction SCR_SwitchSeatAction "{509D56665850650D}" {
+      ParentContextList {
+       "passenger_r1"
+      }
+     }
+     AdditionalActions {
+      SCR_RemoveCasualtyUserAction "{5D528255CC646B68}" {
+       ParentContextList {
+       "passenger_r1"
+      }
+      }
+      SCR_RemoveCasualtyUserAction "{61089D5E00C44348}" {
+       ParentContextList {
+       "door_rear"
+      }
+      }
+     }
+     PassengerPositionInfo EntitySlotInfo "{699366C6D607AD06}" {
+      PivotID "passenger_r1_idle"
+     }
+     SeatType 7
+     DoorInfoList {
+      0
+     }
+     OverrideExitPositionInfo PointInfo "{45AFD8F51D07B88D}" {
+      PivotID "passenger_r1_idle"
+      Offset 0 0 0.25
+     }
+     ContextName "passenger_r1"
+     m_DefaultOccupantData SCR_DefaultOccupantData "{799C53F37E84652D}" {
+      m_sDefaultOccupantPrefab "{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"
+     }
+    }
+   }
+  }
+  ActionsManagerComponent "{2CD4A765B4482F53}" {
+   ActionContexts {
+    UserActionContext "{177C1DAB8E40DD04}" {
+     ContextName "door_rear"
+     Position PointInfo "{096803FEA2CC8C8D}" {
+      PivotID "door_rear"
+      Offset 0 -0.45 -0.3
+      Angles 0 180 0
+     }
+     Radius 1.1
+     Omnidirectional 0
+    }
+    UserActionContext "{6A43ACB5A968DF4C}" {
+     ContextName "door_rear_int"
+     Position PointInfo "{C2079FE7F3CFFB2C}" {
+      PivotID "door_rear"
+      Offset 0 0.4 0.2
+     }
+     Radius 0.6
+     Omnidirectional 1
+    }
+    UserActionContext "{81305351E2FDA088}" {
+     ContextName "passenger_l1"
+     Position PointInfo "{32D932E5B84707A1}" {
+      PivotID "passenger_l1_idle"
+      Offset 0 0.05 0
+     }
+     Radius 0.3
+     Omnidirectional 1
+    }
+    UserActionContext "{DA62C0E3386496D0}" {
+     ContextName "passenger_r1"
+     Position PointInfo "{3434A4A169A429FC}" {
+      PivotID "passenger_r1_idle"
+      Offset 0 0.05 0
+     }
+     Radius 0.3
+     Omnidirectional 1
+    }
+   }
+   additionalActions {
+
+   }
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  }
+  Andx_KAT1CabinLockComponent "{9CD041667DFEB264}" {
+  }
+  ParametricMaterialInstanceComponent "{6A22B3EDE93B2240}" {
+   EmissiveMultiplier 0
+  }
+  VehicleAnimationComponent "{50B812962B17E60B}" {
+   AnimGraph "{509522ED511E9EFE}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
+   AnimInstance "{20E1A6B9A07E4CFD}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL_vehicle.asi"
+   StartNode "VehicleMasterControl"
+   AnimInjection AnimationAttachmentInfo "{50B812961A339FD2}" {
+    AnimGraph "{509522ED511E9EFE}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
+    AnimInstance "{D8F84469B3F2854B}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL_player.asi"
+   }
+  }
+ }
+}

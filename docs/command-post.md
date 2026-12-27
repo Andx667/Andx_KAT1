@@ -32,5 +32,5 @@ The spawn point works while all of this is true:
 
 ## For mission makers
 
-- **Game Master:** open the properties of the truck and tick **Command post set up**.
+- **Game Master:** open the properties of the truck and tick **Cabin set up**.
 - **World Editor:** component **Andx_KAT1CommandPostComponent**, value **Set Up**. **Door Open** also opens the door.

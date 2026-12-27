@@ -10,11 +10,13 @@ The MAN KAT1 is the high-mobility truck family that the Bundeswehr has driven si
 
 ## What it offers
 
-- **Three trucks in sixteen versions**, with or without canvas, troop benches and machine gun, as a fuel tanker and as a command post: [Choose a version](getting-started.md#choose-a-version)
+- **Three trucks in twenty-three versions**, with or without canvas, troop benches and machine gun, as a fuel tanker, repair truck and command post: [Choose a version](getting-started.md#choose-a-version)
 - **Seats for up to 20 soldiers** in the bed, who climb in over the tailgate: [Bed, boards and tailgate](bed.md)
 - **MG3 on a ring** over the roof hatch: [MG3 on the roof](weapons.md)
 - **Winch** with a cable to the front or the rear: [Winch](winch.md)
-- **Fuel tanker** with 4,600 litres: [Fuel tanker](tanker.md)
+- **Supply trucks** for up to 2,500 supplies, with stacks that show the load: [Supplies](bed.md#supplies)
+- **Fuel tankers** with 2,300 litres (7 t) or 4,600 litres (10 t): [Fuel tanker](tanker.md)
+- **Repair truck** with a workshop you can enter: [Repair truck](repair-truck.md)
 - **Command post** with a radio cabin you can enter and respawn at: [Command post](command-post.md)
 - **Mine laying trailer MiV 85**, towed by any KAT1: [Mine laying trailer](mine-layer.md)
 - **Working cab** with gauges, warning lamps, live mirrors and blackout lights: [Cab, lights and mirrors](crew.md)

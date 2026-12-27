@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | **Plate Number** | Six digits after `Y-` | `201955` |
 | **Plate Taped** | Both plates are covered with olive tape at the start | off |
-| **Symbol** | Sign in the frame | `Transport` |
+| **Symbol** | Sign in the frame | `Transport`, on the repair truck `Maintenance` |
 | **Echelon** | Unit size above the frame | `Company` |
 | **Left** | Up to 2 characters left of the frame | `2` |
 | **Right** | Up to 3 characters right of the frame | `7` |
@@ -21,7 +21,7 @@
 
 Letters A-Z and digits work. Any other character leaves an empty space.
 
-**Symbols:** air defence, armour, artillery, engineers, headquarters, infantry, mechanised infantry, medical, reconnaissance, signals, supply, transport, an empty frame, or none.
+**Symbols:** air defence, armour, artillery, engineers, headquarters, infantry, maintenance, mechanised infantry, medical, reconnaissance, signals, supply, transport, an empty frame, or none.
 
 !!! tip "One prefab per unit"
 
