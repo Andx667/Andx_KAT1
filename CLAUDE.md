@@ -95,6 +95,10 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - `animation(..., secs)`: for a part whose signal changes in every frame use 0. The smoother starts again with every change, the part stands still and jumps at the end. Measure the bone, not the signal: both looked right at the end.
 - A new spawn is refused with `NOT_ALLOWED_TIMER` until the respawn timer has run out.
 
+## Conflict
+- Vehicle depots: entries in `BWAR_Vehicles_EntityCatalog.conf` with spawner data only (`DEPOT`), price and rank by `price()` under the game's ID `{5EDC86E4AF8908B6}`. A new ID without a type counts as props. Light depots take cars and trucks, heavy ones `TRAIT_ARMOR`; each has 20 places for all mods.
+- The game's check of a parking slot fails with a script error, half a second each, for every entity without physics: `Andx_KAT1DepotSlot.c` lets it pass them. `CTI_Campaign_Arland.ent` as world of the test server is Conflict.
+
 ## Trailer
 - The game has none. `PhysicsJoint.CreateBallSocket` counts its points from the centre of mass of each body, and joined bodies do not collide.
 - A car without a driver's seat crashes the engine, so the trailer has a locked one. It needs two axles with the fixed IDs below.

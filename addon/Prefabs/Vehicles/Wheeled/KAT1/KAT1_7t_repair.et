@@ -68,7 +68,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      TRAIT_REPAIRING TRAIT_ARSENAL TRAIT_SUPPLYSTORAGE_LARGE TRAIT_VEHICLE_REARMING
     }
     m_EntityBudgetCost {
-     SCR_EntityBudgetValue "{749427C531A2E7EF}" {
+     SCR_EntityBudgetValue "{5EDC86E4AF8908B6}" {
       m_Value 125
      }
     }

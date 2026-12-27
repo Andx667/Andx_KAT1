@@ -57,6 +57,31 @@ All of them wear Flecktarn.
 
 - **Game Master:** all versions are in the list of vehicles. Search for `KAT1` or filter by the Bundeswehr's faction.
 - **World Editor:** the prefabs are in `Prefabs/Vehicles/Wheeled/KAT1`, named `KAT1_5t`, `KAT1_7t`, `KAT1_10t` and so on.
+- **Conflict:** vehicle depots of the Bundeswehr offer the trucks below.
+
+### Conflict
+
+This works in every Conflict scenario in which the Bundeswehr is a side with the vehicle list of the Bundeswehr Mod. Neither mod brings such a scenario.
+
+| Truck | Supplies | From rank |
+| --- | --- | --- |
+| 5 t (flatbed) | 180 | Private |
+| 5 t (canvas) | 200 | Private |
+| 5 t (canvas, MG3) | 300 | Private |
+| 7 t (flatbed) | 200 | Private |
+| 7 t (canvas) | 220 | Private |
+| 7 t (canvas, MG3) | 320 | Private |
+| 7 t (tanker) | 160 | Private |
+| 7 t (repair) | 125 | Private |
+| 7 t (canvas, mines) | 380 | Corporal |
+| 7 t (command post) | 420 | Sergeant |
+| 10 t | 300 | Private |
+| 10 t (tanker) | 240 | Private |
+| 10 t (troops) | 260 | Private |
+| 10 t (troops, MG3) | 360 | Private |
+| MiV 85 trailer | 100 | Private |
+
+The other versions are left out, because a depot has only 20 places for the vehicles of all mods. For an open bed, order the truck with canvas and [take the canvas down](bed.md#canvas).
 
 ## Your first drive
 

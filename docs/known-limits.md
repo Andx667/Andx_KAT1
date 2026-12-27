@@ -8,7 +8,8 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 - Taking wrecks apart with the repair truck
 - Several real players at the same time, and players with a slow connection
 - Gun and lights on a server
-- Conflict and other game modes than the Game Master
+- A whole match of Conflict: only ordering the trucks at a vehicle depot was tested
+- Other game modes than Conflict and the Game Master
 - Consoles (Xbox, PlayStation)
 - Saved games
 - Damage by real weapons, shot-out wheels
@@ -24,6 +25,7 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 
 ## By design
 
+- There is no Conflict scenario with this mod. The trucks appear at vehicle depots of scenarios in which the Bundeswehr is a side ([prices](getting-started.md#conflict)).
 - Mirrors show their picture only to people in the cab who look towards them. The view is a little wider than in flat glass.
 - The driver cannot see into the kerb mirror over the right door, and the passenger hardly can.
 - The right mirror stands further ahead than on the photos. Otherwise the pillar would hide it from the game's driver.
