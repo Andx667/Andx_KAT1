@@ -1,0 +1,102 @@
+MetaFileClass {
+ Name "{D16315B6B8D69902}Assets/Vehicles/Wheeled/KAT1/KAT1_10t_Tank.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_10t_Tank.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{C025D23ED42280E8}" {
+     SourceMaterial "Paint_Truck10"
+     AssignedMaterial "{806FB64A0E3B743C}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Truck10.emat"
+    }
+    MaterialAssignClass "{60F2FB18F1492B82}" {
+     SourceMaterial "Parts_Truck10"
+     AssignedMaterial "{EBD40B908140C7CE}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck10.emat"
+    }
+    MaterialAssignClass "{6C5BAF6F7B8F2A40}" {
+     SourceMaterial "Placards"
+     AssignedMaterial "{1E947AFA25726F8C}Assets/Vehicles/Wheeled/KAT1/Data/Placards.emat"
+    }
+    MaterialAssignClass "{201AF84D4E067786}" {
+     SourceMaterial "Text_Tank1"
+     AssignedMaterial "{5AA13E426C59D2FD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank1.emat"
+    }
+    MaterialAssignClass "{907E96BE23D05B55}" {
+     SourceMaterial "Text_Tank2"
+     AssignedMaterial "{3F3409B8383D17D2}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank2.emat"
+    }
+   }
+   GeometryParams {
+    GeometryParam UCX_FG_Pump {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Tank_1 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{2E934203697527B6}Common/Materials/Game/VehicleParts/fuel_tank.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Tank_2 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{2E934203697527B6}Common/Materials/Game/VehicleParts/fuel_tank.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Pump {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Tank_1 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Tank_2 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{6243C16EF8978A89}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{8FE71AC1D4734944}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{49507DDD579AF860}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{17ED6FBB8720E199}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{69B93B36B3C7A832}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

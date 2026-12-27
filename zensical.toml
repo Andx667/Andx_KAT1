@@ -12,8 +12,11 @@ nav = [
   { "Getting started" = "getting-started.md" },
   { "Using the truck" = [
     { "Cab, lights and mirrors" = "crew.md" },
-    { "Bed and tailgate" = "bed.md" },
+    { "Bed, boards and tailgate" = "bed.md" },
     { "MG3 on the roof" = "weapons.md" },
+    { "Winch" = "winch.md" },
+    { "Fuel tanker" = "tanker.md" },
+    { "Mine laying trailer" = "mine-layer.md" },
   ] },
   { "For mission makers" = [
     { "Plates and signs" = "customise.md" },

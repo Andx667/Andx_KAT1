@@ -1,0 +1,7 @@
+MatPBRBasic {
+ Color 0.31 0.34 0.35 1
+ OpacityMap "{9D1C5DE2A28C6B92}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_20_A.edds"
+ Sort translucent
+ BlendMode AlphaBlend
+ RoughnessScale 0.8
+}

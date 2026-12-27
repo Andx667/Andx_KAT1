@@ -1,0 +1,440 @@
+Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
+ ID "48281370CDBB138D"
+ components {
+  MeshObject "{51DAA09FEFBFC0E7}" {
+   Object "{2FEC1798947551C1}Assets/Vehicles/Wheeled/KAT1/KAT1_MiV_Body.xob"
+  }
+  RigidBody "{51DAA09FECF52BBF}" {
+   Mass 2900
+  }
+  BaseLightManagerComponent "{51E210F17D2534F7}" {
+   LightSlots {
+    SCR_LightSlot "{1BD5006E0DFDAF28}" : "{88DADCB91DCE5E4A}Prefabs/Vehicles/Core/Lights/Light_Rear.conf" {
+     LightPositionInfo EntitySlotInfo "{FF6491F1FF061121}" {
+      Offset -0.97 0.82 -1.441
+      Angles 0 180 0
+     }
+     ParentSurface "Light_Rear_L"
+    }
+    SCR_LightSlot "{E841A10287DB65DC}" : "{3F796555FD10152A}Prefabs/Vehicles/Core/Lights/Light_Brake.conf" {
+     LightPositionInfo EntitySlotInfo "{1246EEA2178BDF5A}" {
+      Offset -0.97 0.82 -1.441
+      Angles 0 180 0
+     }
+     ParentSurface "Light_Rear_L"
+    }
+    SCR_LightSlot "{48E11E1CCA915287}" : "{2F2322478D3C2660}Prefabs/Vehicles/Core/Lights/Light_HazardLeft.conf" {
+     LightPositionInfo EntitySlotInfo "{B0AD6F9701597663}" {
+      Offset -0.97 0.95 -1.441
+      Angles 0 180 0
+     }
+     ParentSurface "Light_Indicator_RL"
+    }
+    SCR_LightSlot "{B8FBCE4BD5ED1F7F}" : "{88DADCB91DCE5E4A}Prefabs/Vehicles/Core/Lights/Light_Rear.conf" {
+     LightPositionInfo EntitySlotInfo "{24D7C14828E2B4D8}" {
+      Offset 0.97 0.82 -1.441
+      Angles 0 180 0
+     }
+     ParentSurface "Light_Rear_R"
+    }
+    SCR_LightSlot "{3E3AD58BB969ED0C}" : "{3F796555FD10152A}Prefabs/Vehicles/Core/Lights/Light_Brake.conf" {
+     LightPositionInfo EntitySlotInfo "{A5078CB1B7422A7F}" {
+      Offset 0.97 0.82 -1.441
+      Angles 0 180 0
+     }
+     ParentSurface "Light_Rear_R"
+    }
+    SCR_LightSlot "{6FD8E4448AF48D05}" : "{40762EC709F75183}Prefabs/Vehicles/Core/Lights/Light_HazardRight.conf" {
+     LightPositionInfo EntitySlotInfo "{056077249A1FCED1}" {
+      Offset 0.97 0.95 -1.441
+      Angles 0 180 0
+     }
+     ParentSurface "Light_Indicator_RR"
+    }
+   }
+   EmissiveSurfaceSlots {
+    SCR_EmissiveLightSurfaceSlot Light_Indicator_RL {
+     Prefab "{A287D14E0780DB9B}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_MiV_ES_Indicator_RL.et"
+     RegisterDamage 1
+     LightType 256
+     LightSide 0
+     EmissiveOnMultiplier 15
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Indicator_RR {
+     Prefab "{13109E09F0ACFF66}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_MiV_ES_Indicator_RR.et"
+     RegisterDamage 1
+     LightType 256
+     LightSide 1
+     EmissiveOnMultiplier 15
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Rear_L {
+     Prefab "{628A48DCD8FD0B5F}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_MiV_ES_Rear_L.et"
+     RegisterDamage 1
+     LightType 82
+     EmissiveOnMultiplier 30
+    }
+    SCR_EmissiveLightSurfaceSlot Light_Rear_R {
+     Prefab "{39E250BC02156584}Prefabs/Vehicles/Wheeled/KAT1/Lights/KAT1_MiV_ES_Rear_R.et"
+     RegisterDamage 1
+     LightType 82
+     EmissiveOnMultiplier 30
+    }
+   }
+  }
+  SCR_BaseCompartmentManagerComponent "{20FB66C5DCB8DF72}" {
+   DoorInfoList {
+    CompartmentDoorInfo "{DE84C6A7F380A785}" {
+     AnimDoorIndex 2
+     ContextName "PassengerR"
+     EntryPositionInfo PointInfo "{57DCB75EEB9E525C}" {
+      PivotID "operator_getin"
+     }
+     ExitPositionInfo PointInfo "{BC348F91A56F3010}" {
+      PivotID "operator_getin"
+     }
+     ExitTeleportPositionInfo PointInfo "{3865F756A7E9224A}" {
+      PivotID "operator_getin"
+     }
+     GetInAligningTeleport 1
+     FakeDoor 1
+     AccessibilitySettings CompartmentAccessibilityContext "{DE1DDACE3B2C9B43}" {
+      BBHalfExtents 0.3 0.5 0.005
+      TraceOffset 0 1 0
+     }
+    }
+   }
+   CompartmentSlots {
+    CargoCompartmentSlot Operator : "{37948103A66BDE7B}Prefabs/Vehicles/Wheeled/Ural4320/CargoCompartment_Ural4320.conf" {
+     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+      ParentContextList {
+       "operator" "operator"
+      }
+     }
+     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+      ParentContextList {
+       "operator_out"
+      }
+     }
+     JumpOutAction SCR_JumpOutAction "{5D0B1D46E1FC958A}" {
+      ParentContextList {
+       "operator_out"
+      }
+     }
+     SwitchSeatAction SCR_SwitchSeatAction "{509D56665850650D}" {
+      ParentContextList {
+       "operator"
+      }
+     }
+     AdditionalActions {
+      SCR_RemoveCasualtyUserAction "{5D528255CC646B68}" {
+       ParentContextList {
+       "operator"
+      }
+      }
+      SCR_RemoveCasualtyUserAction "{61089D5E00C44348}" {
+       ParentContextList {
+       "operator"
+      }
+      }
+     }
+     PassengerPositionInfo EntitySlotInfo "{699366C6D607AD06}" {
+      PivotID "operator_idle"
+     }
+     SeatType 7
+     DoorInfoList {
+      0
+     }
+     UIInfo SCR_ActionUIInfo "{50870A10CE897250}" {
+      Name "Mine layer operator"
+     }
+     ContextName "operator"
+     m_DefaultOccupantData SCR_DefaultOccupantData "{A5CB43DE8A865680}" {
+      m_sDefaultOccupantPrefab "{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"
+     }
+    }
+   }
+  }
+  SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
+   m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
+    Name "MiV 85 mine laying trailer"
+    Icon "{9EBE212C91B36BBE}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck.edds"
+    m_Image "{765806B464DE9B3F}UI/Textures/EditorPreviews/KAT1/KAT1_MiV_85.edds"
+    m_sFaction "BWAR"
+    m_aAuthoredLabels + {
+     VEHICLE_TRUCK CONTENT_MODDED
+    }
+    m_aAutoLabels {
+     FACTION_BWAR SIZE_S
+    }
+    m_aOccupantFillCompartmentTypes {
+     CARGO
+    }
+   }
+  }
+  SCR_VehicleFactionAffiliationComponent "{5882CBD9AC741CEC}" {
+   "faction affiliation" "BWAR"
+  }
+  SCR_WheeledDamageManagerComponent "{141326E9FD94FE40}" {
+   "Additional hit zones" {
+    SCR_FlammableHitZone Hull {
+     MaxHealth 2000
+     m_pDestructionHandler SCR_DestructionBaseHandler "{6A3629A99D25A6B1}" {
+      m_sWreckModel "{ACCFA1FAC4F0E066}Assets/Vehicles/Wheeled/KAT1/KAT1_MiV_Wreck.xob"
+      m_iWreckDelay 1
+     }
+    }
+   }
+  }
+  VehicleWheeledSimulation "{731B26FCA2F19855}" {
+   Simulation Wheeled "{4D8B26DEA5F25978}" {
+    Differentials {
+     Differential Diff_Centre {
+      Parent "Gearbox"
+      Type LSD
+      Ratio 1
+      Strength 0
+      Output0 "Diff_01"
+      Output1 "Diff_02"
+     }
+    }
+    Gearbox Gearbox Gearbox {
+     Output "Diff_Centre"
+    }
+    Axles {
+     Axle "{4D8B26DF957A8E1C}" {
+      TorqueShare 0.5
+      HasHandbrake 1
+      Differential Differential Diff_01 {
+       Parent "Diff_Centre"
+       Type LSD
+       Ratio 1
+       Strength 0
+       Output0 "Wheel_L01"
+       Output1 "Wheel_R01"
+      }
+      Steering Steering "{8867B18C6E9E1167}" : "{2D65BD5AB26950B0}Prefabs/Vehicles/Core/Configs/Steering/Steering_NonSteeringAxle.conf" {
+      }
+      Suspension Suspension "{51990F04703BA068}" {
+       MaxSteeringAngle 0
+       SpringRate 100
+       CompressionDamper 5000
+       RelaxationDamper 7500
+       MaxTravelUp 0.18
+       MaxTravelDown 0.12
+      }
+      Wheel Wheel "{7912AC73A772866E}" {
+       Parent "Diff_01"
+       Radius 0.63
+       Mass 190
+       BrakeTorque 9000
+      }
+      Tyre Tyre "{845C7D222B2F374C}" : "{753E4702500A4043}Prefabs/Vehicles/Core/Configs/VehicleSimulationTire_Truck_Offroad.conf" {
+      }
+      Swaybar Swaybar "{EAA07146E2EF99F6}" {
+       Stiffness 12000
+      }
+      WheelPositions {
+       WheelPosition Wheel_L01 {
+        PivotID "v_wheel_l01"
+       }
+       WheelPosition Wheel_R01 {
+        PivotID "v_wheel_r01"
+       }
+      }
+     }
+     Axle "{4D8B26DF8CF2F3D8}" {
+      TorqueShare 0.5
+      HasHandbrake 0
+      Differential Differential Diff_02 {
+       Parent "Diff_Centre"
+       Type LSD
+       Ratio 1
+       Strength 0
+       Output0 "Wheel_L02"
+       Output1 "Wheel_R02"
+      }
+      Steering Steering "{EC8E414066B58C80}" : "{68D2AC912EAFE640}Prefabs/Vehicles/Core/Configs/Steering/Steering_Hydraulic_Truck.conf" {
+      }
+      Suspension Suspension "{5C3DDFD053BCD7C9}" {
+       MaxSteeringAngle 0
+       SpringRate 18
+       CompressionDamper 1200
+       RelaxationDamper 1500
+       MaxTravelUp 0.12
+       MaxTravelDown 0.05
+      }
+      Wheel Wheel "{611C23BF23D95305}" {
+       Parent "Diff_02"
+       Radius 0.15
+       Mass 10
+       BrakeTorque 0
+      }
+      Tyre Tyre "{9548E43D12D6E76D}" : "{753E4702500A4043}Prefabs/Vehicles/Core/Configs/VehicleSimulationTire_Truck_Offroad.conf" {
+      }
+      Swaybar Swaybar "{16863A49FFDEB7AF}" {
+       Stiffness 0
+      }
+      WheelPositions {
+       WheelPosition Wheel_L02 {
+        PivotID "v_wheel_l02"
+       }
+       WheelPosition Wheel_R02 {
+        PivotID "v_wheel_r02"
+       }
+      }
+     }
+    }
+    TyreModel Pacejka2002 "{E870C1F136D6F467}" : "{3A2522678B881097}Prefabs/Vehicles/Core/Configs/Pacejka/Pacejka2002_Truck_80s.conf" {
+     NominalLoad 12500
+     NominalRadius 0.63
+    }
+   }
+  }
+  BaseVehicleNodeComponent "{20FB66C5B2237133}" {
+   components {
+    SCR_CarControllerComponent "{20FB66C5BC92275B}" {
+    }
+   }
+  }
+  CarProcAnimComponent "{A201E6A6F82F2CDA}" {
+   Parameters {
+    ProcAnimParams "{39C385F229034077}" {
+     ResourceName "{21E337B6F88155D7}anims/proc/wheel.pap"
+     BoneNames {
+      "v_wheel_l01"
+     }
+    }
+    ProcAnimParams "{59886B6179C09BA5}" {
+     ResourceName "{21E337B6F88155D7}anims/proc/wheel.pap"
+     BoneNames {
+      "v_wheel_r01"
+     }
+    }
+    ProcAnimParams "{93125B389BD1C8F5}" {
+     ResourceName "{D4EDD59665DDEE46}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Support.pap"
+     BoneNames {
+      "v_support"
+     }
+    }
+    ProcAnimParams "{FE572826C335DA35}" {
+     ResourceName "{12EE2F98751B387A}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Opener.pap"
+     BoneNames {
+      "v_opener"
+     }
+    }
+    ProcAnimParams "{20E3C94AA354284C}" {
+     ResourceName "{37867C344B653153}Assets/Vehicles/Wheeled/KAT1/Anims/KAT1_Plough.pap"
+     BoneNames {
+      "v_plough"
+     }
+    }
+   }
+  }
+  VehicleAnimationComponent "{50B803EAA459B0AF}" {
+   AnimInjection AnimationAttachmentInfo "{50B803EA8AD25BC8}" {
+    AnimGraph "{509522ED511E9EFE}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"
+    AnimInstance "{D8F84469B3F2854B}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL_player.asi"
+   }
+  }
+  Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
+   m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+  }
+  Andx_KAT1TrailerComponent "{EA4AB3BD9E7358B5}" {
+   m_vEye 0.0 1.08 2.98
+  }
+  Andx_KAT1MineLayerComponent "{FD56ABF9600583F5}" {
+   m_vDrop 0.0 0.0 -1.25
+   m_aSpacings {
+    4 6 8
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    SCR_WheelSlotInfo Wheel_L01 {
+     PivotID "v_wheel_l01"
+     Angles 0 180 0
+     MergePhysics 1
+     Prefab "{784B0715F9885C89}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_wheel.et"
+     DisablePhysicsInteraction 1
+     RegisterDamage 1
+     m_iWheelIndex 0
+    }
+    SCR_WheelSlotInfo Wheel_R01 {
+     PivotID "v_wheel_r01"
+     MergePhysics 1
+     Prefab "{784B0715F9885C89}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_wheel.et"
+     DisablePhysicsInteraction 1
+     RegisterDamage 1
+     m_iWheelIndex 1
+    }
+   }
+  }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   ActionContexts {
+    UserActionContext "{813A71CC4B4CE077}" {
+     ContextName "drawbar"
+     Position PointInfo "{26B6C86D4390CC49}" {
+      PivotID "eye"
+      Offset 0 0.1 -0.7
+     }
+     Radius 0.9
+     Omnidirectional 1
+    }
+    UserActionContext "{E6814C8CB9C94355}" {
+     ContextName "operator"
+     Position PointInfo "{1AD6504BEA3B4401}" {
+      PivotID "operator_idle"
+      Offset 0 0.05 0
+     }
+     Radius 0.5
+     Omnidirectional 1
+    }
+    UserActionContext "{A09DB5B84A78FB4E}" {
+     ContextName "operator_out"
+     Position PointInfo "{2E18E6EE12A82CBF}" {
+      PivotID "operator_idle"
+      Offset 0 0 0.3
+     }
+     Radius 0.3
+     Omnidirectional 1
+    }
+    UserActionContext "{17FA0629F36B7075}" {
+     ContextName "desk"
+     Position PointInfo "{DCE9CA8720DC3AE9}" {
+      PivotID "desk"
+      Offset 0 0 0
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
+   }
+   additionalActions {
+    Andx_KAT1CoupleAction "{C6C2E6DD71B045C3}" {
+     ParentContextList {
+      "drawbar"
+     }
+     Duration 2
+    }
+    Andx_KAT1LayMinesAction "{5CA69B158A20A667}" {
+     ParentContextList {
+      "desk"
+     }
+     "Sort Priority" 0
+    }
+    Andx_KAT1BuryMinesAction "{DD8A38160DC3473C}" {
+     ParentContextList {
+      "desk"
+     }
+     "Sort Priority" 1
+    }
+    Andx_KAT1MineSpacingAction "{C1DB73E68E1A48F0}" {
+     ParentContextList {
+      "desk"
+     }
+     "Sort Priority" 2
+    }
+   }
+   AllowCrossHierarchy 1
+  }
+ }
+}

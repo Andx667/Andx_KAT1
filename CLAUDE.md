@@ -22,24 +22,31 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Small outside parts are in `model/outside_details.py`, run the same way.
 - MG3, ring and hatch lid: `model/roof_gun.py`. Plates and signs: `model/markings.py`, pictures by `model/make_sign_textures.py`; the materials are slots that `Andx_KAT1MarkingsComponent` exchanges.
 - `model/build_kat1.py` takes its sizes from `TYPES`: 5 t, 7 t, 10 t; `pick(a, b, c)` chooses a value per type, `SIX` and `EIGHT` mark parts only the 7 t or 10 t has. The front axle is at y = 2.25 in every type, so cab, gun, camouflage, seats and action points in front are the same numbers everywhere; only what lies behind differs.
+- Helper scripts share their variables with `build_kat1.py`. Give new ones names of their own: `winch.py` once overwrote `RY`, the middle of the roof ring, and hatch, MG3 and gunner of every truck moved to the tail.
+- Winch: `model/winch.py`. Tank unit: `model/tank.py`. Side boards have a bone each, parts are called `Bed_Board_...`.
+- Mine laying trailer with its stand-in mine: `model/miv.py`, run by `build_kat1.py -- miv`, exported by `export_miv.py`, which `export_kat1.py` runs. Sheet `Trailer`.
 - When the truck is destroyed the game swaps only the body for `KAT1_..._Wreck`. Attached parts need `Andx_KAT1PartComponent` (hides or swaps them). The wreck has no bones or points, so whatever stays attached sits at the origin of the truck: `KAT1_Mount_Wreck` is modelled in the truck's coordinates.
 - Lamps that only glow (`_Light_Convoy`, `_Light_Dials`, `_Light_Warn_...`) are thin copies in front of the unlit parts, without hit box. Blackout uses the light type SearchLight.
 - 7 t and 10 t add only their own models: body, canvas (not the 10 t), benches, rear lamps, wreck (`KAT1_7t_...`, `KAT1_10t_...`), on one sheet each, `Truck7` and `Truck10`. Wheel, gun, ring, hatch, the sheets Cab and Gear come from the 5 t. The inside of the cab takes its places on the sheet Cab face by face from the 5 t (`model/export/cab_uv.npz`), so after a change to the cab all types have to be exported and baked, the 5 t first.
 - `TRUCKS` in `tools/build_addon.py` holds what differs in the game: axles, mass, engine, springs, dampers, share of the torque.
 
 ## Build and test
-1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out, `-- 7t` or `-- 10t` builds the others)
-2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`; the same with `kat1_7t.blend` and `kat1_10t.blend` writes `manifest_7t.json` and `manifest_10t.json`
-3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py`, then the same with `kat1_export_7t.blend` and `kat1_export_10t.blend`, always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7)
+1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out, `-- 7t`, `-- 10t` or `-- miv` builds the others)
+2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`; the same with `kat1_7t.blend` and `kat1_10t.blend` writes `manifest_7t.json` and `manifest_10t.json`, with `kat1_miv.blend` `manifest_miv.json`
+3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py`, then the same with `kat1_export_7t.blend`, `kat1_export_10t.blend` and `kat1_export_miv.blend`, always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7)
 4. `blender -b --factory-startup model/kat1_5t.blend -P model/mirror_panes.py` writes the live glass of the mirrors and `manifest_mirrors.json`: only after a change to the mirrors
-5. `python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Gear] [Cab] [Dials]` writes the textures; the seven can run side by side; `python model/make_sign_textures.py` for plates and signs
+5. `python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Trailer] [Gear] [Cab] [Dials]` writes the textures; they can run side by side, three at a time; `python model/make_sign_textures.py` for plates and signs
 6. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
 7. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
 
 - Camouflage: first UV set, traced shapes in `model/camo_pattern.py`. Painted parts that stay plain green are listed in `GREEN` in `export_kat1.py`. Plain colours are swatches: the order in `export_kat1.py` and `make_textures.py` must match.
-- No noise in the `_MCR` textures: the game multiplies strongly and compression makes steps of it, seen as pale blotches. No folded or repeated UVs on large faces: they give stripes.
+- No noise and no weak gradients in the `_MCR` textures: the game multiplies strongly and the few steps show as pale blotches, contour lines or coloured bands. No folded or repeated UVs on large faces: they give stripes.
 - After `tool stop` wait 4 s before importing or playing, or the game does not start.
 - The truck hovering or thrown up after spawning means a collider is in the wrong place. `matrix_world` ignores `o.location` until the object is in the scene: set the matrix itself.
+- Flat world for driving tests: `worlds/Tests/TestFramework/Autotest_GameMode_Plain.ent`. `spawn prefab x z yaw keep` leaves the vehicle before it, `pick "x z"` takes the nearest, `trailer` prints the state of trailer and mines, `mine prefab x z depth` lays an armed mine, `hitch` and `fuel` test coupling and tanker.
+- Look at the whole truck from above and behind after each change to the model, not only at the new part.
+- If Workbench crashed, its CrashReporter keeps port 5790 and the next start hangs. End that process first.
+- Game Master pictures: `python model/game_pictures.py previews`, then `build_addon.py` and import `.edds`.
 - Open the Game Master (`tool gm KAT1`) first, or the world stands still.
 - Gunner on a ring: turret component and moving bones belong to the weapon entity, only the ring to the mount, as on the HMMWV. Otherwise the ring never turns.
 - An animation graph knows only certain door numbers: the UAZ-469 gunner 2 and 3. With others the soldier never gets in, without an error message.
@@ -53,6 +60,12 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Measure the frame rate by switching between with and without several times: it drifts by a third within a minute.
 - Hands do not fit the wheel: move the wheel (`GRIP` in `cab_interior.py`), not the pose. The pose belongs to the Ural's wheel.
 - Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
+
+## Trailer
+- The game has none. `PhysicsJoint.CreateBallSocket` counts its points from the centre of mass of each body, and joined bodies do not collide.
+- A car without a driver's seat crashes the engine, so the trailer has a locked one. It needs two axles with the fixed IDs below.
+- Do not give a vehicle the Ural's vehicle animation (`URAL_vehicle.asi`): it sets `v_body` to the place it has on the Ural, 0.9 m further ahead. Colliders and lamps stay, so it looks as if those were wrong.
+- Mines: collider on layer `MineTriggerFire`, wheels on `MineTrigger` from 2 cm above the ground. With an `ArmingTime` on the trigger the mine never goes off: wait first, then `ActivateTrigger`.
 
 ## Engine
 Signals the game sets on a vehicle, for `animation(..., game=...)`: `speed` in km/h, `fuel1` in litres, `engineOn` 0 or 1, `engineRPM`. There is none for temperatures or air pressure. `tool signal <name>` reads one. A tank without `m_fInitialFuelTankState` starts with 30 litres.

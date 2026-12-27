@@ -1,0 +1,34 @@
+GenericEntity {
+ ID "EB5EB27F5678ECBC"
+ components {
+  MeshObject "{E88562699FF425C3}" {
+   Object "{B8D91E3190CFA526}Assets/Vehicles/Wheeled/KAT1/KAT1_Hook.xob"
+  }
+  Hierarchy "{A9D8DBCAD236ED28}" {
+  }
+  RplComponent "{AD7FB824D507116D}" {
+  }
+  ActionsManagerComponent "{B0819F4991F1C988}" {
+   ActionContexts {
+    UserActionContext "{097C6ECF0C50BCC5}" {
+     ContextName "hook"
+     Position PointInfo "{35379DFE3807668D}" {
+      Offset 0 0 0.2
+     }
+     Radius 0.5
+     Omnidirectional 1
+    }
+   }
+   additionalActions {
+    Andx_KAT1HookAction "{793770D8B45F724B}" {
+     ParentContextList {
+      "hook"
+     }
+    }
+   }
+  }
+  Andx_KAT1HookComponent "{F75D32998ADB8116}" {
+   m_sCablePrefab "{57951F5E3ABF6713}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_cable.et"
+  }
+ }
+}

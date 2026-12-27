@@ -1,13 +1,14 @@
 """Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
 Sizes: model/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
-Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
+Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t|miv] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
 import bpy, bmesh, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True
 # axles (y), front of the bumper, bed from/to, seats per bench, rear plate, centre of mass. The front axle is at the same place in every type, so that cab, gun, camouflage and action points fit all of them
 TYPES = {'5t': dict(axles=(2.25, -2.25), front=3.66, bed=(.80, -4.36), panels=2, seats=7, plate=-3.512, com=.34), '7t': dict(axles=(2.25, -1.55, -2.95), front=3.66, bed=(.80, -4.96), panels=2, seats=8, plate=-3.752, com=-.15),
-         '10t': dict(axles=(2.25, .32, -3.35, -4.75), front=3.66, bed=(.80, -6.46), panels=3, seats=10, plate=-5.70, com=-1.12)}
+         '10t': dict(axles=(2.25, .32, -3.35, -4.75), front=3.66, bed=(.80, -6.46), panels=3, seats=10, plate=-5.70, com=-1.12),
+         'miv': dict(axles=(0,))}      # the mine laying trailer: miv.py
 TYPE = next((k for k in TYPES if k in sys.argv), '5t'); T = TYPES[TYPE]; SIX, EIGHT = TYPE == '7t', TYPE == '10t'; pick = lambda a, b, c: c if EIGHT else b if SIX else a; STEER = pick(1, 1, 2); DR = T['axles'][-1] + 2.25; OPEN = 'open' in sys.argv      # DR: how far the rearmost axle moves against the 5 t
 bpy.ops.wm.read_homefile(use_empty=True); sc = bpy.context.scene
 col = bpy.data.collections.new('KAT1'); sc.collection.children.link(col)
@@ -145,6 +146,9 @@ def wheel(n, x, y, z, s):
     studs('Hub_Nuts_' + n, ring(.212, 10, .044), .017, .035); studs('Hub_Bolts_' + n, ring(.118, 12, .131, .5), .010, .010, GREEN); studs('Hub_Cap_' + n, [((x + .149 * s, y, z), (s, 0, 0))], .024, .012, RED, 12)
 
 
+if TYPE == 'miv':
+    wheel('L1', -TX, 0, WR, -1); wheel('R1', TX, 0, WR, 1); exec(compile(open(os.path.join(HERE, 'miv.py'), encoding='utf8').read(), 'miv.py', 'exec')); bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get()
+    print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh().polygons) for o in col.objects if o.type != 'EMPTY')); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'kat1_miv.blend')); sys.exit()
 F = T['axles'][0]
 for i, y in enumerate(T['axles']):
     for s, n in ((-1, 'L'), (1, 'R')):
@@ -304,10 +308,10 @@ else: tube('Exhaust_Pipe', bend([(-.80, .98, 1.30), (-.92, .84, 1.24), (-.98, .6
 if not EIGHT: lathe('Exhaust_Flex', [(.055, -.10)] + [(.055 + .012 * (i % 2), -.09 + i * .012) for i in range(16)] + [(.055, .10)], (0, 0, 0), DARK, 20, 'z')
 if not EIGHT: o = bpy.data.objects['Exhaust_Flex']; o.data.transform(Matrix.Translation((-.955, .73, 1.05)) @ Vector((.06, .22, .38)).to_track_quat('Z', 'Y').to_matrix().to_4x4())
 if not EIGHT: lathe('Exhaust_End', [(.085, -.26), (.085, 0), (.078, 0), (.078, -.26)], (-1.0, -.45 if SIX else -.79, .78), DARK, 28, 'y', False)
-for s, y in pick(((1, (-1.32, -.98)), (-1, (-1.75, -1.40)), (1, (-1.75, -1.40))), ((1, (-1.32, -.98)), (-1, (-2.44, -2.09)), (1, (-2.44, -2.09))), ((1, (-2.75, -2.40)), (-1, (-4.24, -3.89)), (1, (-4.24, -3.89)))): lathe(f'Air_Tank_{s}{y[0]}', [(.02, y[0]), (.08, y[0] + .015), (.10, y[0] + .05), (.10, y[1] - .05), (.08, y[1] - .015), (.02, y[1])], (s * .62, 0, 1.10), DARK, 24, 'y')
-if SIX:      # only the 7 t, from refs/ulrich7 (75, 77): second exhaust pipe behind the tank, which crosses below the gearbox to the silencer (that part is a guess), air tank below the short box, cylinder ahead of the second axle, lamps between the wheels
+# the winch takes the place outside the frame on the right, so the tanks beside it are between the frame rails (their place is a guess)
+for x, y in pick(((.24, (-1.50, -1.15)), (-.62, (-1.75, -1.40)), (-.24, (-1.50, -1.15))), ((.24, (-.98, -.63)), (-.62, (-2.44, -2.09)), (.62, (-2.44, -2.09))), ((.24, (-2.60, -2.25)), (-.62, (-4.24, -3.89)), (.62, (-4.24, -3.89)))): lathe(f'Air_Tank_{x}{y[0]}', [(.02, y[0]), (.08, y[0] + .015), (.10, y[0] + .05), (.10, y[1] - .05), (.08, y[1] - .015), (.02, y[1])], (x, 0, 1.10), DARK, 24, 'y')
+if SIX:      # only the 7 t, from refs/ulrich7 (75, 77): second exhaust pipe behind the tank, which crosses below the gearbox to the silencer (that part is a guess), air tank below the short box, lamps between the wheels
     tube('Exhaust_Pipe_R', bend([(.72, .885, 1.62), (1.0, .885, 1.52), (1.03, .69, 1.25), (1.03, .69, .90), (.93, .87, .78), (.45, .95, .68), (-.55, .95, .68), (-.94, .74, .78), (-.985, .55, .84)], .12), .055, DARK); boxes('Exhaust_Clamp_R', [((.965, 1.095), (.625, .755), (1.12, 1.15))], DARK, .1)
-    lathe('Brake_Cylinder', [(.05, .60), (.11, .62), (.15, .70), (.15, .76), (.10, .79), (.03, .80)], (0, -1.0, 1.10), DARK, 24)
 if SIX or EIGHT:
     y = pick(0, 0, -.90); lathe('Air_Tank_Box', [(.02, y - .32), (.08, y - .305), (.10, y - .27), (.10, y + .02), (.08, y + .055), (.02, y + .07)], (.95, 0, .87), DARK, 24, 'y'); y = sum(T['axles'][-2:]) / 2
     for s in (-1, 1): n = 'L' if s < 0 else 'R'; box('Marker_Mid_Holder_' + n, (s * 1.0, s * 1.01), (y - .04, y + .04), (1.06, 1.30), DARK, 0); studs('Marker_Mid_' + n, [((s * 1.01, y, 1.10), (s, 0, 0))], .034, .012, ORANGE, 16)
@@ -325,6 +329,7 @@ for s in (-1, 1):
         boxes(f'Board_Ends_{n}{i}', [((s * 1.198, s * 1.242), (y, y + .04), (1.498, 2.322)) for y in (y0 - .003, y1 - .037)])
         tube(f'Rail_{n}{i}', bend([(s * 1.2, a - .1, 2.3), (s * 1.2, a - .1, 2.49), (s * 1.2, b + .12, 2.49), (s * 1.2, b + .12, 2.3)], .06), .016); tube(f'Rail_Mid_{n}{i}', [(s * 1.2, (a + b) / 2, 2.32), (s * 1.2, (a + b) / 2, 2.49)], .012, res=1)
         boxes(f'Rail_Foot_{n}{i}', [((s * 1.17, s * 1.23), ((a + b) / 2 - .045, (a + b) / 2 + .045), (2.318, 2.35))], GREEN, .1)
+        point(f'P_board_{n.lower()}{i}', (s * 1.257, (y0 + y1) / 2, 1.490))      # hinge: the board hangs down 180 degrees when open (mns, 2673, 2693)
         box(f'Post_{n}{i}', (s * 1.18, s * 1.262), (b - .045, b + .045), (1.36, 2.36), GREEN)
     box(f'Post_Front_{n}', (s * 1.18, s * 1.262), (BF - .075, BF + .015), (1.36, 2.53), GREEN)
     # below the bed: plate with holes, mudguard with flap
@@ -365,7 +370,9 @@ for s in (-1, 1):
 for x, z in ((-.25, 1.20), (.25, 1.20), (.33, 1.12)): lathe(f'Air_Coupling_{x}', [(.035, -.05), (.035, 0), (.025, 0)], (x, YR - .04, z), RED if x > .3 else DARK, 14, 'y')
 lathe('Convoy_Plate', [(.11, -.004), (.11, .004)], (-.27, YR - .06, .82), GREEN, 28, 'y'); boxes('Convoy_Cross', [((-.27 - a, -.27 + a), (YR - .068, YR - .063), (.82 - b, .82 + b)) for a, b in ((.105, .030), (.030, .105))], WHITE, .15); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
-for n in ('roof_gun', 'markings'): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
+ring = RY
+for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * EIGHT: exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
+assert RY == ring and abs(bpy.data.objects['P_mount'].matrix_basis.translation.y - ring) < 1e-6, 'a script has overwritten RY, the middle of the roof ring'      # these scripts share their names
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = T['seats'], .68, 2.03
 for s in (-1, 1):

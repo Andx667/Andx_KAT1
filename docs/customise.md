@@ -16,6 +16,7 @@
 | **Echelon** | Unit size above the frame | `Company` |
 | **Left** | Up to 2 characters left of the frame | `2` |
 | **Right** | Up to 3 characters right of the frame | `7` |
+| **Load Class** | Number in the ring on front and doors: 15 (5 t), 20 (7 t), 25 (10 t), or none | `15` |
 | **Dark Sign** | Black instead of white, for light paint | off |
 
 Letters A-Z and digits work. Any other character leaves an empty space.

@@ -5,7 +5,7 @@ import bpy, bmesh, json, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import camo_pattern as CP
 OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
-TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; K = 'KAT1' if FIVE else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1      # steered axles
+TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; MIV = TYPE == 'miv'; K = 'KAT1' if FIVE else 'KAT1_MiV' if MIV else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1      # steered axles
 O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY']
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'export'), exist_ok=True); bpy.context.view_layer.update()
 P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('P_')}
@@ -16,6 +16,7 @@ GM = {k: bpy.data.materials.new(k) for k in ('metal_1mm_BF7032579F3C450F', 'engi
 METAL = 'metal_1mm_BF7032579F3C450F'
 # ---- bones: name, parent, matrix
 T = Matrix.Translation
+if MIV: P.update({k: Vector() for k in ('door_l', 'door_r', 'tailgate', 'step_l', 'step_r', 'mount')}); [O.new(n, None) for n in ('Steering_Rim', 'Needle_Speed', 'Needle_Oil', 'Needle_Tank')]      # not on the trailer, whose bones are in export_miv.py
 BONES = [('v_root', None, Matrix()), ('v_body', 'v_root', T((0, 0, 1))), ('v_door_l01', 'v_body', T(P['door_l'])), ('v_door_r01', 'v_body', T(P['door_r'])), ('v_steering_wheel', 'v_body', O['Steering_Rim'].matrix_world.copy()),
          ('v_tailgate', 'v_body', T(P['tailgate'])), ('v_step_l', 'v_tailgate', T(P['step_l'])), ('v_step_r', 'v_tailgate', T(P['step_r']))] + [('v_needle_' + n.lower(), 'v_body', O['Needle_' + n].matrix_world.copy()) for n in ('Speed', 'Oil', 'Tank')]
 HINGE = Vector((-.435, P['mount'].y + .435, 2.80)); BONES += [('v_hatch_lift', 'v_body', T(HINGE)), ('v_hatch', 'v_hatch_lift', T(HINGE))]      # the lid is lifted out of its ring and swivels a quarter turn to the left, where the ring of the MG3 has it too
@@ -24,45 +25,54 @@ for i, y in enumerate(AXLES, 1):
         n = f'{side}0{i}'; m = T((s * TX, y, RADIUS)); BONES.append(('v_suspension_' + n, 'v_body', m))
         if i <= STEER: BONES.append(('v_rotator_' + n, 'v_suspension_' + n, m))      # steered
         BONES.append(('v_wheel_' + n, ('v_rotator_' if i <= STEER else 'v_suspension_') + n, m))
+BOARDS = sorted(k for k in P if k.startswith('board_')); BONES += [('v_' + k, 'v_body', T(P[k])) for k in BOARDS]      # side boards, each on its hinge
 SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
 
 
-BEDF, BEDR = max(v.co.y for v in O['Board_Front'].data.vertices), min(v.co.y for v in O['Board_Rear'].data.vertices)
+BEDF, BEDR = (0, 0) if MIV else (max(v.co.y for v in O['Board_Front'].data.vertices), min(v.co.y for v in O['Board_Rear'].data.vertices))
 SEAM = min((o.data.vertices[0].co.y for o in SRC if o.name == 'Bed_Beam_L_Front'), default=0)      # 10 t: second post of the bed
 
 
 def on5t(c=None):
     """-> where a point of the bed lies on the 5 t, whose camouflage was traced. c: centre of a camouflaged face, nothing: plain paint.
     7 t: stretched by a tenth. 10 t: the first two boards as they are, the third is the second one mirrored at the post between them, the rear end is that of the 5 t. Real 10 t repeat black and brown on every board in much the same way"""
-    if FIVE or c and c[1] > BEDF: return lambda p: p
+    if FIVE or MIV or c and c[1] > BEDF: return lambda p: p
     if c and TYPE == '10t': f = (lambda y: y - BEDR - 4.36) if c[1] < BEDR + .13 else (lambda y: 2 * SEAM - y) if c[1] < SEAM else (lambda y: y)
     else: f = lambda y: y if y > BEDF else BEDF + (y - BEDF) * 5.16 / (BEDF - BEDR)
     return lambda p: Vector((p[0], f(p[1]), p[2]))
 
 
 # surfaces: two sheets, both with painted parts (camouflage in the first UV set) and plain-colour parts, whose colour is baked into the sheet
-SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear', 'KAT1_Mount': 'Gear', 'KAT1_MG3': 'Gear', 'KAT1_Hatch': 'Gear', 'KAT1_Mount_Wreck': 'Gear'}
+SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear', 'KAT1_Mount': 'Gear', 'KAT1_MG3': 'Gear', 'KAT1_Hatch': 'Gear', 'KAT1_Mount_Wreck': 'Gear', 'KAT1_Hook': 'Gear', 'KAT1_Cable': 'Gear'}
 SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat', 'Gun_Black', 'Gun_Steel', 'Gun_Brass', 'Gun_Copper'); PAINT = 40
 if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas', 'Benches')}      # one sheet of its own; the inside of the cab stays on that of the 5 t
-SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
+if MIV: SHEET = {K + '_Body': 'Trailer', K + '_Mine': 'Trailer', K + '_Load': 'Trailer'}
+SHEET[K + '_Tank'] = SHEET[K + '_Body']; SHEET[K + '_Tank_Wreck'] = SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
-GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)'); PLAIN = bpy.data.materials.new('Paint_Plain')
-PICTURE = re.compile(r'(Dials|Number_Plate|Plate_Digit\d|Sign_\w+)$')      # materials with a picture of their own, not on the sheets
+GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Fuel_|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)')
+if MIV: GREEN = re.compile(r'(Bar_|Jack_|Support_|Share_|Opener_|Desk_|Hydraulic_|Seat_|Mine_|Load_|Shaft_|Catcher|Drum_|Arm_|Spring_|Chock|Walk_Mesh|Engine_(?!Bed|Guard)|Chute_(Floor|Trough|Wing))')
+PLAIN = bpy.data.materials.new('Paint_Plain')
+PICTURE = re.compile(r'(Dials|Placards|Text_Tank\d|Load_Class_\d+|Number_Plate|Plate_Digit\d|Sign_\w+)$')      # materials with a picture of their own, not on the sheets
 
 
 def asset(o):
-    if re.match(r'(Tyre|Tread|Rim|Hub|Hub_\w+)_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') else None
+    if re.match(r'(Tyre|Tread|Rim|Hub|Hub_\w+)_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') and not MIV else None
+    if MIV: return {'Mine': 'Mine', 'Load': 'Load'}.get(o.name.split('_')[0], 'Body')
     if o.name.startswith(('MG3_', 'Mount_Jaw_', 'Mount_Pitch_')): return 'MG3'
     if o.name.startswith(('Mount_', 'Hatch_')): return o.name.split('_')[0]
-    return 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
+    if o.name.startswith(('Fuel_', 'Mark_Fuel_')): return 'Tank'
+    return o.name.split('_')[0] if o.name.startswith(('Hook_', 'Cable_')) else 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
 def bone(o):
+    if MIV: return {'Support': 'v_support', 'Opener': 'v_opener', 'Share': 'v_plough'}.get(o.name.split('_')[0], 'v_body')
     if o.name.startswith('Mount_'): return {'Base': 'v_root', 'Ring': 'v_turret_01', 'Jaw': 'w_root', 'Pitch': 'w_turret_vertical'}[o.name.split('_')[1]]
     if o.name.startswith('MG3_'): return 'w_turret_vertical'
     m = re.match(r'Door_(?:\w+_)?([LR])$', o.name)
     if o.name == 'Board_Rear' or o.name.startswith('Gate_') or re.match(r'Mark_Rear_[A-Z]', o.name): return 'v_tailgate'      # with the sign on it; Mark_Rear_1 to 6 are the digits of the plate
+    q = re.match(r'(?:Board|Board_Ends|Board_Eyes|Board_Latches|Rail|Rail_Mid|Rail_Foot)_([LR]\d)(?:_[A-Z]\w*)?$', o.name)      # with their loops, bolts and chains
+    if q: return 'v_board_' + q[1].lower()
     if o.name.startswith('Step_'): return 'v_step_' + o.name[5].lower()
     if o.name in ('Needle_Speed', 'Needle_Oil', 'Needle_Tank'): return 'v_' + o.name.lower()
     return SIDE[m.group(1)] if m else 'v_steering_wheel' if o.name.startswith('Steering_') else 'v_body'
@@ -74,6 +84,7 @@ def of_cab(name):
 
 
 def tag_cab(o, me):
+    if MIV: return
     if INSIDE.match(o.name):
         for i, m in enumerate(me.materials):
             if m.name != 'Dials': me.materials[i] = of_cab(m.name)
@@ -131,7 +142,7 @@ def lod(name, objs, inv, arm, k, col):
     sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] if name in (K + '_Body', K + '_Wreck') else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
     for p in me.polygons:
         ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m, _, s = used[p.material_index]; s = s or SHEET[name]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
-        camo = m == 'Paint_Green' and s.startswith('Truck') and name == K + '_Body'; q5 = on5t(p.center if camo else None); f = CP.place(CP.view(q5(p.center), p.normal) if camo else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
+        camo = m == 'Paint_Green' and s.startswith(('Truck', 'Trailer')) and name == K + '_Body'; q5 = on5t(p.center if camo else None); f = CP.skewed(p.center) if camo and MIV else CP.place(CP.view(q5(p.center), p.normal) if camo else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
         new.append(final.index(m if m == 'Glass' or PICTURE.match(m) else ('Paint_' if paint else 'Parts_') + s))
         for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if PICTURE.match(m) else f(q5(c)); w[l].uv = w[l].uv if PICTURE.match(m) else (c[i], c[j])
     me.materials.clear()
@@ -152,7 +163,7 @@ def collider(name, me, col, arm, b, usage, gm=METAL):
 
 def raw(names, inv=Matrix()):
     b = bmesh.new()
-    for n in names: me = O[n].data.copy(); me.transform(inv @ O[n].matrix_world); b.from_mesh(me)
+    for n in names: me = O[n].data.copy() if O[n].type == 'MESH' else bpy.data.meshes.new_from_object(O[n]); me.transform(inv @ O[n].matrix_world); b.from_mesh(me)
     return b
 
 
@@ -197,22 +208,24 @@ def save(col, folder=''):
         elif o.name.startswith('BOXVOL_'): pass
         elif re.match(r'(UCX|UTM)_', o.name): m['colliders'][o.name] = {'usage': o['usage'], 'materials': [s.material.name for s in o.material_slots]}
         else: m['meshes'][o.name] = len(o.data.polygons); m['materials'] = sorted(set(m['materials']) | {s.material.name for s in o.material_slots})
-    low = [o.name for o in col.all_objects if o.name.startswith('UCX_') and o.get('usage') == 'Vehicle' and min((o.matrix_world @ v.co).z for v in o.data.vertices) < .8 and 'Wreck' not in col.name]
+    low = [o.name for o in col.all_objects if o.name.startswith('UCX_') and o.get('usage') == 'Vehicle' and min((o.matrix_world @ v.co).z for v in o.data.vertices) < .8 and not re.search('Wreck|Load', col.name)]
     if low: raise SystemExit(f'colliders too close to the ground: {low}')
     print('FBX', col.name, round(os.path.getsize(f) / 1e6, 2), 'MB', len(m['colliders']), 'colliders')
 
 
-LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch')}
+if MIV: LEVELS = 4; exec(compile(open(os.path.join(HERE, 'export_miv.py'), encoding='utf8').read(), 'export_miv.py', 'exec')); sys.exit()
+LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch', 'Hook', 'Cable', 'Tank')}
 F = AXLES[0]; bb = lambda n: [(min((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices), max((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices)) for i in range(3)]
 C = coll(K + '_Body'); A = armature(K + '_Body', C)
 for k in range(LEVELS): lod(K + '_Body', by['Body'], Matrix(), A, k, C)
 # what the truck bumps into things with
 for n, y, z in (('Cab_Upper', (-9, 9), (1.55, 9)), ('Cab_Front', (F + .75, 9), (.9, 1.6)), ('Cab_Rear', (-9, F - .55), (.9, 1.6))): collider('UCX_' + n, hull(raw(['Cab']), y, z), C, A, 'v_body', 'Vehicle')
 floor, front, rear = bb('Bed_Floor'), bb('Board_Front'), bb('Board_Rear'); fr = bb('Frame_1')
-BED = {'Floor': (floor[0], (rear[1][0], front[1][1]), (1.42, bb('Bed_Planks')[2][1])), 'Front': front, 'Rear': rear, 'Left': ((-1.25, -1.20), (rear[1][0], front[1][1]), (1.5, 2.32)), 'Right': ((1.20, 1.25), (rear[1][0], front[1][1]), (1.5, 2.32))}
+BED = {'Floor': (floor[0], (rear[1][0], front[1][1]), (1.42, bb('Bed_Planks')[2][1])), 'Front': front, 'Rear': rear}
+BED.update({k.capitalize(): (tuple(sorted((s * 1.20, s * 1.25))), bb(f'Board_{k[6:].upper()}')[1], (1.5, 2.32)) for k in BOARDS for s in [-1 if k[6] == 'l' else 1]})
 PARTS = {'Frame': ((-.46, .46), fr[1], (.98, 1.42)), 'Bumper': bb('Bumper'), 'Storage_L': bb('Storage_-1'), 'Storage_R': bb('Storage_1'), **{'Bed_' + k: v for k, v in BED.items()}}
 for n, r in PARTS.items():
-    b = 'v_tailgate' if n == 'Bed_Rear' else 'v_body'; cube('UCX_' + n, *r, C, A, b, 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, b, 'FireGeo')
+    b = 'v_tailgate' if n == 'Bed_Rear' else 'v_' + n[4:].lower() if n.startswith('Bed_Board_') else 'v_body'; cube('UCX_' + n, *r, C, A, b, 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, b, 'FireGeo')
 collider('UTM_FG_Cab', tri(raw(['Cab'])), C, A, 'v_body', 'FireGeo')
 for s, b in SIDE.items(): cube('UCX_FG_Door_' + s, *bb('Door_' + s), C, A, b, 'FireGeo')
 # names the damage zones look up; the size of the tank is a guess
@@ -221,7 +234,7 @@ for n, x, y, z, g in (('Engine', *bb('Engine'), 'engine_0B9EB7B9C8DCC6A5'), ('Ge
 for i, y in enumerate(AXLES, 1):
     for s, side in ((-1, 'l'), (1, 'r')): cube(f'UCX_MT_wheel_{side}0{i}', (s * (TX - .18), s * (TX + .18)), (y - .45, y + .45), (0.02, 1.2), C, A, 'v_body', 'MineTrigger', 'rubber_tire_8F1BCCA995D7FA4B')
 cab = bb('Cab'); cube('BOXVOL_Cabin', cab[0], (F + .08, cab[1][1] + .02), (1.12, 2.84), C, A, 'v_body', None, None)      # tells the engine where the cabin is
-FACE = {'driver_getin': ('getin_l', -90), 'passenger_getin': ('getin_r', 90), 'driver_idle': ('driver_idle', 0), 'passenger_m_idle': ('passenger_m_idle', 0), 'passenger_r_idle': ('passenger_r_idle', 0), 'v_fuel_cap': ('fuel', 0), 'v_fx_exhaust': ('exhaust', 0), 'COM_KAT1': ('com', 0), 'mount_slot': ('mount', 0)}
+FACE = {'driver_getin': ('getin_l', -90), 'passenger_getin': ('getin_r', 90), 'driver_idle': ('driver_idle', 0), 'passenger_m_idle': ('passenger_m_idle', 0), 'passenger_r_idle': ('passenger_r_idle', 0), 'v_fuel_cap': ('fuel', 0), 'v_fx_exhaust': ('exhaust', 0), 'COM_KAT1': ('com', 0), 'winch_front': ('winch_front', 0), 'winch_rear': ('winch_rear', 0), 'mount_slot': ('mount', 0)}
 for n, (p, r) in FACE.items():
     e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = T(P[p]) @ Matrix.Rotation(math.radians(r), 4, 'Z'); link(e, C, A, 'v_body')
 save(C)
@@ -233,6 +246,15 @@ if FIVE:
 if by['Canvas']:
     C = coll(K + '_Canvas')
     for k in range(LEVELS): lod(K + '_Canvas', by['Canvas'], Matrix(), None, k, C)
+    save(C)
+if by['Tank']:      # tank unit of the tanker, on the bed
+    C = coll(K + '_Tank')
+    for k in range(LEVELS): lod(K + '_Tank', by['Tank'], Matrix(), None, k, C)
+    PUMP = ((-1.03, 1.03), bb('Fuel_Tray')[1], (1.58, 2.60))
+    for i in (1, 2):
+        collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'FireGeo', 'fuel_tank_2E934203697527B6'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'Vehicle')
+    cube('UCX_FG_Pump', *PUMP, C, None, None, 'FireGeo'); cube('UCX_Pump', *PUMP, C, None, None, 'Vehicle')
+    for n, p in (('COM_FuelTank', P['tank_com']), ('fuel_cap', P['tank_cap']), ('pump', P['tank_pump'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = T(p); C.objects.link(e)
     save(C)
 # benches with their seats; people on them look inwards
 C = coll(K + '_Benches')
@@ -263,7 +285,12 @@ if FIVE:
     C = coll('KAT1_Hatch'); inv = T(-HINGE)
     for k in range(LEVELS): lod('KAT1_Hatch', by['Hatch'], inv, None, k, C)
     collider('UCX_FG_Hatch', hull(raw(['Hatch_Lid'], inv)), C, None, None, 'FireGeo'); save(C)
-MAN['lift'] = {'KAT1_Mount': P['mount'].z, 'KAT1_Hatch': HINGE.z, 'KAT1_MG3': P['jaw'].z}      # height above the ground, for the dust
+if FIVE:
+    for k_ in ('Hook', 'Cable'):      # winch: what the players carry, and one metre of rope, which the game stretches
+        C = coll('KAT1_' + k_); inv = T(-P[k_.lower()])
+        for k in range(2): lod('KAT1_' + k_, by[k_], inv, None, k, C)
+        save(C)
+MAN['lift'] = {'KAT1_Hook': 1, 'KAT1_Cable': 1, 'KAT1_Mount': P['mount'].z, 'KAT1_Hatch': HINGE.z, 'KAT1_MG3': P['jaw'].z}      # height above the ground, for the dust
 if not FIVE: MAN['lift'] = {}
 # lamps: a thin shell over each lens that glows, with hit box and repair point as the game's lamp prefab needs them
 for side in 'LR':
@@ -302,7 +329,7 @@ if FIVE:
         for k, (x, y) in enumerate(s): u[k].uv = (lo[0] + (hi[0] - lo[0]) * x, lo[1] + (hi[1] - lo[1]) * y)
         shell('KAT1_Light_Warn_' + n, [(me, 'Dials_Glow')])
 # burnt-out wrecks: no glass, tyres, wood, canvas or small parts; on the rims, a little lopsided, driver's door open. The gun on its ring is a second one, which replaces the ring
-GONE = re.compile(r'Tyre|Tread|Glass|Mirror|Windscreen|Wiper|Seal$|Seal_|^Mark_|^Plate_|^Marker|^Indicator|^Headlight_[LR]|^Lamp_|^Rear_(Light|Turn|Reflector)|^Reflector|^Convoy|^Needle|^Gate_Reflector|^In_(?!Console|Bench|Wall|Hatch|Column|Roof)|Mudflap|^Can_|^Chock|^Bed_Planks|^Bench|^Canvas|^MG3_|^Mount_|^Fire_|Label|Bolts|Nuts|^Exhaust_Mouth|^Bumper_Rubber')
+GONE = re.compile(r'Tyre|Tread|Glass|Mirror|Windscreen|Wiper|Seal$|Seal_|^Mark_|^Plate_|^Marker|^Indicator|^Headlight_[LR]|^Lamp_|^Rear_(Light|Turn|Reflector)|^Reflector|^Convoy|^Needle|^Gate_Reflector|^In_(?!Console|Bench|Wall|Hatch|Column|Roof)|Mudflap|^Can_|^Chock|^Bed_Planks|^Bench|^Canvas|^MG3_|^Mount_|^Fuel_|^Hook_|^Cable_|^Winch_(Rope|Eye|Ferrule)|^Fire_|Label|Bolts|Nuts|^Exhaust_Mouth|^Bumper_Rubber')
 rim = (bb('Rim_R1')[2][1] - bb('Rim_R1')[2][0]) / 2; DN = T((0, 0, rim - RADIUS)) @ Matrix.Rotation(math.radians(1.2), 4, 'Y'); WRECK = bpy.data.materials.new('Wreck_Burnt')
 turn = T(P['door_l']) @ Matrix.Rotation(math.radians(-48), 4, 'Z') @ T(-P['door_l'])
 for o in SRC:
@@ -325,6 +352,10 @@ collider('UCX_Cab_Upper', hull(raw(['Cab'], DN), (-9, 9), (1.55 + d, 9)), C, Non
 for n, (x, y, z) in PARTS.items(): cube('UCX_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'Vehicle'); cube('UCX_FG_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'FireGeo')
 for i, y in enumerate(AXLES, 1): cube(f'UCX_Axle_{i}', (-TX - .15, TX + .15), (y - rim * .8, y + rim * .8), (0, 2 * rim), C, None, None, 'Vehicle')
 collider('UTM_FG_Cab', tri(raw(['Cab'], DN)), C, None, None, 'FireGeo'); save(C)
+if by['Tank']:
+    C = wreck(K + '_Tank_Wreck', [o for o in by['Tank'] if not re.search(r'^Mark_|Hose|Chain|Nozzle|Bolts', o.name) and Vector(o.dimensions).length > .12], DN)
+    for i in (1, 2): collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'FireGeo'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'Vehicle')
+    save(C)
 # places are those on the truck: the wreck has no mount_slot, so the game puts the ring to the origin of the truck
 if FIVE: C = wreck('KAT1_Mount_Wreck', [o for o in by['Mount'] + by['MG3'] if Vector(o.dimensions).length > .05], DN); collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], DN)), C, None, None, 'FireGeo'); save(C)
 MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}

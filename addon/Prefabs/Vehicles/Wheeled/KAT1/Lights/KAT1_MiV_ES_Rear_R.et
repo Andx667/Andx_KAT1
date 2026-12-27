@@ -1,0 +1,8 @@
+GameEntity : "{A50B7F75B249F351}Prefabs/Vehicles/Core/Lights/VehicleEmissiveSurface_Base.et" {
+ ID "39E250BC02156584"
+ components {
+  MeshObject "{54DEF48745980A1F}" {
+   Object "{AC9FBE63F35C90C1}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_MiV_Light_Rear_R.xob"
+  }
+ }
+}

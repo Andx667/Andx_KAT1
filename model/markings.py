@@ -26,4 +26,7 @@ def sign(tag, c, right, up, k=1.):
         mark(f'Mark_{tag}_{n}', Vector(c) + r * x * k + u * y * k, r, u, w * k, h * k, slot('Sign_' + n), lift=.0025)
 
 
-s = (.026 - .012) / (1.855 - 1.375); sign('Front', (-.62, CF + .012 + s * (1.72 - 1.375), 1.72), (-1, 0, 0), (0, s, 1)); sign('Rear', (.72, BR - .017, 1.775), (1, 0, 0), (0, 0, 1), .7)   # above the hooks
+CLASS = pick(15, 20, 25); k = pick(.25, .19, .18); LC = slot(f'Load_Class_{CLASS}')      # load class of bridges: ring on the front, left as seen from ahead (8303, 2307, 2681), and on the cab above both wheel arches (8327, 2320, 5363)
+s = (.026 - .012) / (1.855 - 1.375); FRONT_AT = lambda z: CF + .012 + s * (z - 1.375); x, z = pick(.70, .90, .87), 1.62; mark('Mark_Class_Front', (x, FRONT_AT(z), z), (-1, 0, 0), (0, s, 1), k, k, LC, lift=.0025); k = pick(.235, .19, .235)
+for e, n in ((1, 'R'), (-1, 'L')): mark('Mark_Class_' + n, (e * 1.245, 2.373, 1.755), (0, e, 0), (0, 0, 1), k, k, LC, lift=.002)
+sign('Front', (-.62, CF + .012 + s * (1.72 - 1.375), 1.72), (-1, 0, 0), (0, s, 1)); sign('Rear', (.72, BR - .017, 1.775), (1, 0, 0), (0, 0, 1), .7)   # above the hooks

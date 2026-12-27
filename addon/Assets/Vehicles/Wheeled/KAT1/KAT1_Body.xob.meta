@@ -14,6 +14,10 @@ MetaFileClass {
      SourceMaterial "Glass"
      AssignedMaterial "{A78C811D19268C14}Assets/Vehicles/Wheeled/KAT1/Data/Glass.emat"
     }
+    MaterialAssignClass "{0DBA5A5E9EA13FE7}" {
+     SourceMaterial "Load_Class_15"
+     AssignedMaterial "{F3F76AFFF48F0EB8}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Class_15.emat"
+    }
     MaterialAssignClass "{1F91C3986AF7B979}" {
      SourceMaterial "Number_Plate"
      AssignedMaterial "{D2213A8B72F5CA9E}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate.emat"
@@ -86,23 +90,40 @@ MetaFileClass {
      SourceMaterial "Sign_Symbol"
      AssignedMaterial "{BA2E6D76B0E7B5DD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport.emat"
     }
-    MaterialAssignClass "{6B3613CA0F8F6036}" {
-     SourceMaterial "DefaultGeneratedMaterial"
-     AssignedMaterial "{64C595986A6DFDCE}system/materials/meshObjectDefault.emat"
-    }
-   }
-   VolumeParams {
-    VolumeParam BOXVOL_Cabin {
-     Lerp 0
-     Ev 0
-     FarEvBias 0
-    }
-   }
-   MeshParams {
-    MeshParam KAT1_Body {
-    }
    }
    GeometryParams {
+    GeometryParam UCX_Bed_Board_l0 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bed_Board_l1 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bed_Board_r0 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bed_Board_r1 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
     GeometryParam UCX_Bed_Floor {
      LayerPreset "Vehicle"
      SurfaceProperties {
@@ -119,23 +140,7 @@ MetaFileClass {
      Mass 0
      Margin 0
     }
-    GeometryParam UCX_Bed_Left {
-     LayerPreset "Vehicle"
-     SurfaceProperties {
-      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
-     }
-     Mass 0
-     Margin 0
-    }
     GeometryParam UCX_Bed_Rear {
-     LayerPreset "Vehicle"
-     SurfaceProperties {
-      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
-     }
-     Mass 0
-     Margin 0
-    }
-    GeometryParam UCX_Bed_Right {
      LayerPreset "Vehicle"
      SurfaceProperties {
       "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
@@ -183,6 +188,38 @@ MetaFileClass {
      Mass 0
      Margin 0
     }
+    GeometryParam UCX_FG_Bed_Board_l0 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Board_l1 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Board_r0 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Board_r1 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
     GeometryParam UCX_FG_Bed_Floor {
      LayerPreset "FireGeo"
      SurfaceProperties {
@@ -199,23 +236,7 @@ MetaFileClass {
      Mass 0
      Margin 0
     }
-    GeometryParam UCX_FG_Bed_Left {
-     LayerPreset "FireGeo"
-     SurfaceProperties {
-      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
-     }
-     Mass 0
-     Margin 0
-    }
     GeometryParam UCX_FG_Bed_Rear {
-     LayerPreset "FireGeo"
-     SurfaceProperties {
-      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
-     }
-     Mass 0
-     Margin 0
-    }
-    GeometryParam UCX_FG_Bed_Right {
      LayerPreset "FireGeo"
      SurfaceProperties {
       "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
@@ -362,9 +383,6 @@ MetaFileClass {
    }
    Common TXOCommonClass "{6BA4803443D98B13}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
-   ApplicationVendor "Blender Foundation"
-   ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{0F0DA8BCAAC16204}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {

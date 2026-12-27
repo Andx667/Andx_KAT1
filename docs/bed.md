@@ -1,10 +1,18 @@
-# Bed and tailgate
+# Bed, boards and tailgate
 
 ## Tailgate
 
 ![Open tailgate with fold-out steps](images/tailgate.jpg)
 
 Stand at a **rear corner of the bed** and choose **Open tailgate**. Two steps fold out with it. You can climb in and out with the tailgate open or closed.
+
+## Side boards
+
+On trucks **without canvas** every side board opens on its own. Stand next to it and choose **Open side board**. It folds down outwards and hangs at the side of the bed.
+
+!!! tip
+
+    Close the boards before you drive off. They are as wide as the wheels and easily hit something.
 
 ## Benches
 

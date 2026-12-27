@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{765806B464DE9B3F}UI/Textures/EditorPreviews/KAT1/KAT1_MiV_85.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_MiV_85.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

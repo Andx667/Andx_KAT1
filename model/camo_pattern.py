@@ -29,6 +29,12 @@ def place(v, n):
     return lambda p: ((a[0] + clamp(p[i] - o[0], a[2])) / SHEET, (a[1] + clamp(p[j] - o[1], a[3])) / SHEET)
 
 
+def skewed(c):
+    """mine laying trailer: every face takes the pattern of the truck's bed, seen from the side and a little askew, so that top, front and rear carry on where the side ends. Shifted until black and brown lie about as on _DSC0878 and 0891"""
+    e = 1 if c[0] > 0 else -1; a, o = AREA['R' if e > 0 else 'L'], ORIGIN['R']; clamp = lambda x, m: min(max(x, .01), m - .01)
+    return lambda p: ((a[0] + clamp(p[1] - 2.4 + .6 * (e * p[0] - 1.25) - o[0], a[2])) / SHEET, (a[1] + clamp(p[2] + .45 + .6 * (e * p[0] - 1.25) - o[1], a[3])) / SHEET)
+
+
 R = [  # (y, z), bed from the rear, then the cab
     ('N', [(-4.6, 2.7), (-3.88, 2.7), (-3.90, 2.30), (-4.02, 2.10), (-4.15, 1.97), (-4.25, 1.85), (-4.27, .6), (-4.6, .6)]),
     ('B', [(-3.88, 2.7), (-3.70, 2.7), (-3.68, 2.10), (-3.60, 1.95), (-3.45, 1.80), (-3.50, 1.55), (-3.55, 1.30), (-3.95, 1.30), (-3.88, 1.68), (-4.10, 1.78), (-4.22, 1.88), (-4.00, 2.10), (-3.90, 2.30)]),

@@ -1,4 +1,4 @@
-"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Gear] [Cab] [Dials] [Wreck]     (nothing named: all, one after the other)
+"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Trailer] [Gear] [Cab] [Dials] [Wreck]     (nothing named: all, one after the other)
 Paint: KAT1_Paint_Flecktarn_BCR, the traced camouflage for the first UV set (layout in camo_pattern.py), and KAT1_Paint_NMO, its fine grain.
 Dials: instruments and labels of the cab, _EM what glows of them. Wreck: burnt metal.
 Truck, Gear, Cab: from the baked maps of bake_surface.py, second UV set: _BCR colour + roughness of the plain-colour parts, _NMO normals, metal, shading, _Metal_NMO only the metal, _MCR tint of painted parts (grey = no change),
@@ -7,7 +7,7 @@ import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True; import camo_pattern as CP
-Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Truck7', 'Truck10', 'Gear', 'Cab', 'Dials', 'Wreck']
+Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Truck7', 'Truck10', 'Trailer', 'Gear', 'Cab', 'Dials', 'Wreck']
 fx = np.fft.fftfreq(T, 1 / T)[:, None]; fy = np.fft.rfftfreq(T, 1 / T)[None]; R = np.hypot(fx, fy)
 
 
@@ -76,8 +76,10 @@ def surface(s):
     empty = np.asarray(B.convert('L'), F) == 0; nx[empty] = ny[empty] = 0; ln = np.sqrt(nx * nx + ny * ny + 1); save(s + '_NMO', nx / ln * .5 + .5, -ny / ln * .5 + .5, metal, np.clip(1 - .55 * dent - .75 * wide, .12, 1))
     flat = np.ones((N, N), F); save(s + '_Metal_NMO', flat * .5, flat * .5, metal, flat, size=1024)
     m = np.ones((N, N, 3), F) * .5 + (soft * .055)[..., None]                       # painted parts, around the middle grey. No noise here: the game multiplies strongly and the compression makes steps out of it, which gives pale blotches
-    for k, c in ((dirt * .55, (.27, .26, .245)), (np.clip(low * .30 + step(up, .55, .95) * .12, 0, .5), (.56, .545, .52))): m = m * (1 - k[..., None]) + np.array(c, F) * k[..., None]
-    save(s + '_MCR', m, np.clip(.5 + .22 * dust + .12 * dirt - .10 * worn, 0, 1), size=T); save(s + '_MASK', np.where(paint, step(worn, .30, .62), 0), flat * 0, K('rubber') * 1., size=T)
+    calm = step(recess, .18, .85) * .5 * np.where(paint, .8, L(12)); film = np.clip((low * .42 + step(up, .55, .95) * .15) * (1 - .5 * edge), 0, .75)      # dirt and dust without their noise
+    for k, c in ((calm * .55, (.27, .26, .245)), (step(up, .55, .95) * .12, (.56, .545, .52))):      # nothing by height: over so few steps red, green and blue change at different places, seen as coloured bands
+        m = m * (1 - k[..., None]) + np.array(c, F) * k[..., None]
+    save(s + '_MCR', m, np.clip(.5 + .22 * film + .12 * calm - .10 * worn, 0, 1), size=T); save(s + '_MASK', np.where(paint, step(worn, .30, .62), 0), flat * 0, K('rubber') * 1., size=T)
     v = np.clip(.10 + 1.1 * dust + .6 * recess, 0, 1) * np.where(K('gloss'), .1, 1); save(s + '_VFX', np.clip(low * (.55 + .3 * blot) + .35 * recess * low, 0, 1) * np.where(K('gloss'), 0, 1), v, v, v, size=T)
     print('SURFACE', s, 'worn %.3f dirt %.3f dust %.3f paint %.2f' % (worn.mean(), dirt.mean(), dust.mean(), paint.mean()))
 

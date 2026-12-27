@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "57951F5E3ABF6713"
+ components {
+  MeshObject "{F62C813CA5971E90}" {
+   Object "{0DD533BA15084D7C}Assets/Vehicles/Wheeled/KAT1/KAT1_Cable.xob"
+  }
+  Hierarchy "{1D65FEAB01111557}" {
+  }
+ }
+}

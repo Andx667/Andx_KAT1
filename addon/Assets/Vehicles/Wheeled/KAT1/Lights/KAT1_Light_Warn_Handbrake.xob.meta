@@ -11,15 +11,8 @@ MetaFileClass {
      AssignedMaterial "{7A2A3671310643EF}Assets/Vehicles/Wheeled/KAT1/Data/Dials_Glow.emat"
     }
    }
-   MeshParams {
-    MeshParam KAT1_Light_Warn_Handbrake {
-    }
-   }
    Common TXOCommonClass "{E4274CFCDD97A548}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
    }
-   ApplicationVendor "Blender Foundation"
-   ApplicationName "Blender (stable FBX IO)"
-   ApplicationVersion "5.3.1"
   }
   FBXResourceClass XBOX_ONE : PC {
    Common TXOCommonClass "{7CBDC2D02F34586E}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {

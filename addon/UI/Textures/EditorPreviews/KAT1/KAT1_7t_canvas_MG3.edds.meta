@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{5E5DCE4F1E207CB6}UI/Textures/EditorPreviews/KAT1/KAT1_7t_canvas_MG3.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_7t_canvas_MG3.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}
