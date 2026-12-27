@@ -1,6 +1,10 @@
 # Technical notes
 
-For people who want to change the addon or build on it. Sizes, sources and test results are in the [plan](https://github.com/Andx667/Andx_KAT1/blob/main/model/PLAN.md).
+!!! info "You do not need this page to play, to run a game or to build a mission"
+
+    It is for people who want to change the mod or build on it, and for those who want to know how close it is to the real truck.
+
+Sizes, sources and test results are in the [plan](https://github.com/Andx667/Andx_KAT1/blob/main/model/PLAN.md).
 
 ## Files
 
@@ -40,7 +44,7 @@ A scenario needs a `SCR_CampaignFaction` that uses this catalogue. The factions 
 
 ## Mirrors
 
-Each mirror has a pane in front of its glass and a camera at it. It runs only for a local player seated in the cab, near the glass and looking its way. `MIRRORS` in `build_addon.py` sets direction, field of view, size, range and pictures per second. The cameras have the numbers 11 to 13.
+Each mirror has a pane in front of its glass and a camera at it. It runs only for a local player seated in the cab, near the glass and looking its way. `MIRRORS` in `build_addon.py` sets direction, field of view, size, range and pictures per second. The cameras have the numbers 11 to 13. In our test both side mirrors together cost the driver about 5 to 8 % of the frame rate.
 
 The player's view exposes the picture once more. `Mirror_View.emat` therefore leaves the light as it is, and `Mirror.emat` has `DisablePrexposure 0`.
 
@@ -56,8 +60,25 @@ The support wheel is a pair of small invisible rollers without grip. The game cr
 
 The driver uses the pose and movements of the game's Ural 4320. The steering wheel stands where the hands of that pose are, with the column at 25 degrees.
 
+## Differences from the real truck
+
+- The benches of the 10 t are an addition for the game, and the 7 t tanker with one tank is our own version: no photo shows it.
+- The right mirror stands further ahead than on the photos. Otherwise the pillar would hide it from the game's driver. The mirrors show a little more than flat glass would.
+- The brake lights come on during blackout too.
+- The convoy flag always blows towards the rear of the truck, whatever the wind. Through an open door the cloth may show.
+- The command post has no awning, and its two units at the front end of the cabin are only for show.
+- The mine that comes with the truck is a simple stand-in.
+- There is no orange beacon and no reversing lamp, because no photo shows them on a KAT1.
+- The winch pulls with 49 kN when the cable is wound up and with up to 61 kN when it is pulled out, as on the real one.
+
 ## Estimates
+
+No reliable public figures were available for these, so they may change:
 
 - Engine torque, gear ratios, springs, dampers and centre of mass
 - Steering angle of the second axle of the 10 t
 - Position of the right mirror, direction and field of view of all mirrors
+- Winding speed of the winch, place and size of the convoy flag
+- Antennas and equipment of the command post, the whole inside of the workshop
+- Weight of the tank unit, centre of mass of the trailer, distance between the mines
+- Prices in Conflict: steps between 5 t, 7 t and 10 t, 100 more for the MG3, 100 for the trailer

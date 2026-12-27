@@ -15,7 +15,7 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 2. Never edit generated files, change the script that writes them.
 3. Reference photos are for measuring only: not in git, not published. Add every new one to `model/refs/SOURCES.md`.
 4. Mark guesses in `model/PLAN.md`. Say what was tested and how.
-5. Commit, push, merge or publish only when asked. Work on a branch, one topic per pull request. The guide goes online only through the workflow `docs.yml`, started by hand.
+5. Commit, push, merge or publish only when asked. Every release is a GitHub release first, then the same commit goes on the Workshop under the same version number (see Releases in `CONTRIBUTING.md`). Work on a branch, one topic per pull request. The guide goes online only through the workflow `docs.yml`, started by hand.
 6. Changes that players notice also belong in `docs/` and `workshop/`, all in English only.
 
 ## Model

@@ -17,7 +17,7 @@
 
 Both side mirrors show a **live picture** of what is behind the truck. The small kerb mirror over the right door shows the ground beside it, but it hangs high: the passenger on the right only sees into it from low down at the window.
 
-Only people in the cab see the live picture, and only in mirrors they are looking towards. Everyone else sees plain glass. This saves computing power, because each mirror draws the world once more. In our test both side mirrors together cost the driver about 5 to 8 % of the frame rate.
+Only people in the cab see the live picture, and only in mirrors they are looking towards. Everyone else sees plain glass.
 
 ## Instruments
 

@@ -24,13 +24,4 @@ The spawn point works while all of this is true:
 
 - The command post is **set up**.
 - The truck **stands still**. After driving it needs a few seconds to come to rest.
-- The game allows spawning near command trucks.
-
-!!! warning "Switch it on in the Game Master"
-
-    In Game Master sessions this is **off by default**. Open the game settings there and tick **Spawn near command trucks**.
-
-## For mission makers
-
-- **Game Master:** open the properties of the truck and tick **Cabin set up**.
-- **World Editor:** component **Andx_KAT1CommandPostComponent**, value **Set Up**. **Door Open** also opens the door.
+- The game allows spawning near command trucks. In Game Master sessions the [Game Master](game-master.md#respawn-at-the-command-post) has to switch this on first.

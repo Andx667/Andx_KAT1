@@ -14,9 +14,11 @@ Every truck can tow the mine laying trailer MiV 85.
 
 All have Flecktarn paint, a working cab with live mirrors, blackout lights, a winch, a tailgate with steps, and changeable plates and signs.
 
+**Get it:** [Workshop page](https://modiscover.eu/mod/A006DFB3BF480ADF), or search for it in the Workshop of the game.
+
 **Requires** the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B087BFF710C) (about 4 GB).
 
-**Status:** works in Workbench and on a local dedicated server with one connected player. Not tested with several players, not released yet. See the [known limits](docs/known-limits.md).
+**Status:** works in Workbench and on a local dedicated server with one connected player. Not tested with several players. See the [known limits](docs/known-limits.md).
 
 ## Quick start
 
@@ -27,7 +29,7 @@ All have Flecktarn paint, a working cab with live mirrors, blackout lights, a wi
 
 ## More
 
-- [User guide](docs/index.md): cab, bed, MG3, winch, tanker, command post, repair truck, mine laying trailer, plates and signs
+- [User guide](https://andx667.github.io/Andx_KAT1/): all vehicles, and separate parts for players, Game Masters and mission makers
 - [Contributing](CONTRIBUTING.md): tools, folders and rules
 - [Origin](ORIGIN.md): how the model was made by an AI, and its sources
 - [Technical notes](docs/technical.md): prefabs, components, mirrors

@@ -18,16 +18,9 @@ While the **canvas is down** every side board opens on its own. Stand next to it
 
 Every 5 t and 7 t with a bed can drive with or without its canvas. Go on foot to the **right rear corner of the bed** and choose **Put up canvas** or **Take down canvas**. Hold the action for ten seconds. The truck must stand still, and the side boards must be closed before the canvas goes up.
 
-In the **Game Master** tick **Canvas up** in the properties of the truck. Open side boards then close by themselves.
-
 The truck with the load of mines keeps its canvas, and the 10 t has none.
 
 The canvas has a **rear flap**. Look at the rear edge of the canvas from the ground and choose **Close canvas flap**. Now nobody sees who or what is in the bed. **Roll up canvas flap** opens it again. The tailgate works either way, and people can still climb in and out.
-
-The canvas is plain olive or **camouflaged**:
-
-- **Game Master:** open the properties of the truck and tick **Camouflaged canvas**.
-- **World Editor:** component **Andx_KAT1CanvasComponent**, value **Camouflage**. **Flap Closed** lets the truck start with a closed flap.
 
 ## Benches
 
@@ -63,4 +56,4 @@ Trucks with benches, a tank, the command post or the load of mines carry no supp
 
 !!! note
 
-    The actions appear only if the game mode uses supplies. In the Game Master they can be switched off for the whole game, and on Arland they start switched off.
+    The actions appear only if the game mode uses supplies.
