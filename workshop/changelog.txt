@@ -1,5 +1,2 @@
 0.1.0
 First version: MAN KAT1 5 t, 7 t and 10 t in sixteen versions, canvas in olive or camouflage with a rear flap, troop benches, fuel tanker, command post with respawn, mine laying trailer MiV 85, MG3 on the roof ring, winch, side boards and tailgate that open, roof hatch, live mirrors, blackout lights, convoy flags, number plates and tactical signs.
-
-0.1.0 (Deutsch)
-Erste Version: MAN KAT1 5 t, 7 t und 10 t in sechzehn Versionen, Plane in Oliv oder Flecktarn mit Heckklappe, Sitzbänke, Tankwagen, Gefechtsstand mit Respawn, Minenverleger MiV 85, MG3 auf dem Drehkranz, Seilwinde, klappbare Bordwände, Dachluke, Spiegel mit Livebild, Tarnlicht, Kolonnenflaggen, Kennzeichen und taktische Zeichen.

@@ -16,7 +16,7 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 3. Reference photos are for measuring only: not in git, not published. Add every new one to `model/refs/SOURCES.md`.
 4. Mark guesses in `model/PLAN.md`. Say what was tested and how.
 5. Commit, push, merge or publish only when asked. Work on a branch, one topic per pull request. The guide goes online only through the workflow `docs.yml`, started by hand.
-6. Changes that players notice also belong in `docs/` and `workshop/` (English and German).
+6. Changes that players notice also belong in `docs/` and `workshop/` (English and German, the changelog English only).
 
 ## Model
 - Metres, +Y forward, +X the truck's right, ground at Z 0, origin midway between first and last axle.
