@@ -1,0 +1,9 @@
+MatPBRBasic {
+ DisableInteriorProbes 0
+ DisablePriorityProbes 0
+ BCRMap "{E92C04B2866625C8}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Dials_BCR.edds"
+ EmissiveMap "{50B3FD0F1B56FE7A}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Dials_EM.edds"
+ Emissive 1 1 1 0
+ EmissiveLV 0.5
+ EmissiveAbsoluteLV 0
+}

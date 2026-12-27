@@ -1,0 +1,43 @@
+MetaFileClass {
+ Name "{FF362B0EC4D96E65}Assets/Vehicles/Wheeled/KAT1/Lights/KAT1_Light_Warn_High.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_Light_Warn_High.fbx"
+   MergeMeshes 0
+   ExportSceneHierarchy 1
+   MaterialAssigns {
+    MaterialAssignClass "{D0560387D23767E8}" {
+     SourceMaterial "Dials_Glow"
+     AssignedMaterial "{7A2A3671310643EF}Assets/Vehicles/Wheeled/KAT1/Data/Dials_Glow.emat"
+    }
+   }
+   MeshParams {
+    MeshParam KAT1_Light_Warn_High {
+    }
+   }
+   Common TXOCommonClass "{4CA6950E0EC1CF7E}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{5329AE83A060AA07}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{DA70B65B89F1F37F}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{B1319728555BA3BE}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{03D4B1EC633E298D}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}

@@ -1,13 +1,13 @@
-"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Truck7] [Gear] [Cab] [Dials]     (nothing named: all, one after the other)
+"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Gear] [Cab] [Dials] [Wreck]     (nothing named: all, one after the other)
 Paint: KAT1_Paint_Flecktarn_BCR, the traced camouflage for the first UV set (layout in camo_pattern.py), and KAT1_Paint_NMO, its fine grain.
-Dials: instruments and labels of the cab.
+Dials: instruments and labels of the cab, _EM what glows of them. Wreck: burnt metal.
 Truck, Gear, Cab: from the baked maps of bake_surface.py, second UV set: _BCR colour + roughness of the plain-colour parts, _NMO normals, metal, shading, _Metal_NMO only the metal, _MCR tint of painted parts (grey = no change),
 _MASK red = bare metal, blue = rubber, _VFX where dust and mud may lie."""
 import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True; import camo_pattern as CP
-Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Truck7', 'Gear', 'Cab', 'Dials']
+Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Truck7', 'Truck10', 'Gear', 'Cab', 'Dials', 'Wreck']
 fx = np.fft.fftfreq(T, 1 / T)[:, None]; fy = np.fft.rfftfreq(T, 1 / T)[None]; R = np.hypot(fx, fy)
 
 
@@ -82,6 +82,12 @@ def surface(s):
     print('SURFACE', s, 'worn %.3f dirt %.3f dust %.3f paint %.2f' % (worn.mean(), dirt.mean(), dust.mean(), paint.mean()))
 
 
+def wreck():
+    """burnt steel: grey, rust and soot"""
+    C = lambda *c: np.array(c, F)[None, None]; soot = step(noise(41, 1, 60, 1.2, False), -1.2, 1.6)[..., None]; rust = step(noise(42, 2, 200, 1.1, False), -.4, 2.6)[..., None]
+    a = C(66, 62, 59) * (1 + .05 * noise(12, 60, 500, .5, False))[..., None]; a = a + (C(96, 62, 44) - a) * rust; a = a + (C(20, 19, 19) - a) * soot * .9; save('Wreck_BCR', a / 255, .93 - .1 * rust[..., 0], size=T); print('WRECK')
+
+
 def dials():
     """drawn from scratch after the photos: speedometer, small gauges, warning lights, heater, labels, first-aid box, stop paddle"""
     M = 4096; im = Image.new('RGB', (M, M), (20, 21, 21)); d = ImageDraw.Draw(im); W, K, G = (228, 228, 220), (17, 17, 18), (120, 122, 112)
@@ -110,8 +116,14 @@ def dials():
             text(cx, cy + r * .32, label, 84)
     x, y, w, h = area('warn'); d.rectangle((x, y, x + w, y + h), fill=K); cw, chh = w / 8, h / 3; Y, B, GR, R_ = (118, 101, 24), (18, 27, 66), (17, 48, 30), (68, 13, 16)      # unlit
     rows = (('WANDLER', 'KIPPER', 'WINDE', 'FERN\nLICHT', 'BREMSE\nI', 'BATT.', 'ÖLDRUCK\nMOTOR', 'ÖLTEMP.\nGETR.'), ('NEBEN\nANTR.', 'SPERRE\nV', 'LAMPE', 'BLINK\nI', 'BREMSE\nII', '', 'ÖLTEMP.\nMOTOR', ''), ('KLEINE\nGÄNGE', 'SPERRE\nH', 'IR', 'BLINK\nII', 'HAND\nBREMSE', '', 'ZYL.KOPF\nTEMP.', 'LENK\nHYDR.'))
-    for j, row in enumerate(rows):
-        for i, t in enumerate(row): c = Y if i < 3 else (B if j == 0 else GR) if i == 3 else R_; d.rounded_rectangle((x + i * cw + 12, y + j * chh + 12, x + (i + 1) * cw - 12, y + (j + 1) * chh - 12), 10, fill=c); d.multiline_text((x + (i + .5) * cw, y + (j + .5) * chh), t, font=font(50), fill=(20, 17, 6) if i < 3 else (180, 172, 166), anchor='mm', align='center')
+    def lamps(d, Y, B, GR, R_, dark, light):
+        for j, row in enumerate(rows):
+            for i, t in enumerate(row): c = Y if i < 3 else (B if j == 0 else GR) if i == 3 else R_; d.rounded_rectangle((x + i * cw + 12, y + j * chh + 12, x + (i + 1) * cw - 12, y + (j + 1) * chh - 12), 10, fill=c); d.multiline_text((x + (i + .5) * cw, y + (j + .5) * chh), t, font=font(50), fill=dark if i < 3 else light, anchor='mm', align='center')
+    lamps(d, Y, B, GR, R_, (20, 17, 6), (180, 172, 166))
+    # what glows: marks of the four gauges, and the fields of the warning lamps as they look when lit
+    glow = Image.new('RGB', (M, M)); lamps(ImageDraw.Draw(glow), (255, 190, 40), (40, 90, 255), (40, 225, 90), (255, 34, 24), (30, 20, 0), (20, 0, 0))
+    for n in ('speed', 'air', 'oil', 'tank'): q = [int(v) for v in area(n)]; box = (q[0], q[1], q[0] + q[2], q[1] + q[3]); p = im.crop(box); glow.paste(p, box, p.convert('L').point(lambda v: 255 * (v > 45)))
+    glow.resize((2048, 2048), Image.LANCZOS).save(os.path.join(OUT, 'KAT1_Dials_EM.tif'), compression='tiff_lzw')
     x, y, w, h = area('heater'); d.rectangle((x, y, x + w, y + h), fill=G); d.rectangle((x + 16, y + 16, x + w - 16, y + h - 16), fill=(30, 40, 56)); text(x + w / 2, y + 95, 'HEIZUNG', 110, (205, 208, 204))
     for tx, ty, t in ((.20, .41, 'Ein'), (.70, .47, 'Temperatur'), (.62, .92, 'Sicherung')): text(x + w * tx, y + h * ty + 30, t, 62, (205, 208, 204))
     for i in range(7): d.line((x + 70, y + h * .52 + i * 58, x + w * (.44 if i % 3 else .48), y + h * .52 + i * 58), fill=(120, 126, 128), width=10)
@@ -124,4 +136,4 @@ def dials():
 
 
 os.makedirs(OUT, exist_ok=True)
-for t in TODO: paint() if t == 'Paint' else dials() if t == 'Dials' else surface(t)
+for t in TODO: paint() if t == 'Paint' else dials() if t == 'Dials' else wreck() if t == 'Wreck' else surface(t)

@@ -5,7 +5,7 @@ import bpy, bmesh, json, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import camo_pattern as CP
 OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
-TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; K = 'KAT1' if FIVE else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE
+TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; K = 'KAT1' if FIVE else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1      # steered axles
 O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY']
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'export'), exist_ok=True); bpy.context.view_layer.update()
 P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('P_')}
@@ -18,22 +18,33 @@ METAL = 'metal_1mm_BF7032579F3C450F'
 T = Matrix.Translation
 BONES = [('v_root', None, Matrix()), ('v_body', 'v_root', T((0, 0, 1))), ('v_door_l01', 'v_body', T(P['door_l'])), ('v_door_r01', 'v_body', T(P['door_r'])), ('v_steering_wheel', 'v_body', O['Steering_Rim'].matrix_world.copy()),
          ('v_tailgate', 'v_body', T(P['tailgate'])), ('v_step_l', 'v_tailgate', T(P['step_l'])), ('v_step_r', 'v_tailgate', T(P['step_r']))] + [('v_needle_' + n.lower(), 'v_body', O['Needle_' + n].matrix_world.copy()) for n in ('Speed', 'Oil', 'Tank')]
+HINGE = Vector((-.435, P['mount'].y + .435, 2.80)); BONES += [('v_hatch_lift', 'v_body', T(HINGE)), ('v_hatch', 'v_hatch_lift', T(HINGE))]      # the lid is lifted out of its ring and swivels a quarter turn to the left, where the ring of the MG3 has it too
 for i, y in enumerate(AXLES, 1):
     for s, side in ((-1, 'l'), (1, 'r')):
         n = f'{side}0{i}'; m = T((s * TX, y, RADIUS)); BONES.append(('v_suspension_' + n, 'v_body', m))
-        if i == 1: BONES.append(('v_rotator_' + n, 'v_suspension_' + n, m))      # steered
-        BONES.append(('v_wheel_' + n, ('v_rotator_' if i == 1 else 'v_suspension_') + n, m))
+        if i <= STEER: BONES.append(('v_rotator_' + n, 'v_suspension_' + n, m))      # steered
+        BONES.append(('v_wheel_' + n, ('v_rotator_' if i <= STEER else 'v_suspension_') + n, m))
 SIDE = {'L': 'v_door_l01', 'R': 'v_door_r01'}
 
 
 BEDF, BEDR = max(v.co.y for v in O['Board_Front'].data.vertices), min(v.co.y for v in O['Board_Rear'].data.vertices)
-def on5t(p): return p if FIVE or p[1] > BEDF else Vector((p[0], BEDF + (p[1] - BEDF) * 5.16 / (BEDF - BEDR), p[2]))      # the camouflage was traced on the 5 t: stretched along longer beds
+SEAM = min((o.data.vertices[0].co.y for o in SRC if o.name == 'Bed_Beam_L_Front'), default=0)      # 10 t: second post of the bed
+
+
+def on5t(c=None):
+    """-> where a point of the bed lies on the 5 t, whose camouflage was traced. c: centre of a camouflaged face, nothing: plain paint.
+    7 t: stretched by a tenth. 10 t: the first two boards as they are, the third is the second one mirrored at the post between them, the rear end is that of the 5 t. Real 10 t repeat black and brown on every board in much the same way"""
+    if FIVE or c and c[1] > BEDF: return lambda p: p
+    if c and TYPE == '10t': f = (lambda y: y - BEDR - 4.36) if c[1] < BEDR + .13 else (lambda y: 2 * SEAM - y) if c[1] < SEAM else (lambda y: y)
+    else: f = lambda y: y if y > BEDF else BEDF + (y - BEDF) * 5.16 / (BEDF - BEDR)
+    return lambda p: Vector((p[0], f(p[1]), p[2]))
 
 
 # surfaces: two sheets, both with painted parts (camouflage in the first UV set) and plain-colour parts, whose colour is baked into the sheet
-SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear', 'KAT1_Mount': 'Gear', 'KAT1_MG3': 'Gear', 'KAT1_Hatch': 'Gear'}
+SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear', 'KAT1_Mount': 'Gear', 'KAT1_MG3': 'Gear', 'KAT1_Hatch': 'Gear', 'KAT1_Mount_Wreck': 'Gear'}
 SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat', 'Gun_Black', 'Gun_Steel', 'Gun_Brass', 'Gun_Copper'); PAINT = 40
 if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas', 'Benches')}      # one sheet of its own; the inside of the cab stays on that of the 5 t
+SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
 GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)'); PLAIN = bpy.data.materials.new('Paint_Plain')
@@ -117,12 +128,12 @@ def lod(name, objs, inv, arm, k, col):
     dial = [tuple(q.uv) for q in me.uv_layers['dial'].data] if 'dial' in me.uv_layers else None
     while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     me.uv_layers.new(name='UVMap'); me.uv_layers.new(name='UV_Metres'); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
-    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] if name == K + '_Body' else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
+    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] if name in (K + '_Body', K + '_Wreck') else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
     for p in me.polygons:
         ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m, _, s = used[p.material_index]; s = s or SHEET[name]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
-        f = CP.place(CP.view(on5t(p.center), p.normal) if m == 'Paint_Green' and s.startswith('Truck') and name == K + '_Body' else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
+        camo = m == 'Paint_Green' and s.startswith('Truck') and name == K + '_Body'; q5 = on5t(p.center if camo else None); f = CP.place(CP.view(q5(p.center), p.normal) if camo else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
         new.append(final.index(m if m == 'Glass' or PICTURE.match(m) else ('Paint_' if paint else 'Parts_') + s))
-        for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if PICTURE.match(m) else f(on5t(c)); w[l].uv = w[l].uv if PICTURE.match(m) else (c[i], c[j])
+        for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if PICTURE.match(m) else f(q5(c)); w[l].uv = w[l].uv if PICTURE.match(m) else (c[i], c[j])
     me.materials.clear()
     for q in final: me.materials.append(bpy.data.materials.get(q) or bpy.data.materials.new(q))
     me.polygons.foreach_set('material_index', new)
@@ -186,7 +197,7 @@ def save(col, folder=''):
         elif o.name.startswith('BOXVOL_'): pass
         elif re.match(r'(UCX|UTM)_', o.name): m['colliders'][o.name] = {'usage': o['usage'], 'materials': [s.material.name for s in o.material_slots]}
         else: m['meshes'][o.name] = len(o.data.polygons); m['materials'] = sorted(set(m['materials']) | {s.material.name for s in o.material_slots})
-    low = [o.name for o in col.all_objects if o.name.startswith('UCX_') and o.get('usage') == 'Vehicle' and min((o.matrix_world @ v.co).z for v in o.data.vertices) < .8]
+    low = [o.name for o in col.all_objects if o.name.startswith('UCX_') and o.get('usage') == 'Vehicle' and min((o.matrix_world @ v.co).z for v in o.data.vertices) < .8 and 'Wreck' not in col.name]
     if low: raise SystemExit(f'colliders too close to the ground: {low}')
     print('FBX', col.name, round(os.path.getsize(f) / 1e6, 2), 'MB', len(m['colliders']), 'colliders')
 
@@ -219,9 +230,10 @@ if FIVE:
     for k in range(LEVELS): lod('KAT1_Wheel', by['Wheel'], inv, None, k, C)
     for n, u in (('VC', 'VehicleComplex'), ('FG', 'FireGeo')): collider(f'UCX_{n}_Wheel', hull(raw(['Tyre_R1', 'Tread_R1'], inv)), C, None, None, u, 'rubber_tire_4mm_min_C2BF4F9689827271')
     save(C)
-C = coll(K + '_Canvas')
-for k in range(LEVELS): lod(K + '_Canvas', by['Canvas'], Matrix(), None, k, C)
-save(C)
+if by['Canvas']:
+    C = coll(K + '_Canvas')
+    for k in range(LEVELS): lod(K + '_Canvas', by['Canvas'], Matrix(), None, k, C)
+    save(C)
 # benches with their seats; people on them look inwards
 C = coll(K + '_Benches')
 for k in range(LEVELS): lod(K + '_Benches', by['Benches'], Matrix(), None, k, C)
@@ -248,10 +260,10 @@ if FIVE:
     for k in range(LEVELS): lod('KAT1_MG3', by['MG3'], inv, A, k, C)
     for n, p in (('mount_bore', P['gun']), ('mount_muzzle', P['muzzle'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'w_turret_vertical')
     collider('UCX_FG_MG3', hull(raw(['MG3_Receiver', 'MG3_Stock', 'MG3_Barrel'], inv)), C, A, 'w_turret_vertical', 'FireGeo'); save(C)
-    C = coll('KAT1_Hatch'); inv = T(-P['mount'])
+    C = coll('KAT1_Hatch'); inv = T(-HINGE)
     for k in range(LEVELS): lod('KAT1_Hatch', by['Hatch'], inv, None, k, C)
     collider('UCX_FG_Hatch', hull(raw(['Hatch_Lid'], inv)), C, None, None, 'FireGeo'); save(C)
-MAN['lift'] = {'KAT1_Mount': P['mount'].z, 'KAT1_Hatch': P['mount'].z, 'KAT1_MG3': P['jaw'].z}      # height above the ground, for the dust
+MAN['lift'] = {'KAT1_Mount': P['mount'].z, 'KAT1_Hatch': HINGE.z, 'KAT1_MG3': P['jaw'].z}      # height above the ground, for the dust
 if not FIVE: MAN['lift'] = {}
 # lamps: a thin shell over each lens that glows, with hit box and repair point as the game's lamp prefab needs them
 for side in 'LR':
@@ -260,6 +272,61 @@ for side in 'LR':
         for v in q.verts: v.co += v.normal * .0015
         bmesh.ops.triangulate(q, faces=q.faces); me = bpy.data.meshes.new(name); q.to_mesh(me); q.free(); me.materials.append(O[src + side].data.materials[0]); me.uv_layers.new(name='UV_Metres'); C.objects.link(O.new(name + '_LOD0', me))
         r = bb(src + side); cube('UCX_FG_Light', *r, C, None, None, 'FireGeo', 'glass_4mm_979682359EDD197C'); centre = [(a + b) / 2 for a, b in r]; empty('interaction_point', centre); save(C, 'Lights'); MAN[name]['centre'] = [round(v, 3) for v in centre]
+
+
+def shell(name, parts, gap=.0008):
+    """thin glowing copy just in front of the unlit parts: (mesh, material), no hit box"""
+    C = coll(name); q = bmesh.new(); me = bpy.data.meshes.new(name)
+    for i, (p, m) in enumerate(parts):
+        n0 = len(q.faces); q.from_mesh(p); q.faces.ensure_lookup_table(); me.materials.append(bpy.data.materials.get(m) or bpy.data.materials.new(m))
+        for g in q.faces[n0:]: g.material_index = i
+    q.normal_update()
+    for v in q.verts: v.co += v.normal * gap
+    bmesh.ops.triangulate(q, faces=q.faces); q.to_mesh(me); q.free()
+    if not me.uv_layers: me.uv_layers.new(name='UV_Metres')
+    C.objects.link(O.new(name + '_LOD0', me)); save(C, 'Lights')
+
+
+def moved(n): me = O[n].data.copy(); me.transform(O[n].matrix_world); return me
+
+
+# blackout lights at the rear: white cross and two small red lamps; 8312 to 8317 show none at the front
+shell(K + '_Light_Convoy', [(moved('Convoy_Cross'), 'Glow_Cross'), (moved('Convoy_Lens_L'), 'Glow_Convoy'), (moved('Convoy_Lens_R'), 'Glow_Convoy')], .004); r_ = [bb('Convoy_Cross')[i] for i in range(3)]; MAN[K + '_Light_Convoy']['centre'] = [round((a + b) / 2, 3) for a, b in r_]
+if FIVE:
+    shell('KAT1_Light_Dials', [(moved('In_Dial_' + n), 'Dials_Glow') for n in ('Speed', 'Air', 'Oil', 'Tank')])
+    # warning lamps: one field each of the picture 'warn', 8 across and 3 down
+    q = moved('In_Warn'); uv = [Vector(d.uv) for d in q.uv_layers['dial'].data]; co = [q.vertices[l.vertex_index].co.copy() for l in q.loops]; lo = [min(p[i] for p in uv) for i in (0, 1)]; hi = [max(p[i] for p in uv) for i in (0, 1)]
+    corner = lambda u, v: co[min(range(len(uv)), key=lambda i: (uv[i] - Vector((u, v))).length)]; a, eu_, ev = corner(*lo), corner(hi[0], lo[1]) - corner(*lo), corner(lo[0], hi[1]) - corner(*lo)
+    for n, i, j in (('High', 3, 0), ('Blink', 3, 1), ('Handbrake', 4, 2), ('Battery', 5, 0), ('Oil', 6, 0), ('Heat', 6, 2)):
+        s = [((i + x) / 8, 1 - (j + y) / 3) for x, y in ((.05, .95), (.95, .95), (.95, .05), (.05, .05))]; me = bpy.data.meshes.new('w'); me.from_pydata([tuple(a + eu_ * x + ev * y) for x, y in s], [], [(0, 1, 2, 3)]); u = me.uv_layers.new(name='dial').data
+        for k, (x, y) in enumerate(s): u[k].uv = (lo[0] + (hi[0] - lo[0]) * x, lo[1] + (hi[1] - lo[1]) * y)
+        shell('KAT1_Light_Warn_' + n, [(me, 'Dials_Glow')])
+# burnt-out wrecks: no glass, tyres, wood, canvas or small parts; on the rims, a little lopsided, driver's door open. The gun on its ring is a second one, which replaces the ring
+GONE = re.compile(r'Tyre|Tread|Glass|Mirror|Windscreen|Wiper|Seal$|Seal_|^Mark_|^Plate_|^Marker|^Indicator|^Headlight_[LR]|^Lamp_|^Rear_(Light|Turn|Reflector)|^Reflector|^Convoy|^Needle|^Gate_Reflector|^In_(?!Console|Bench|Wall|Hatch|Column|Roof)|Mudflap|^Can_|^Chock|^Bed_Planks|^Bench|^Canvas|^MG3_|^Mount_|^Fire_|Label|Bolts|Nuts|^Exhaust_Mouth|^Bumper_Rubber')
+rim = (bb('Rim_R1')[2][1] - bb('Rim_R1')[2][0]) / 2; DN = T((0, 0, rim - RADIUS)) @ Matrix.Rotation(math.radians(1.2), 4, 'Y'); WRECK = bpy.data.materials.new('Wreck_Burnt')
+turn = T(P['door_l']) @ Matrix.Rotation(math.radians(-48), 4, 'Z') @ T(-P['door_l'])
+for o in SRC:
+    if bone(o) == 'v_door_l01': o.matrix_world = turn @ o.matrix_world
+bpy.context.view_layer.update()
+
+
+def wreck(name, objs, inv):
+    C = coll(name)
+    for k in range(LEVELS):
+        lod(name, objs, inv, None, k, C); me = O[f'{name}_LOD{k}'].data; me.materials.clear(); me.materials.append(WRECK); me.polygons.foreach_set('material_index', [0] * len(me.polygons)); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
+        for p in me.polygons:
+            i, j = ((1, 2), (0, 2), (0, 1))[max(range(3), key=lambda q: abs(p.normal[q]))]
+            for l in p.loop_indices: c = me.vertices[me.loops[l].vertex_index].co; u[l].uv = w[l].uv = (c[i] / 2, c[j] / 2)
+    return C
+
+
+C = wreck(K + '_Wreck', [o for o in SRC if not GONE.search(o.name) and Vector(o.dimensions).length > .12], DN); d = rim - RADIUS
+collider('UCX_Cab_Upper', hull(raw(['Cab'], DN), (-9, 9), (1.55 + d, 9)), C, None, None, 'Vehicle'); cube('UCX_Cab_Lower', *bb('Cab')[:2], (.65, 1.6 + d), C, None, None, 'Vehicle')
+for n, (x, y, z) in PARTS.items(): cube('UCX_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'Vehicle'); cube('UCX_FG_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'FireGeo')
+for i, y in enumerate(AXLES, 1): cube(f'UCX_Axle_{i}', (-TX - .15, TX + .15), (y - rim * .8, y + rim * .8), (0, 2 * rim), C, None, None, 'Vehicle')
+collider('UTM_FG_Cab', tri(raw(['Cab'], DN)), C, None, None, 'FireGeo'); save(C)
+# places are those on the truck: the wreck has no mount_slot, so the game puts the ring to the origin of the truck
+if FIVE: C = wreck('KAT1_Mount_Wreck', [o for o in by['Mount'] + by['MG3'] if Vector(o.dimensions).length > .05], DN); collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], DN)), C, None, None, 'FireGeo'); save(C)
 MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', f'kat1_export{TAIL}.blend'))
 json.dump(MAN, open(os.path.join(HERE, 'export', f'manifest{TAIL}.json'), 'w'), indent=1)

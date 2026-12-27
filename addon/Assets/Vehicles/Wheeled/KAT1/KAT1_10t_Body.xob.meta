@@ -1,0 +1,420 @@
+MetaFileClass {
+ Name "{CBEE83C2494B534F}Assets/Vehicles/Wheeled/KAT1/KAT1_10t_Body.xob"
+ Configurations {
+  FBXResourceClass PC {
+   SourceFile "KAT1_10t_Body.fbx"
+   MergeMeshes 0
+   ExportSkinning 1
+   MaterialAssigns {
+    MaterialAssignClass "{2B1A954811A5E775}" {
+     SourceMaterial "Dials"
+     AssignedMaterial "{9EA9671C5E0EBD0A}Assets/Vehicles/Wheeled/KAT1/Data/Dials.emat"
+    }
+    MaterialAssignClass "{9682E1E8690CF0CA}" {
+     SourceMaterial "Glass"
+     AssignedMaterial "{A78C811D19268C14}Assets/Vehicles/Wheeled/KAT1/Data/Glass.emat"
+    }
+    MaterialAssignClass "{DB4C23455AC7EBFA}" {
+     SourceMaterial "Number_Plate"
+     AssignedMaterial "{D2213A8B72F5CA9E}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate.emat"
+    }
+    MaterialAssignClass "{C7A8DCB4D66D31F0}" {
+     SourceMaterial "Paint_Cab"
+     AssignedMaterial "{478767A117AFA711}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Cab.emat"
+    }
+    MaterialAssignClass "{D1BA6C9247D73F6E}" {
+     SourceMaterial "Paint_Truck10"
+     AssignedMaterial "{806FB64A0E3B743C}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Truck10.emat"
+    }
+    MaterialAssignClass "{E2B861B992719DC3}" {
+     SourceMaterial "Parts_Cab"
+     AssignedMaterial "{BB61268A930F1D66}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Cab.emat"
+    }
+    MaterialAssignClass "{35A79CB7497B3568}" {
+     SourceMaterial "Parts_Truck10"
+     AssignedMaterial "{EBD40B908140C7CE}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck10.emat"
+    }
+    MaterialAssignClass "{4C7FD94C3839614C}" {
+     SourceMaterial "Plate_Digit1"
+     AssignedMaterial "{E3C329AB1298959F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_2_Dark.emat"
+    }
+    MaterialAssignClass "{0A064E49EFD17459}" {
+     SourceMaterial "Plate_Digit2"
+     AssignedMaterial "{7E11B8E51C6ECBFA}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_0_Dark.emat"
+    }
+    MaterialAssignClass "{BCFA8CC8A099A92D}" {
+     SourceMaterial "Plate_Digit3"
+     AssignedMaterial "{50F21B81A5FE30D5}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_1_Dark.emat"
+    }
+    MaterialAssignClass "{0386976C32A3B52E}" {
+     SourceMaterial "Plate_Digit4"
+     AssignedMaterial "{932577AFE7ABC12F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_9_Dark.emat"
+    }
+    MaterialAssignClass "{CED3839494CC3F0F}" {
+     SourceMaterial "Plate_Digit5"
+     AssignedMaterial "{6A1BF76C908442A4}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_5_Dark.emat"
+    }
+    MaterialAssignClass "{D4383960074D9761}" {
+     SourceMaterial "Plate_Digit6"
+     AssignedMaterial "{6A1BF76C908442A4}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_5_Dark.emat"
+    }
+    MaterialAssignClass "{8A3C26C3A835EE01}" {
+     SourceMaterial "Sign_Echelon"
+     AssignedMaterial "{8F574FF908482648}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Echelon_Company.emat"
+    }
+    MaterialAssignClass "{93CABA5CF64220C8}" {
+     SourceMaterial "Sign_Left1"
+     AssignedMaterial "{C586EE532A05E550}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_Blank.emat"
+    }
+    MaterialAssignClass "{09B30B72ACCA3F10}" {
+     SourceMaterial "Sign_Left2"
+     AssignedMaterial "{36C3B5EA6242FBF3}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_2.emat"
+    }
+    MaterialAssignClass "{97876A6769E0CC74}" {
+     SourceMaterial "Sign_Right1"
+     AssignedMaterial "{B3ABD19D9D3020B5}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_7.emat"
+    }
+    MaterialAssignClass "{B30FDAC24E5748D9}" {
+     SourceMaterial "Sign_Right2"
+     AssignedMaterial "{C586EE532A05E550}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_Blank.emat"
+    }
+    MaterialAssignClass "{6A23A3060D6EBC72}" {
+     SourceMaterial "Sign_Right3"
+     AssignedMaterial "{C586EE532A05E550}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_Blank.emat"
+    }
+    MaterialAssignClass "{EBD8FD79304B650F}" {
+     SourceMaterial "Sign_Symbol"
+     AssignedMaterial "{BA2E6D76B0E7B5DD}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Transport.emat"
+    }
+    MaterialAssignClass "{6B36049E011FCE0E}" {
+     SourceMaterial "DefaultGeneratedMaterial"
+     AssignedMaterial "{64C595986A6DFDCE}system/materials/meshObjectDefault.emat"
+    }
+   }
+   VolumeParams {
+    VolumeParam BOXVOL_Cabin {
+     Lerp 0
+     Ev 0
+     FarEvBias 0
+    }
+   }
+   MeshParams {
+    MeshParam KAT1_10t_Body {
+    }
+   }
+   GeometryParams {
+    GeometryParam UCX_Bed_Floor {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bed_Front {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bed_Left {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bed_Rear {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bed_Right {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Bumper {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Cab_Front {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Cab_Rear {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Cab_Upper {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Battery {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{5D38201F93B9DE65}Common/Materials/Game/VehicleParts/vehicle_battery.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Floor {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Front {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Left {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Rear {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bed_Right {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Bumper {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Door_L {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Door_R {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Engine {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{0B9EB7B9C8DCC6A5}Common/Materials/Game/VehicleParts/engine.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Frame {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_FuelTank {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{2E934203697527B6}Common/Materials/Game/VehicleParts/fuel_tank.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Gearbox {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{427C6C77966E41CB}Common/Materials/Game/VehicleParts/differential.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Storage_L {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_FG_Storage_R {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Frame {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_l01 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_l02 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_l03 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_l04 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_r01 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_r02 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_r03 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_MT_wheel_r04 {
+     LayerPreset "MineTrigger"
+     SurfaceProperties {
+      "{8F1BCCA995D7FA4B}Common/Materials/Game/rubber_tire.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Storage_L {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Storage_R {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UTM_FG_Cab {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+   }
+   Common TXOCommonClass "{95FB8899C061DC26}" : "{0877E7C4BB2B2C9A}Configs/System/ResourceTypes/PC/MeshObjectCommon.conf" {
+   }
+   ApplicationVendor "Blender Foundation"
+   ApplicationName "Blender (stable FBX IO)"
+   ApplicationVersion "5.3.1"
+  }
+  FBXResourceClass XBOX_ONE : PC {
+   Common TXOCommonClass "{E1D59D8F20A41C5C}" : "{9D5B6207F7628CE2}Configs/System/ResourceTypes/XBOX_ONE/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass XBOX_SERIES : PC {
+   Common TXOCommonClass "{AF1E754A9FD0147C}" : "{DD9F02115C764647}Configs/System/ResourceTypes/XBOX_SERIES/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS4 : PC {
+   Common TXOCommonClass "{D7F1D2D40BF0C1AF}" : "{53EC476BC921D99A}Configs/System/ResourceTypes/PS4/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass HEADLESS : PC {
+   Common TXOCommonClass "{8390AD8CB2453DB7}" : "{3A5B3356978039E8}Configs/System/ResourceTypes/HEADLESS/MeshObjectCommon.conf" {
+   }
+  }
+  FBXResourceClass PS5 : PC {
+  }
+ }
+}
