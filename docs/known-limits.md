@@ -5,7 +5,7 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 ## Not tested
 
 - Several real players at the same time, and players with a slow connection
-- Side boards, gun, lights and refuelling on a server
+- Gun and lights on a server
 - Conflict and other game modes than the Game Master
 - Consoles (Xbox, PlayStation)
 - Saved games
@@ -32,12 +32,14 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 - The canvas flap opens and closes at once, without a movement. People climb through it when it is closed.
 - The command post has no awning, and its two units at the front end of the cabin are only for show.
 - The convoy flag always blows towards the rear of the truck, whatever the wind. Through an open door the cloth may show.
-- The side boards open only on trucks without canvas, because the canvas is tied to them.
+- The side boards open only while the canvas is down, because the canvas is tied to them.
+- The canvas goes up and down at once after the ten seconds, without a movement.
 - The winch cable is a straight line. It does not bend around trees or corners.
 - The trailer is pulled to the coupling by itself when you couple it. Its drawbar does not bend.
 - Truck and trailer do not collide with each other. Instead the trailer stops turning at 50 degrees.
 - Mines leave the trailer without being seen on the chute, and the cages in the truck stay full to look at.
 - A buried mine keeps its top just above the ground, or no wheel would touch it.
+- The 7 t tanker with one tank is our own version, no photo shows it.
 - The hoses of the tanker stay on their reels. Refuelling works as with the game's tankers.
 
 ## Estimated values

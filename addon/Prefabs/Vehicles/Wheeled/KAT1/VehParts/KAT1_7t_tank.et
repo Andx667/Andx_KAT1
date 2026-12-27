@@ -1,0 +1,85 @@
+GenericEntity : "{6B0F3D4B5193FD07}Prefabs/Vehicles/Core/Vehicle_Fuel_Tank_Base.et" {
+ ID "E67DCBDB06A884BD"
+ components {
+  MeshObject "{4B42E716914465B9}" {
+   Object "{BE6DCAF75980D51B}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Tank.xob"
+  }
+  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+   m_sWreckModel "{4D9A340BE00CA46F}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Tank_Wreck.xob"
+  }
+  SCR_DamageManagerComponent "{3EBB276D48AFFF41}" {
+   "Additional hit zones" {
+    SCR_FuelHitZone FuelCargo {
+     AreaOverride 5
+     m_SecondaryExplosionPoint PointInfo "{E204313FB43A4408}" {
+      PivotID "COM_FuelTank"
+     }
+    }
+   }
+  }
+  SCR_FuelManagerComponent "{5624AEE53C44BEBA}" {
+   FuelNodes {
+    SCR_FuelNode "{5624AEE534FA6946}" {
+     MaxFuel 2300
+     FuelCapPosition EntitySlotInfo "{A99BFA11F6AFF25A}" {
+      PivotID "fuel_cap"
+     }
+     m_fInitialFuelTankState 460
+    }
+   }
+  }
+  SCR_FuelSupportStationComponent "{5E1CF6319D27700F}" {
+   m_fRange 9
+   m_vOffset 0 0 -3.86
+  }
+  ActionsManagerComponent "{5104C985875F00FA}" {
+   ActionContexts {
+    UserActionContext "{445DDB8DBAF5801E}" {
+     UIInfo SCR_ActionContextUIInfo "{588BF5FC0B756EBA}" : "{7CD00B230573CAC6}Prefabs/Vehicles/Core/Configs/Actions/ActionUIInfo/SCR_ActionContextUIInfo.conf" {
+     }
+     ContextName "supportStation_fuel"
+     Position PointInfo "{A9D9ADE96387F03E}" {
+      Offset 0.0 2.000 -5.010
+      Angles 0 -180 0
+     }
+     Radius 0.6
+    }
+   }
+   additionalActions {
+    SCR_CheckFuelAction "{5B2CA5DC42BE3EB2}" {
+     ParentContextList {
+      "supportStation_fuel"
+     }
+     m_sActionSoundEffectEventName "SOUND_VEHICLE_CHECK_FUEL"
+     m_sActionSoundEffectFile "{9DD9C6279F4489B4}Sounds/SupportStations/SupportStations_Vehicles.acp"
+    }
+   }
+  }
+ }
+ {
+  GenericEntity {
+   ID "12B2449812050AFB"
+   components {
+    SCR_EditableEntityVehicleCompartmentVisibilityChildComponent "{9DE747FC8570CBF5}" {
+     m_State 96
+    }
+    SCR_EditableEntityVisibilityChildComponent "{F76B719D162308D7}" {
+     Enabled 0
+     m_State 96
+    }
+    SCR_SupportStationAreaMeshComponent "{413F8A82D8C754CD}" {
+     m_vResolution 48
+     m_bStretchMaterial 1
+     m_Material "{0A8FAD171DB3DC49}Assets/Editor/VirtualArea/VirtualArea_01_Focused.emat"
+     m_bHideInWorkbench 1
+     m_fRadius 9
+    }
+    RplComponent "{4A6D10F75C6B0298}" {
+    }
+    Hierarchy "{3C946AD1FC00F8F6}" {
+    }
+   }
+   coords 0 0 -3.86
+  }
+ }
+}

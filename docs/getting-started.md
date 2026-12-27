@@ -20,7 +20,7 @@ The trucks need the **Bundeswehr Mod** (about 4 GB). The Workshop offers to down
 | Canvas | (canvas) | (canvas) | none, as on the real truck |
 | MG3 on the roof | (MG3), (canvas, MG3) | (MG3), (canvas, MG3) | (MG3), (troops, MG3) |
 | Empty flatbed | no | no | plain version and (MG3) |
-| Fuel tanker | no | no | (tanker), (tanker, MG3) |
+| Fuel tanker | no | (tanker), (tanker, MG3) | (tanker), (tanker, MG3) |
 | Load of mines | no | (canvas, mines) | no |
 | Radio cabin | no | (command post) | no |
 
@@ -70,7 +70,8 @@ All special functions work like doors: look at the part and use the action that 
 | Cab doors | Get in, get out, open and close |
 | Rear corners of the bed | Open and close the tailgate |
 | Rear edge of the canvas | Close the [flap](bed.md#canvas), roll it up |
-| Side boards | Open and close each one (versions without canvas) |
+| Right rear corner of the bed | Put up the [canvas](bed.md#canvas), take it down (5 t and 7 t) |
+| Side boards | Open and close each one (while the canvas is down) |
 | Front and rear, right side | Take the [winch](winch.md) hook |
 | Pump at the rear of the tanker | [Refuel](tanker.md) vehicles and canisters |
 | Rear of the command post | [Set it up](command-post.md), pack it up, open the cabin door |

@@ -1543,18 +1543,18 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
 
 
 # ---------------------------------------------------------------- versions
-def tank_unit():
-    """tank and pump of the 10 t tanker: two tanks of 2300 l. Refuelling, gauge and hit zone are those of the game's tankers"""
-    points = MAN["KAT1_10t_Tank"]["points"]; at = lambda n, y=0: f"{points[n][0]} {points[n][2]:.3f} {points[n][1] + y:.3f}"; info = lambda k: f'''UIInfo SCR_ActionContextUIInfo {I("ctxinfo" + k)} : "{{7CD00B230573CAC6}}{CORE}Configs/Actions/ActionUIInfo/SCR_ActionContextUIInfo.conf" {{
+def tank_unit(key, litres):
+    """tank and pump of a tanker: one tank of 2300 l on the 7 t, two on the 10 t. Refuelling, gauge and hit zone are those of the game's tankers"""
+    points = MAN[f"KAT1_{key}_Tank"]["points"]; at = lambda n, y=0: f"{points[n][0]} {points[n][2]:.3f} {points[n][1] + y:.3f}"; info = lambda k: f'''UIInfo SCR_ActionContextUIInfo {I("ctxinfo" + k)} : "{{7CD00B230573CAC6}}{CORE}Configs/Actions/ActionUIInfo/SCR_ActionContextUIInfo.conf" {{
      }}'''
     middle = round(points["pump"][1] + 1, 2)
-    return prefab("KAT1_10t_tank", "VehParts", f'''GenericEntity : "{{6B0F3D4B5193FD07}}{CORE}Vehicle_Fuel_Tank_Base.et" {{
+    return prefab(f"KAT1_{key}_tank", "VehParts", f'''GenericEntity : "{{6B0F3D4B5193FD07}}{CORE}Vehicle_Fuel_Tank_Base.et" {{
  ID "@ID@"
  components {{
   MeshObject "{{4B42E716914465B9}}" {{
-   Object {ref(XOB["10t_Tank"])}
+   Object {ref(XOB[key + "_Tank"])}
   }}
-{part(XOB["10t_Tank_Wreck"])}  SCR_DamageManagerComponent "{{3EBB276D48AFFF41}}" {{
+{part(XOB[key + "_Tank_Wreck"])}  SCR_DamageManagerComponent "{{3EBB276D48AFFF41}}" {{
    "Additional hit zones" {{
     SCR_FuelHitZone FuelCargo {{
      AreaOverride 5
@@ -1567,11 +1567,11 @@ def tank_unit():
   SCR_FuelManagerComponent "{{5624AEE53C44BEBA}}" {{
    FuelNodes {{
     SCR_FuelNode "{{5624AEE534FA6946}}" {{
-     MaxFuel 4600
+     MaxFuel {litres}
      FuelCapPosition EntitySlotInfo {I("tankcap")} {{
       PivotID "fuel_cap"
      }}
-     m_fInitialFuelTankState 920
+     m_fInitialFuelTankState {litres // 5}
     }}
    }}
   }}
@@ -1631,7 +1631,7 @@ def tank_unit():
 }}''')
 
 
-TANK_UNIT = tank_unit()
+TANK_UNIT = {"KAT1_7t": tank_unit("7t", 2300), "KAT1_10t": tank_unit("10t", 4600)}
 
 
 def shelter_unit():
@@ -1703,11 +1703,11 @@ CABIN_DOOR, ANTENNAS, LADDER = (prefab("KAT1_Shelter_" + n.lower(), "VehParts", 
 
 def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
-    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["MG3"] * gun; empty = len(truck.axles) == 4 and not troops or mines; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
+    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["MG3"] * gun; bed = len(truck.axles) < 4 and not tanker and not command; empty = len(truck.axles) == 4 and not troops or mines or tanker; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
-    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT)] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT.get(truck.key))] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
  PivotID "v_root"
  Offset {game(SH.get(p, (0, 0, 0)))}
  Prefab {ref(f)}
@@ -1721,8 +1721,8 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  Prefab {ref(MINE_LOAD)}
 }}''']
     places, acts = [context("load", "v_body", f"0 0.62 {truck.body['bones']['v_tailgate'][1]}", 1.1, "0 180 0")] * empty, [storage("load")] * empty      # with benches that action is part of them
-    for b in [] if canvas else [b for b in truck.body["bones"] if b in BOARD_PROC]:      # the canvas is lashed to the boards
-        places.append(context(b[2:], b, "0 0.25 0", 0.55)); acts.append(f'''Andx_KAT1SignalAction {I("act" + b)} {{
+    for b in [] if mines else [b for b in truck.body["bones"] if b in BOARD_PROC]:      # only while the canvas is down, it is lashed to the boards
+        places.append(context(b[2:], b, "0 0.25 0", 0.55)); acts.append(f'''Andx_KAT1BoardAction {I("act" + b)} {{
  ParentContextList {{
   "{b[2:]}"
  }}
@@ -1730,7 +1730,14 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  m_sTextOn "Open side board"
  m_sTextOff "Close side board"
 }}''')
-    if canvas:
+    if bed and not mines:
+        places.append(context("canvas", "v_root", f"0.9 2.3 {truck.body['bones']['v_tailgate'][1] - 0.02:.2f}", 0.5)); acts.append(f'''Andx_KAT1CanvasFitAction {I("actcanvas")} {{
+ ParentContextList {{
+  "canvas"
+ }}
+ Duration 10
+}}''')
+    if bed:
         places.append(context("flap", "v_root", f"0 2.55 {truck.body['bones']['v_tailgate'][1] - 0.02:.2f}", 0.6)); acts.append(f'''Andx_KAT1CanvasFlapAction {I("actflap")} {{
  ParentContextList {{
   "flap"
@@ -1747,12 +1754,15 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  Duration {t}
 }}''')
     cloth = f'''  Andx_KAT1CanvasComponent {I("canvasscript")} {{
-   m_sCamouflage {ref(CLOTHS["Canvas_Camo"])}
+{"" if canvas else f"""   m_bFitted 0
+   m_sClothPart {ref(CANVAS if truck.key == "KAT1" else CANVAS7)}
+   m_sFlapPart {ref(FLAP if truck.key == "KAT1" else FLAP7)}
+"""}{"   m_bRemovable 0" + nl if mines else ""}   m_sCamouflage {ref(CLOTHS["Canvas_Camo"])}
    m_sCloth {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Canvas"])}
    m_sClosed {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Flap"])}
    m_sOpen {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Flap_Up"])}
   }}
-''' if canvas else ""
+''' if bed else ""
     load = f'''  ActionsManagerComponent "{{C97BE5489221AE18}}" {{
    ActionContexts {{
 {indent(nl.join(places), 4)}
@@ -1782,9 +1792,9 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
      }}
     }}''' if command else "")
     heavy = f'''  RigidBody "{{51DAA09FECF52BBF}}" {{
-   Mass {truck.mass + 3000}
+   Mass {truck.mass + (1600 if tanker and len(truck.axles) == 3 else 3000)}
   }}
-''' if tanker or command else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
+''' if tanker or command else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel, on the 7 t 0.7 t and 1100 l; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
     fuel_icon = f'''
     Description "#AR-EditableEntity_SupportStationSystem_Fuel_Description"
     Icon "{{23EE5CFFB9D43382}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Fuel.edds"
@@ -1839,7 +1849,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 }}''')
 
 
-VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True)) + ((True, False, False, False, True), (False,) * 5 + (True,)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
+VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True)) + ((True, False, False, False, True), (False,) * 5 + (True,), (False, False, False, True), (False, True, False, True)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
 
 # ---------------------------------------------------------------- Game Master: it only offers what its edit mode lists, so our list is added to the game's prefab (same path and ID = change)
 REG = "Configs/Editor/PlaceableEntities/KAT1_Vehicles.conf"
@@ -1892,6 +1902,14 @@ write(LIST, f'''SCR_EditorAttributeList {{
    m_UIInfo SCR_EditorAttributeUIInfo {I("gmcanvasinfo")} {{
     Name "Camouflaged canvas"
     Description "Flecktarn instead of plain olive on the canvas of this KAT1."
+   }}
+   m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
+   m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"
+  }}
+  Andx_KAT1CanvasFittedEditorAttribute {I("gmfitted")} {{
+   m_UIInfo SCR_EditorAttributeUIInfo {I("gmfittedinfo")} {{
+    Name "Canvas up"
+    Description "Puts the canvas up or takes it down. Open side boards close when it goes up."
    }}
    m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
    m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"

@@ -60,7 +60,7 @@ class Andx_KAT1FlagComponentSerializer : ScriptedComponentSerializer
 	}
 }
 
-//! Saved games: colour of the canvas, rear flap
+//! Saved games: canvas up or down, its colour, rear flap
 class Andx_KAT1CanvasComponentSerializer : ScriptedComponentSerializer
 {
 	//------------------------------------------------------------------------------------------------
@@ -75,9 +75,11 @@ class Andx_KAT1CanvasComponentSerializer : ScriptedComponentSerializer
 		Andx_KAT1CanvasComponent canvas = Andx_KAT1CanvasComponent.Cast(component);
 		bool camouflage = canvas.IsCamouflaged();
 		bool closed = canvas.IsFlapClosed();
-		context.WriteValue("version", 1);
+		bool fitted = canvas.IsFitted();
+		context.WriteValue("version", 2);
 		context.WriteValue("camouflage", camouflage);
 		context.WriteValue("flapClosed", closed);
+		context.WriteValue("fitted", fitted);
 		return ESerializeResult.OK;
 	}
 
@@ -89,6 +91,10 @@ class Andx_KAT1CanvasComponentSerializer : ScriptedComponentSerializer
 		bool camouflage, closed;
 		if (context.ReadValue("camouflage", camouflage) && context.ReadValue("flapClosed", closed))
 			Andx_KAT1CanvasComponent.Cast(component).Set(camouflage, closed);
+
+		bool fitted;
+		if (version > 1 && context.ReadValue("fitted", fitted))
+			Andx_KAT1CanvasComponent.Cast(component).SetFitted(fitted);
 
 		return true;
 	}

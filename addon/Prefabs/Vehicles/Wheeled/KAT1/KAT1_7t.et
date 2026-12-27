@@ -98,9 +98,27 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      Radius 0.55
      Omnidirectional 1
     }
+    UserActionContext "{0BF8BF96943EDC3C}" {
+     ContextName "canvas"
+     Position PointInfo "{B13FA24AC59C4DD2}" {
+      PivotID "v_root"
+      Offset 0.9 2.3 -4.98
+     }
+     Radius 0.5
+     Omnidirectional 1
+    }
+    UserActionContext "{979083CD5FEA84A5}" {
+     ContextName "flap"
+     Position PointInfo "{753E55B509EC2774}" {
+      PivotID "v_root"
+      Offset 0 2.55 -4.98
+     }
+     Radius 0.6
+     Omnidirectional 1
+    }
    }
    additionalActions {
-    Andx_KAT1SignalAction "{60C82E11B95BE302}" {
+    Andx_KAT1BoardAction "{60C82E11B95BE302}" {
      ParentContextList {
       "board_l0"
      }
@@ -108,7 +126,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{40474374CE21B5B9}" {
+    Andx_KAT1BoardAction "{40474374CE21B5B9}" {
      ParentContextList {
       "board_l1"
      }
@@ -116,7 +134,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{06C946C138BB8286}" {
+    Andx_KAT1BoardAction "{06C946C138BB8286}" {
      ParentContextList {
       "board_r0"
      }
@@ -124,7 +142,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
-    Andx_KAT1SignalAction "{8314C779F9A6785A}" {
+    Andx_KAT1BoardAction "{8314C779F9A6785A}" {
      ParentContextList {
       "board_r1"
      }
@@ -132,7 +150,28 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      m_sTextOn "Open side board"
      m_sTextOff "Close side board"
     }
+    Andx_KAT1CanvasFitAction "{10819869A2752993}" {
+     ParentContextList {
+      "canvas"
+     }
+     Duration 10
+    }
+    Andx_KAT1CanvasFlapAction "{AA24397CCF71C46E}" {
+     ParentContextList {
+      "flap"
+     }
+     Duration 2
+    }
    }
+  }
+  Andx_KAT1CanvasComponent "{1F6AEDA225268F15}" {
+   m_bFitted 0
+   m_sClothPart "{190FCD3921481C26}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_canvas.et"
+   m_sFlapPart "{375F3A52342A6ACC}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_flap.et"
+   m_sCamouflage "{9E15E89C0EAFA2F7}Assets/Vehicles/Wheeled/KAT1/Data/Canvas_Camo.emat"
+   m_sCloth "{590F99A9A5480734}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Canvas.xob"
+   m_sClosed "{97351FA5965ADD9A}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap.xob"
+   m_sOpen "{F9D7DF011B184B72}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap_Up.xob"
   }
  }
 }

@@ -374,7 +374,7 @@ for x, z in ((-.25, 1.20), (.25, 1.20), (.33, 1.12)): lathe(f'Air_Coupling_{x}',
 guide_cross(-.27, YR - .056, .82); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
 ring = RY
-for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * EIGHT: exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
+for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * (SIX or EIGHT): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
 assert RY == ring and abs(bpy.data.objects['P_mount'].matrix_basis.translation.y - ring) < 1e-6, 'a script has overwritten RY, the middle of the roof ring'      # these scripts share their names
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = T['seats'], .68, 2.03

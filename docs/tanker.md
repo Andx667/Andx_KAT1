@@ -2,7 +2,15 @@
 
 ![MAN KAT1 10 t with tank unit](images/tanker.jpg)
 
-The 10 t also comes with a tank unit on the bed: two tanks with **4,600 litres** together, and a pump with two hose reels at the rear.
+The 10 t and the 7 t also come with a tank unit on the bed, with a pump and two hose reels at the rear:
+
+| | 7 t | 10 t |
+| --- | --- | --- |
+| Tanks | one | two |
+| Fuel to give away | **2,300 litres** | **4,600 litres** |
+| Free space on the bed | about 3 m, in front of the tank | about 3 m, in front of the tanks |
+
+![MAN KAT1 7 t with tank unit](images/tanker-7t.jpg)
 
 ## Refuel a vehicle
 

@@ -144,6 +144,8 @@ class Andx_KAT1Tool : NetApiHandler
 			return SpawnPoints(arg);
 		if (cmd == "canvas")
 			return Setting(Andx_KAT1CanvasEditorAttribute, arg);
+		if (cmd == "fitted")
+			return Setting(Andx_KAT1CanvasFittedEditorAttribute, arg);
 		if (cmd == "post")
 			return Setting(Andx_KAT1CommandPostEditorAttribute, arg);
 		if (cmd == "trailer")

@@ -1,6 +1,7 @@
 """Tank unit "Tankanlage 4600 / KPA 400" by Kroll on the two rear bed sections of the 10 t: refs/mns, "MAN 10to 1" (2655 to 2709). Two tanks of 2300 l, pump unit with two hose reels at the rear.
-Sizes read from 2700 against the side board (2.30 m), about 5 cm off. Width of the tanks from their volume. Run by build_kat1.py with its variables, only for the 10 t. Parts are called Fuel_..., pictures Mark_Fuel_...; the export makes an attachment of its own of them."""
-FL = 1.58; TA, TB, TZ = .925, .475, 2.18; PY0, PY1 = BR + .10, BR + .92; TANKS = ((PY1 + 1.74, PY1 + 3.42), (PY1 + .04, PY1 + 1.72)); STEEL = mat('Chrome', (.45, .45, .43), .35) if not bpy.data.materials.get('Chrome') else bpy.data.materials['Chrome']
+The 7 t has the same pump and one tank without a number (our own version, no photo): the bed ahead of it stays free. The fittings below that tank are moved, the tool box is left out.
+Sizes read from 2700 against the side board (2.30 m), about 5 cm off. Width of the tanks from their volume. Run by build_kat1.py with its variables, only for the 7 t and 10 t. Parts are called Fuel_..., pictures Mark_Fuel_...; the export makes an attachment of its own of them."""
+FL = 1.58; TA, TB, TZ = .925, .475, 2.18; PY0, PY1 = BR + .10, BR + .92; TANKS = ((PY1 + 1.74, PY1 + 3.42),) * EIGHT + ((PY1 + .04, PY1 + 1.72),); STEEL = mat('Chrome', (.45, .45, .43), .35) if not bpy.data.materials.get('Chrome') else bpy.data.materials['Chrome']
 oval = lambda a, b, n=40: [(a * math.cos(2 * math.pi * i / n), TZ + b * math.sin(2 * math.pi * i / n)) for i in range(n)]
 at_tank = lambda y, z, s, off=0.: Vector((s * TA * math.sqrt(max(0, 1 - ((z - TZ) / TB) ** 2)) + s * off, y, z))      # point on the skin
 
@@ -38,15 +39,19 @@ for i, (y0, y1) in enumerate(TANKS, 1):
     wires(f'Fuel_Hooks_{i}', [bend([(x, y, 2.60), (x, y, 2.70), (x, y + d * .07, 2.71), (x, y + d * .07, 2.66)], .02) for x in (-.35, .35) for y, d in ((y0 + .04, 1), (y1 - .04, -1))], .013, GREEN, .5, 6)
     for s, n in ((-1, 'L'), (1, 'R')):
         py = yc + (.02 if s < 0 else (.42 if i == 2 else .30)); picture(f'Mark_Fuel_Danger_{i}{n}', (yc - .50 if s < 0 else yc + (.42 if i == 1 else .42)), 2.30, s, .275, .275, PLAC, (.01, .51, .48, .48), math.pi / 4)
-        for e, y in enumerate((y0 + .22, y1 - .22)): tie(f'Fuel_Chain_{i}{n}{e}', (s * .74, y, 1.88), (s * 1.12, y + (.34 if e else -.34) * (1 if (i, e) not in ((1, 0), (2, 1)) else .55), 1.60))
-    picture(f'Mark_Fuel_Text_{i}', yc + .16, 2.30, -1, .62, .20, slot(f'Text_Tank{i}'))
+        for e, y in enumerate((y0 + .22, y1 - .22)): tie(f'Fuel_Chain_{i}{n}{e}', (s * .74, y, 1.88), (s * 1.12, y + (.34 if e else -.34) * (1 if SIX or (i, e) not in ((1, 0), (2, 1)) else .55), 1.60))
+    if EIGHT: picture(f'Mark_Fuel_Text_{i}', yc + .16, 2.30, -1, .62, .20, slot(f'Text_Tank{i}'))
     mark(f'Mark_Fuel_Data_{i}', (.803 - .024, yc, 1.80), (0, 1, 0), (-.13, 0, 1), .15, .11, PLAC, (.0, .0, .5, .5), .012)
 # hose from manhole to manhole and down to the pump
-h = TZ + TB + .17; hose = tube('Fuel_Hose_Top', bend([(-.24, sum(TANKS[0]) / 2, h), (-.36, sum(TANKS[0]) / 2 - .10, h), (-.36, PY1 + .02, h - .01), (-.36, PY1 - .20, h - .02), (-.36, PY1 - .28, 2.45)], .10), .036, BLACK); boxes('Fuel_Hose_Couplings', [((-.41, -.31), (y - .05, y + .05), (h - .05, h + .05)) for y in (sum(TANKS[1]) / 2 + .10, sum(TANKS[1]) / 2 - .10)], GREEN, .5)
+h = TZ + TB + .17; hose = tube('Fuel_Hose_Top', bend([(-.24, sum(TANKS[0]) / 2, h), (-.36, sum(TANKS[0]) / 2 - .10, h), (-.36, PY1 + .02, h - .01), (-.36, PY1 - .20, h - .02), (-.36, PY1 - .28, 2.45)], .10), .036, BLACK); boxes('Fuel_Hose_Couplings', [((-.41, -.31), (y - .05, y + .05), (h - .05, h + .05)) for y in (sum(TANKS[-1]) / 2 + .10, sum(TANKS[-1]) / 2 - .10)], GREEN, .5)
 # fittings below the left side: pressure vessel, gauges, box, pipe with valve
-y0, y1 = TANKS[0]; lathe('Fuel_Vessel', [(.02, -.21), (.08, -.20), (.11, -.15), (.11, .15), (.08, .20), (.02, .21)], (-.86, y1 - .62, 1.74), GREEN, 24, 'y'); box('Fuel_Gauge_Box', (-1.0, -.62), (y0 + .14, y0 + .62), (FL, 1.86), GREEN, .01); boxes('Fuel_Gauge_Field', [((-1.004, -.998), (y0 + .18, y0 + .58), (FL + .04, 1.80))], BLACK, .5)
-for k, (y, r) in enumerate(((y0 + .48, .050), (y0 + .33, .026), (y0 + .25, .026))): lathe(f'Fuel_Gauge_{k}', [(r, 0), (r, .012), (.002, .014)], (-1.003, y, 1.74), WHITE, 18, 'x').data.transform(Matrix.Translation((-2.006, 0, 0)) @ Matrix.Diagonal((-1, 1, 1, 1)))
-y0, y1 = TANKS[1]; box('Fuel_Tool_Box', (-1.05, -.70), (y1 - .75, y1 - .22), (FL + .03, 1.87), GREEN, .01); tube('Fuel_Pipe', bend([(-.55, y1 - .1, 1.70), (-.80, y1 - .16, 1.70), (-.80, PY1 - .05, 1.70), (-.80, PY1 - .12, 1.86)], .08), .042, GREEN); boxes('Fuel_Pipe_Flanges', [((-.87, -.73), (y - .012, y + .012), (1.63, 1.77)) for y in (y1 - .82, y1 - 1.12, y1 - 1.18, y0 + .10)], GREEN, .5)
+y0, y1 = TANKS[0]; GY = y0 if EIGHT else y1 - .76      # rear end of the gauges, less .14
+lathe('Fuel_Vessel', [(.02, -.21), (.08, -.20), (.11, -.15), (.11, .15), (.08, .20), (.02, .21)], (-.86, y1 - .62, 1.74) if EIGHT else (.93, (y0 + y1) / 2, 1.74), GREEN, 24, 'y'); box('Fuel_Gauge_Box', (-1.0, -.62), (GY + .14, GY + .62), (FL, 1.86), GREEN, .01); boxes('Fuel_Gauge_Field', [((-1.004, -.998), (GY + .18, GY + .58), (FL + .04, 1.80))], BLACK, .5)
+for k, (y, r) in enumerate(((GY + .48, .050), (GY + .33, .026), (GY + .25, .026))): lathe(f'Fuel_Gauge_{k}', [(r, 0), (r, .012), (.002, .014)], (-1.003, y, 1.74), WHITE, 18, 'x').data.transform(Matrix.Translation((-2.006, 0, 0)) @ Matrix.Diagonal((-1, 1, 1, 1)))
+y0, y1 = TANKS[-1]
+if EIGHT: box('Fuel_Tool_Box', (-1.05, -.70), (y1 - .75, y1 - .22), (FL + .03, 1.87), GREEN, .01)
+TAP = y1 if EIGHT else y1 - .62      # where the pipe leaves the tank: with one tank behind the gauges
+tube('Fuel_Pipe', bend([(-.55, TAP - .1, 1.70), (-.80, TAP - .16, 1.70), (-.80, PY1 - .05, 1.70), (-.80, PY1 - .12, 1.86)], .08), .042, GREEN); boxes('Fuel_Pipe_Flanges', [((-.87, -.73), (y - .012, y + .012), (1.63, 1.77)) for y in ((y1 - .82,) * EIGHT + (y1 - 1.12, y1 - 1.18, y0 + .10))], GREEN, .5)
 lathe('Fuel_Valve', [(.04, -.09), (.075, -.07), (.09, 0), (.075, .07), (.04, .09)], (-.80, y1 - .98, 1.72), GREEN, 20, 'y'); wires('Fuel_Valve_Lever', [bend([(-.80, y1 - .98, 1.80), (-.80, y1 - .98, 1.88), (-.80, y1 - 1.22, 1.90)], .03)], .011, GREEN, .5, 6)
 # ---- pump unit
 D, E = PY0, PY1; fr = lambda *q: tube('Fuel_Frame_' + str(len([1 for o in col.objects if o.name.startswith('Fuel_Frame_')])), list(q), .024, GREEN, res=0)
@@ -72,6 +77,6 @@ tube('Fuel_Suction_Hose', bend([(-.86, E - .10, 2.34), (-1.05, E - .12, 2.34), (
 # orange plate at the front: heating oil and diesel (2679), beside the tactical sign
 q = .015 / .48; plate = box('Fuel_Plate_Front', (-.18, .18), (-.006, 0), (-.12, .12), DARK, .003); plate.matrix_world = Matrix.Translation((-.62, CF + .030, 1.485)); plate['size'] = 1; mark('Mark_Fuel_Plate', (-.62, CF + .031, 1.485), (-1, 0, 0), (0, 0, 1), .345, .23, PLAC, (.5, .5 + .5 / 6, .5, .5 * 2 / 3), .003)
 mark('Mark_Fuel_Plate_Rear', (.60, D + .038, 2.53), (1, 0, 0), (0, 0, 1), .33, .22, PLAC, (.5, .5 + .5 / 6, .5, .5 * 2 / 3), .003)
-point('P_tank_com', (0, (TANKS[0][1] + PY0) / 2, 2.1)); point('P_tank_cap', (0, sum(TANKS[1]) / 2, 2.78)); point('P_tank_pump', (0, D, 2.0))
+point('P_tank_com', (0, (TANKS[0][1] + PY0) / 2, 2.1)); point('P_tank_cap', (0, sum(TANKS[-1]) / 2, 2.78)); point('P_tank_pump', (0, D, 2.0))
 for o in col.objects:
     if o.name.startswith('Fuel_') and 'size' not in o and re.match(r'Fuel_(Reel|Cabinet|Box|Frame|Guard|Base|Hose)', o.name): o['size'] = 1.1

@@ -1,2 +1,6 @@
+0.2.0
+New: fuel tanker 7 t with 2,300 litres, with or without MG3.
+New: the canvas of the 5 t and 7 t can be put up and taken down in the game, by players and in the Game Master.
+
 0.1.0
 First version: MAN KAT1 5 t, 7 t and 10 t in sixteen versions, canvas in olive or camouflage with a rear flap, troop benches, fuel tanker, command post with respawn, mine laying trailer MiV 85, MG3 on the roof ring, winch, side boards and tailgate that open, roof hatch, live mirrors, blackout lights, convoy flags, number plates and tactical signs.

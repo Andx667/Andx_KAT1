@@ -165,6 +165,8 @@ def specials():
     truck("KAT1_10t_tanker", crew=(0,))
     shop("10_tanker", shot("tanker-front", "-7.6 4.4 8.6 0 1.7 -1.1 31"))
     guide("tanker", shot("tanker", "-7.4 4.6 -9.6 -0.3 1.6 -1.2 40"))      # tanks and pump
+    truck("KAT1_7t_tanker", crew=(0,))
+    guide("tanker-7t", shot("tanker-7t", "-7.2 4.4 -8.4 -0.2 1.6 -0.9 36"))
     truck("KAT1_7t")
     guide("winch", shot("winch", "2.0 1.35 5.7 0.45 0.92 3.6 34"))
     truck("KAT1_MiV_85", place="2967.8 1661.6 200")

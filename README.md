@@ -7,7 +7,7 @@ Bundeswehr MAN KAT1 trucks for Arma Reforger, by [Andx](https://github.com/Andx6
 | Type | Wheels | Versions |
 | --- | --- | --- |
 | 5 t | 4x4 | Open bed or canvas, with or without MG3 |
-| 7 t | 6x6 | Open bed or canvas, with or without MG3, load of mines, command post |
+| 7 t | 6x6 | Open bed or canvas, with or without MG3, load of mines, command post, fuel tanker |
 | 10 t | 8x8 | Empty flatbed, troop benches or fuel tanker, with or without MG3 |
 
 Every truck can tow the mine laying trailer MiV 85.

@@ -266,6 +266,10 @@ Order: tanker 7 t, removable canvas, supply, repair truck, Conflict. Decided by 
   - Supply stacks must fit under the canvas and between the closed side boards.
   - To check: collider of the canvas after the change, wreck with and without it, getting in and out, side boards on a server with a client.
 
+Done (2026-12-27, working copy `../kat1_dev`, branch `tanker-7t`, so that `addon/` of the release stays as tested):
+- [x] **Tanker 7 t:** `KAT1_7t_tanker` and `_MG3`. Same pump as the 10 t, one tank of 2,300 l, about 3 m of the bed stay free. Own version without a photo; a model maker sells a 7 t with the whole 4,600 l unit. Estimates: weight of unit and fuel 1.6 t, places of gauges, valve and pressure vessel. Tested in Workbench: refuelling, driving, side boards, tailgate, wreck. Tested on a local server with one client: fuel, side boards and wreck are the same on both sides. The hold of the refuel button was not tried by a real player on a server.
+- [x] **Removable canvas:** `Andx_KAT1CanvasComponent.SetFitted`, action at the right rear corner, "Canvas up" in the Game Master. The canvas has no collider. Tested in Workbench: all rules, Game Master with an open board, wreck with canvas up and down, not offered on 10 t and mine truck. Tested on a local server with one client: joining after it went up, flap, take down, side board, put up. Not tested: saved games, several players.
+
 The decorative loads are dropped if the supply stacks show the cargo.
 
 ## Ideas for later (2026-12-27, kept on the user's word, nothing decided)

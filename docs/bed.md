@@ -8,7 +8,7 @@ Stand at a **rear corner of the bed** and choose **Open tailgate**. Two steps fo
 
 ## Side boards
 
-On trucks **without canvas** every side board opens on its own. Stand next to it and choose **Open side board**. It folds down outwards and hangs at the side of the bed.
+While the **canvas is down** every side board opens on its own. Stand next to it and choose **Open side board**. It folds down outwards and hangs at the side of the bed.
 
 !!! tip
 
@@ -16,7 +16,13 @@ On trucks **without canvas** every side board opens on its own. Stand next to it
 
 ## Canvas
 
-The 5 t and 7 t with canvas have a **rear flap**. Look at the rear edge of the canvas from the ground and choose **Close canvas flap**. Now nobody sees who or what is in the bed. **Roll up canvas flap** opens it again. The tailgate works either way, and people can still climb in and out.
+Every 5 t and 7 t with a bed can drive with or without its canvas. Go on foot to the **right rear corner of the bed** and choose **Put up canvas** or **Take down canvas**. Hold the action for ten seconds. The truck must stand still, and the side boards must be closed before the canvas goes up.
+
+In the **Game Master** tick **Canvas up** in the properties of the truck. Open side boards then close by themselves.
+
+The truck with the load of mines keeps its canvas, and the 10 t has none.
+
+The canvas has a **rear flap**. Look at the rear edge of the canvas from the ground and choose **Close canvas flap**. Now nobody sees who or what is in the bed. **Roll up canvas flap** opens it again. The tailgate works either way, and people can still climb in and out.
 
 The canvas is plain olive or **camouflaged**:
 

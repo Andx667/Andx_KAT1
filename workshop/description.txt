@@ -5,12 +5,12 @@ This mod was made with major contributions from AI. See "Made with AI" below.
 CARRY YOUR SQUAD
 - Benches for 14 (5 t), 16 (7 t) or 20 soldiers (10 t)
 - Tailgate that opens, with fold-out steps
-- 5 t and 7 t with or without canvas, olive or camouflaged, with a rear flap that closes
-- Side boards that fold down one by one on trucks without canvas
+- 5 t and 7 t with a canvas that you can put up and take down in the game, olive or camouflaged, with a rear flap that closes
+- Side boards that fold down one by one while the canvas is down
 
 KEEP THE OTHERS MOVING
 - Winch with 40 m of cable, to the front or the rear, on every truck
-- Fuel tanker with 4,600 litres on the 10 t
+- Fuel tanker with 2,300 litres on the 7 t or 4,600 litres on the 10 t
 - Convoy flags: blue, and green for the last vehicle
 
 LEAD FROM THE TRUCK
@@ -35,6 +35,7 @@ VERSIONS
 - 10 t: empty flatbed, troop benches or fuel tanker, each with or without MG3
 - 7 t with canvas and a load of mines
 - 7 t with command post
+- 7 t as fuel tanker, with or without MG3
 - Mine laying trailer MiV 85
 All in Flecktarn.
 

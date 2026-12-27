@@ -15,6 +15,51 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
   }
   ActionsManagerComponent "{C97BE5489221AE18}" {
    ActionContexts {
+    UserActionContext "{E3AD443DA02A02EC}" {
+     ContextName "board_l0"
+     Position PointInfo "{07AA0D2D68929DD6}" {
+      PivotID "v_board_l0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2DECC78C7B442401}" {
+     ContextName "board_l1"
+     Position PointInfo "{4EE3CB0A42117791}" {
+      PivotID "v_board_l1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{20AD11C250FEE7A7}" {
+     ContextName "board_r0"
+     Position PointInfo "{5C9223D8FFC9C7CB}" {
+      PivotID "v_board_r0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2A8E58C9B751DCB2}" {
+     ContextName "board_r1"
+     Position PointInfo "{DA624B2C76DA2D88}" {
+      PivotID "v_board_r1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{0BF8BF96943EDC3C}" {
+     ContextName "canvas"
+     Position PointInfo "{B13FA24AC59C4DD2}" {
+      PivotID "v_root"
+      Offset 0.9 2.3 -4.98
+     }
+     Radius 0.5
+     Omnidirectional 1
+    }
     UserActionContext "{979083CD5FEA84A5}" {
      ContextName "flap"
      Position PointInfo "{753E55B509EC2774}" {
@@ -26,6 +71,44 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
     }
    }
    additionalActions {
+    Andx_KAT1BoardAction "{60C82E11B95BE302}" {
+     ParentContextList {
+      "board_l0"
+     }
+     m_sSignalName "KAT1_Board_l0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1BoardAction "{40474374CE21B5B9}" {
+     ParentContextList {
+      "board_l1"
+     }
+     m_sSignalName "KAT1_Board_l1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1BoardAction "{06C946C138BB8286}" {
+     ParentContextList {
+      "board_r0"
+     }
+     m_sSignalName "KAT1_Board_r0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1BoardAction "{8314C779F9A6785A}" {
+     ParentContextList {
+      "board_r1"
+     }
+     m_sSignalName "KAT1_Board_r1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1CanvasFitAction "{10819869A2752993}" {
+     ParentContextList {
+      "canvas"
+     }
+     Duration 10
+    }
     Andx_KAT1CanvasFlapAction "{AA24397CCF71C46E}" {
      ParentContextList {
       "flap"

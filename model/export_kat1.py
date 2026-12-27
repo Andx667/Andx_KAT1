@@ -251,8 +251,9 @@ if FIVE:
 if by['Tank']:      # tank unit of the tanker, on the bed
     C = coll(K + '_Tank')
     for k in range(LEVELS): lod(K + '_Tank', by['Tank'], Matrix(), None, k, C)
+    SHELLS = [i for i in (1, 2) if f'Fuel_Shell_{i}' in O]
     PUMP = ((-1.03, 1.03), bb('Fuel_Tray')[1], (1.58, 2.60))
-    for i in (1, 2):
+    for i in SHELLS:
         collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'FireGeo', 'fuel_tank_2E934203697527B6'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'Vehicle')
     cube('UCX_FG_Pump', *PUMP, C, None, None, 'FireGeo'); cube('UCX_Pump', *PUMP, C, None, None, 'Vehicle')
     for n, p in (('COM_FuelTank', P['tank_com']), ('fuel_cap', P['tank_cap']), ('pump', P['tank_pump'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = T(p); C.objects.link(e)
@@ -355,7 +356,7 @@ for i, y in enumerate(AXLES, 1): cube(f'UCX_Axle_{i}', (-TX - .15, TX + .15), (y
 collider('UTM_FG_Cab', tri(raw(['Cab'], DN)), C, None, None, 'FireGeo'); save(C)
 if by['Tank']:
     C = wreck(K + '_Tank_Wreck', [o for o in by['Tank'] if not re.search(r'^Mark_|Hose|Chain|Nozzle|Bolts', o.name) and Vector(o.dimensions).length > .12], DN)
-    for i in (1, 2): collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'FireGeo'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'Vehicle')
+    for i in SHELLS: collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'FireGeo'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'], DN)), C, None, None, 'Vehicle')
     save(C)
 # places are those on the truck: the wreck has no mount_slot, so the game puts the ring to the origin of the truck
 if FIVE: C = wreck('KAT1_Mount_Wreck', [o for o in by['Mount'] + by['MG3'] if Vector(o.dimensions).length > .05], DN); collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], DN)), C, None, None, 'FireGeo'); save(C)
