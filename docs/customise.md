@@ -1,4 +1,4 @@
-# Plates and signs
+# Plates, signs and flags
 
 ## For mission makers
 
@@ -36,6 +36,20 @@ The white plates are easy to see from far away. Go to the front or rear plate, c
 ## Convoy flags
 
 In a Bundeswehr convoy every vehicle carries a **blue flag** on the driver's side, only the last one a **green flag**. So everybody sees which vehicles belong together and where the convoy ends.
+
+<div class="shots" markdown>
+
+<figure markdown="span">
+  ![Blue convoy flag at the left end of the front bumper](images/flag-blue.jpg)
+  <figcaption>Blue: vehicle in the convoy</figcaption>
+</figure>
+
+<figure markdown="span">
+  ![Green convoy flag at the left end of the front bumper](images/flag-green.jpg)
+  <figcaption>Green: last vehicle</figcaption>
+</figure>
+
+</div>
 
 Go on foot to the **left end of the front bumper** and choose **Put up blue flag (convoy)**, **Put up green flag (last vehicle)** or **Take convoy flag down**. The truck must stand still.
 

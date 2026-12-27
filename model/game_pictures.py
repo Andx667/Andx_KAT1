@@ -138,6 +138,15 @@ def details():
     a = shot("mg3", "3.2 3.9 6 0 3.1 2.6 38"); guide("mg3", a); shop("06_mg3", a)
 
 
+def flags():
+    """Blue on every vehicle of a convoy, green on the last"""
+    for name, colour, action in (("KAT1_5t_canvas", "blue", "Put up blue flag"), ("KAT1_7t_canvas", "green", "Put up green flag")):
+        truck(name)
+        act(action)      # on foot
+        t("crew", "0", 5)      # time for the fine textures
+        guide(f"flag-{colour}", shot(f"flag-{colour}", "-5.2 2.3 7.6 -0.5 1.65 2.4 30"))
+
+
 def cab():
     truck("KAT1_5t_canvas")
     first_person(0)
@@ -220,6 +229,6 @@ def thumbnail():
     a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
 
 
-for scene in (types, bed, details, cab, night, specials, command, previews, thumbnail):
+for scene in (types, bed, details, flags, cab, night, specials, command, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()

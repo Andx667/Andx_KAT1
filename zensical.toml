@@ -20,7 +20,7 @@ nav = [
     { "Mine laying trailer" = "mine-layer.md" },
   ] },
   { "For mission makers" = [
-    { "Plates and signs" = "customise.md" },
+    { "Plates, signs and flags" = "customise.md" },
   ] },
   { "Known limits" = "known-limits.md" },
   { "Technical notes" = "technical.md" },

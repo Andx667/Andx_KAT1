@@ -19,6 +19,7 @@ The MAN KAT1 is the high-mobility truck family that the Bundeswehr has driven si
 - **Mine laying trailer MiV 85**, towed by any KAT1: [Mine laying trailer](mine-layer.md)
 - **Working cab** with gauges, warning lamps, live mirrors and blackout lights: [Cab, lights and mirrors](crew.md)
 - **Your own unit markings**: number plate and tactical sign: [Plates and signs](customise.md)
+- **Convoy flags**, blue, and green for the last vehicle: [Convoy flags](customise.md#convoy-flags)
 
 ## Key data
 
