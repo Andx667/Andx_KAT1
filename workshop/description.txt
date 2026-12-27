@@ -1,0 +1,44 @@
+The MAN KAT1 is the high-mobility truck of the Bundeswehr. This mod brings three of them: 5 t 4x4, 7 t 6x6 and 10 t 8x8.
+
+This mod was made with major contributions from AI. See "Made with AI" below.
+
+CARRY YOUR SQUAD
+- Benches for 14 (5 t), 16 (7 t) or 20 soldiers (10 t)
+- Tailgate that opens, with fold-out steps
+- 5 t and 7 t with or without canvas
+
+DEFEND YOURSELF
+- MG3 on a ring over the roof hatch, turns all the way round
+
+A CAB THAT WORKS
+- Live picture in the mirrors
+- Speedometer, fuel gauge and warning lamps that follow the truck
+- Blackout lights with a lit cross at the rear for night convoys
+- Roof hatch to open and close
+
+VERSIONS
+- 5 t and 7 t: open bed or canvas, each with or without MG3
+- 10 t: empty flatbed or troop benches, each with or without MG3
+All in Flecktarn.
+
+FOR MISSION MAKERS
+Place the trucks in the World Editor, folder Prefabs/Vehicles/Wheeled/KAT1. Number plate and tactical sign (symbol, unit size, text) can be changed for each truck: component Andx_KAT1MarkingsComponent.
+
+KNOWN LIMITS
+- Early version. Tested by a single player only, not yet on a server
+- Not in the Game Master's list yet
+- No supplies and no winch
+
+REQUIRED MOD
+Bundeswehr Mod (about 4 GB).
+
+MADE WITH AI
+Most of this mod was made by an AI, Claude by Anthropic: the 3D models, the textures, the scripts and the texts. It built the models from scratch, following reference photos of the real trucks. No existing 3D model was used. Andx directed the work, made the decisions and tested it in the game.
+
+THANKS TO THE BUNDESWEHR MOD
+Many thanks to the BWmod team for their work. Their Bundeswehr Mod gives the trucks their faction and crew. The KAT1 uses these parts from their mod and contains none of its files.
+
+CREDITS
+Project by Andx. Vehicle setup adapted from Bohemia Interactive's sample mod SampleMod_NewCar. Weapon functions, crew movements, sounds and effects come from Arma Reforger.
+
+Fan project, not affiliated with or endorsed by the BWmod team, Bohemia Interactive, MAN, Rheinmetall or the Bundeswehr.

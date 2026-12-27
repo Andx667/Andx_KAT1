@@ -4,14 +4,15 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 
 - **Prefix** `Andx_KAT1`, seed for resource IDs `Andx_KAT1:`. Never change either after the first release
 - **Hard dependency**: Bundeswehr Mod (`59673B087BFF710C`). Refer to its files, never copy them
-- **Read first**: `docs/PLAN.md` (decisions, data, next step) and the lessons in `../fennek/Andx_Fennek/CLAUDE.md`
+- **Read first**: `model/PLAN.md` (decisions, data, next step) and the lessons in `../Andx_Fennek/CLAUDE.md`
 
 ## Rules
 1. `addon/` is the only part that gets published. Model scripts exist once, in `model/`.
 2. Never edit generated files, change the script that writes them.
 3. Reference photos are for measuring only: not in git, not published. Add every new one to `model/refs/SOURCES.md`.
-4. Mark guesses in `docs/PLAN.md`. Say what was tested and how.
-5. Commit, push or publish only when asked.
+4. Mark guesses in `model/PLAN.md`. Say what was tested and how.
+5. Commit, push, merge or publish only when asked. Work on a branch, one topic per pull request. The guide goes online only through the workflow `docs.yml`, started by hand.
+6. Changes that players notice also belong in `docs/` and `workshop/` (English and German).
 
 ## Model
 - Metres, +Y forward, +X the truck's right, ground at Z 0, origin midway between first and last axle.

@@ -1,0 +1,33 @@
+# Plates and signs
+
+## For mission makers
+
+![Tactical sign on the front of the cab](images/sign.jpg)
+
+1. Place a KAT1 in the **World Editor** and select it.
+2. In the object properties, open **Andx_KAT1MarkingsComponent**.
+3. Change the values. The truck updates front and rear together.
+
+| Setting | Effect | Example |
+| --- | --- | --- |
+| **Plate Number** | Six digits after `Y-` | `201955` |
+| **Plate Taped** | Both plates are covered with olive tape at the start | off |
+| **Symbol** | Sign in the frame | `Transport` |
+| **Echelon** | Unit size above the frame | `Company` |
+| **Left** | Up to 2 characters left of the frame | `2` |
+| **Right** | Up to 3 characters right of the frame | `7` |
+| **Dark Sign** | Black instead of white, for light paint | off |
+
+Letters A-Z and digits work. Any other character leaves an empty space.
+
+**Symbols:** air defence, armour, artillery, engineers, headquarters, infantry, mechanised infantry, medical, reconnaissance, signals, supply, transport, an empty frame, or none.
+
+!!! tip "One prefab per unit"
+
+    To use the same markings in several missions, create your own prefab that inherits from a KAT1 version and set the values there.
+
+## Tape over the number plates
+
+![Number plate covered with olive tape](images/plate-tape.jpg)
+
+The white plates are easy to see from far away. Go to the front or rear plate, choose **Tape over number plate** and hold the action key for five seconds. This always covers both. **Remove tape** takes it off again.

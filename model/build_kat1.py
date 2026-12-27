@@ -1,5 +1,5 @@
 """Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
-Sizes: docs/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
+Sizes: model/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
 Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
 import bpy, bmesh, math, os, re, sys

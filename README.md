@@ -1,16 +1,38 @@
 # Andx' MAN KAT1
 
-Arma Reforger mod in the making: the Bundeswehr's MAN KAT1 trucks (Lkw 5 t, 7 t and 10 t mil gl). The 5 t 4x4, the 7 t 6x6 and the 10 t 8x8.
+Bundeswehr MAN KAT1 trucks for Arma Reforger, by [Andx](https://github.com/Andx667).
 
-**Status:** all three drive in the game, with troop seats, canvas, MG3 on the roof ring, number plates that can be taped over, tactical signs, Flecktarn, a cab interior with working gauges and warning lamps, blackout lights, a roof hatch and burnt-out wrecks. Not released yet.
+![MAN KAT1](workshop/preview.jpg)
 
-Requires the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B087BFF710C).
+| Type | Wheels | Versions |
+| --- | --- | --- |
+| 5 t | 4x4 | Open bed or canvas, with or without MG3 |
+| 7 t | 6x6 | Open bed or canvas, with or without MG3 |
+| 10 t | 8x8 | Empty flatbed or troop benches, with or without MG3 |
 
-| Folder | Content |
-| --- | --- |
-| `addon` | The mod itself, the only part that gets published |
-| `model` | Blender scripts that build the truck, sources of the reference pictures |
-| `tools` | Generator and Workbench tools |
-| `docs` | Data and plan |
+All have Flecktarn paint, a working cab with live mirrors, blackout lights, a tailgate with steps, and changeable plates and signs.
 
-How to build it: `CLAUDE.md`, section Build and test
+**Requires** the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B087BFF710C) (about 4 GB).
+
+**Status:** works in Workbench with one player. Not tested on a server, not released yet. See the [known limits](docs/known-limits.md).
+
+## Quick start
+
+1. Install Arma Reforger and Arma Reforger Tools. Subscribe to the Bundeswehr Mod in the game's Workshop.
+2. In the Workbench launcher, add the existing project `addon/addon.gproj` and open it.
+3. Run `python tools/workbench.py import` to build the resources.
+4. Place a prefab from `Prefabs/Vehicles/Wheeled/KAT1` in the World Editor.
+
+## More
+
+- [User guide](docs/index.md): cab, bed, MG3, plates and signs
+- [Contributing](CONTRIBUTING.md): tools, folders and rules
+- [Origin](ORIGIN.md): how the model was made by an AI, and its sources
+- [Technical notes](docs/technical.md): prefabs, components, mirrors
+- [Plan and data](model/PLAN.md): sizes, sources, test results
+
+## License
+
+[Arma Public License](LICENSE): non-commercial use in Arma games only, with attribution.
+
+A fan project, not affiliated with or endorsed by Bohemia Interactive, MAN, Rheinmetall or the Bundeswehr.
