@@ -61,6 +61,11 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
     m_aAuthoredLabels + {
      TRAIT_SUPPLYSTORAGE_LARGE
     }
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{5EDC86E4AF8908B6}" {
+      m_Value 300
+     }
+    }
    }
   }
   ActionsManagerComponent "{C97BE5489221AE18}" {

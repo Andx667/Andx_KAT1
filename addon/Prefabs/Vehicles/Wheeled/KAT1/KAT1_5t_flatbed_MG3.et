@@ -11,6 +11,11 @@ Vehicle : "{CA335426845C923F}Prefabs/Vehicles/Wheeled/KAT1/KAT1_Base.et" {
     m_aOccupantFillCompartmentTypes {
      PILOT TURRET CARGO
     }
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{5EDC86E4AF8908B6}" {
+      m_Value 280
+     }
+    }
    }
   }
   ActionsManagerComponent "{C97BE5489221AE18}" {

@@ -67,8 +67,12 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      TRAIT_RADIO
     }
     m_EntityBudgetCost {
-     SCR_EntityBudgetValue "{749427C531A2E7EF}" {
+     SCR_EntityBudgetValue "{5EDC86E4AF8908B6}" {
       m_Value 420
+     }
+     SCR_EntityBudgetValue "{D45474C1B6F05374}" {
+      m_BudgetType RANK_SERGEANT
+      m_Value 3
      }
     }
    }

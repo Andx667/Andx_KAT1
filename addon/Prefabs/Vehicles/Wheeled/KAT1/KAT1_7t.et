@@ -58,6 +58,11 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
     Name "MAN KAT1 7 t"
     m_Image "{8CC876245C44BC5C}UI/Textures/EditorPreviews/KAT1/KAT1_7t.edds"
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{5EDC86E4AF8908B6}" {
+      m_Value 220
+     }
+    }
    }
   }
   ActionsManagerComponent "{C97BE5489221AE18}" {

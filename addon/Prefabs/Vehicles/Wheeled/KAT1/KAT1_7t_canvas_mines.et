@@ -58,6 +58,15 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
     Name "MAN KAT1 7 t (canvas, mines)"
     m_Image "{3DEB11A9592D367B}UI/Textures/EditorPreviews/KAT1/KAT1_7t_canvas_mines.edds"
+    m_EntityBudgetCost {
+     SCR_EntityBudgetValue "{5EDC86E4AF8908B6}" {
+      m_Value 380
+     }
+     SCR_EntityBudgetValue "{5BA12D673F521D71}" {
+      m_BudgetType RANK_CORPORAL
+      m_Value 2
+     }
+    }
    }
   }
   ActionsManagerComponent "{C97BE5489221AE18}" {

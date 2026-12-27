@@ -32,6 +32,12 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 
 Clients do not run `EOnFrame` for vehicles that they do not simulate themselves. Doors, hatch, command post and carried items therefore move by a timer (`CallLater` with delay 0). The server decides on the states, each machine shows the movement.
 
+## Conflict
+
+`Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf` adds the trucks to the vehicle catalogue of the Bundeswehr Mod. `DEPOT` in `build_addon.py` lists the versions that depots offer, `price()` sets supplies and rank. Prices follow the game's own trucks. `Andx_KAT1DepotSlot.c` keeps parts without physics out of the game's check for a free parking slot.
+
+A scenario needs a `SCR_CampaignFaction` that uses this catalogue. The factions of the Bundeswehr Mod itself are not made for Conflict.
+
 ## Mirrors
 
 Each mirror has a pane in front of its glass and a camera at it. It runs only for a local player seated in the cab, near the glass and looking its way. `MIRRORS` in `build_addon.py` sets direction, field of view, size, range and pictures per second. The cameras have the numbers 11 to 13.

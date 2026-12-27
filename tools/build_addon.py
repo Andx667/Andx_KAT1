@@ -1372,6 +1372,23 @@ def desk_action(cls, order):
 }}'''
 
 
+
+
+def price(supplies, rank=""):
+    """what the vehicle costs at a depot in Conflict and who may order it. The first ID is the game's own entry for that (Vehicle_Base.et): a new one without a type would count as props in the Game Master.
+    After the game's trucks: transport 200, tanker 160, repair 125, command 420 from sergeant, ammunition 380 from corporal. The steps between our sizes and 100 for the MG3 are own estimates"""
+    return f'''
+    m_EntityBudgetCost {{
+     SCR_EntityBudgetValue "{{5EDC86E4AF8908B6}}" {{
+      m_Value {supplies}
+     }}''' + (f'''
+     SCR_EntityBudgetValue {I("rank" + rank)} {{
+      m_BudgetType RANK_{rank}
+      m_Value {dict(CORPORAL=2, SERGEANT=3)[rank]}
+     }}''' if rank else "") + """
+    }"""
+
+
 miv_lights = [light("miv" + k + s, (REAR, BRAKE, HAZARD[s])[i], ("Rear_", "Rear_", "Indicator_R")[i] + s, "0 180 0") for s in "LR" for i, k in enumerate(("rear", "brake", "ind"))]
 miv_surfaces = [f"SCR_EmissiveLightSurfaceSlot Light_{n} {{\n Prefab {ref(SURFACE[MIV.part('Light_' + n)])}\n RegisterDamage 1\n LightType {82 if n[0] == 'R' else 256}" + (f"\n LightSide {int(n[-1] == 'R')}" if n[0] == "I" else "") + f"\n EmissiveOnMultiplier {30 if n[0] == 'R' else 15}\n}}" for n in MIV_LAMPS]
 eye, drop = MAN["miv"]["eye"], MAN["miv"]["drop"]
@@ -1447,7 +1464,7 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
     }}
     m_aOccupantFillCompartmentTypes {{
      CARGO
-    }}
+    }}{price(100)}
    }}
   }}
   SCR_VehicleFactionAffiliationComponent "{{5882CBD9AC741CEC}}" {{
@@ -1947,12 +1964,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     }}''' if traits else "") + ('''
     m_aOccupantFillCompartmentTypes {
      PILOT TURRET CARGO
-    }''' if gun else "") + (f'''
-    m_EntityBudgetCost {{
-     SCR_EntityBudgetValue {I("budgetcommand")} {{
-      m_Value {420 if command else 125}
-     }}
-    }}''' if cabin else "")
+    }''' if gun else "") + price((420 if command else 125 if repair else 380 if mines else {6: 160, 8: 240}[2 * len(truck.axles)] if tanker else {4: 180, 6: 200, 8: 300}[2 * len(truck.axles)] if supply else {4: 200, 6: 220, 8: 260}[2 * len(truck.axles)]) + 100 * gun, "SERGEANT" if command else "CORPORAL" if mines else "")
     heavy = f'''  RigidBody "{{51DAA09FECF52BBF}}" {{
    Mass {truck.mass + (1600 if tanker and len(truck.axles) == 3 else 3000)}
   }}
@@ -2048,6 +2060,23 @@ write(MODE, f'''SCR_EditorModeEntity : "{{E56F54E533ACE527}}Prefabs/Editor/Modes
 }}''')
 meta(MODE, "EntityTemplateResourceClass")
 (ROOT / (MODE + ".meta")).write_text((ROOT / (MODE + ".meta")).read_text(encoding="utf-8").replace(guid(MODE), "59EF8ECAE1DCD417"), encoding="utf-8", newline="\n")
+
+# ---------------------------------------------------------------- Conflict: vehicle depots offer what the catalogue of a faction lists. Ours are added to that of the Bundeswehr Mod (same path and ID = change).
+# A depot of the game has 20 places for all mods together, so no twins: the canvas comes off in the game. The other versions are listed without a depot slot, or the game cannot salvage them. Never add editor data, or the Game Master lists the truck twice
+DEPOT = ["5t_canvas", "5t_canvas_MG3", "5t_flatbed", "7t_canvas", "7t_canvas_MG3", "7t_flatbed", "10t", "10t_troops", "10t_troops_MG3", "7t_tanker", "10t_tanker", "7t_command", "7t_repair", "7t_canvas_mines", "MiV_85"]
+RARE = ["7t_command", "7t_repair", "7t_canvas_mines", "MiV_85"]      # never placed by chance as an abandoned vehicle
+CATALOGUE = "Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf"
+_all = {v.split("/")[-1][5:-3]: v for v in VARIANTS + [TRAILER]}
+def catalogue_entry(n):
+    data = f"SCR_EntityCatalogSpawnerData {I('depotslot' + n)} {{\n m_eSlotTypes VEHICLE_MEDIUM\n}}" if n in DEPOT else ""
+    if n in RARE:
+        data += f"\nSCR_EntityCatalogAmbientVehicleData {I('ambient' + n)} {{\n m_fSpawnWeight 0\n}}"
+    return f"  SCR_EntityCatalogEntry {I('depot' + n)} {{\n   m_sEntityPrefab {ref(_all[n])}\n" + (f"   m_aEntityDataList {{\n{indent(data, 4)}\n   }}\n" if data else "") + "  }"
+
+
+write(CATALOGUE, "SCR_EntityCatalog {\n m_aEntityEntryList {\n" + nl.join(map(catalogue_entry, _all)) + "\n }\n}")
+meta(CATALOGUE, "CONFResourceClass")
+(ROOT / (CATALOGUE + ".meta")).write_text((ROOT / (CATALOGUE + ".meta")).read_text(encoding="utf-8").replace(guid(CATALOGUE), "4C76B16758D08561"), encoding="utf-8", newline="\n")
 
 # ---------------------------------------------------------------- saved games: one more line in the game's list for cars (same path and ID = change). Vehicles without this component skip it
 SAVE = "Configs/Systems/Persistence/Configuration/Vehicle/Car.conf"

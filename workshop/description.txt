@@ -44,6 +44,7 @@ All in Flecktarn.
 
 FOR MISSION MAKERS
 All versions are in the Game Master's list. In the World Editor they are in the folder Prefabs/Vehicles/Wheeled/KAT1. Number plate, load class and tactical sign (symbol, unit size, text) can be changed for each truck: component Andx_KAT1MarkingsComponent.
+Conflict: vehicle depots offer 14 of the trucks and the trailer when the Bundeswehr is a side in the scenario. This mod brings no Conflict scenario of its own.
 
 KNOWN LIMITS
 - Early version. Tested on a local server with one player, not yet with several players
