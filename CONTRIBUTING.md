@@ -53,3 +53,13 @@ zensical serve
 ```
 
 The workflow "User guide" publishes it on GitHub Pages. It only runs when started by hand.
+
+## Releases
+
+A GitHub release is mandatory and comes first. The Workshop then gets the same release.
+
+1. Put the version and its changes at the top of `workshop/changelog.txt`, merge into `main` and push.
+2. Create the GitHub release on that commit: tag `v1.2.3`, title `1.2.3`, text from the changelog.
+3. Check out the tag, run `python tools/build_addon.py`, open `addon/addon.gproj` in Workbench and let it import.
+4. Publish on the Workshop under the same version number, with the texts from `workshop/`.
+5. Compare the version on the Workshop page with the GitHub release. If the upload failed, repeat it from the same tag. If something had to change, make a new version.
