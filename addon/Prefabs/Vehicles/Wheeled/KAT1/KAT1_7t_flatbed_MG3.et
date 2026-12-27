@@ -1,0 +1,266 @@
+Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
+ ID "00A2D4F91ECB40E8"
+ components {
+  SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
+   m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
+    Name "MAN KAT1 7 t (flatbed, MG3)"
+    m_Image "{2ECA0B71E58451A0}UI/Textures/EditorPreviews/KAT1/KAT1_7t_flatbed_MG3.edds"
+    m_aAuthoredLabels + {
+     TRAIT_SUPPLYSTORAGE_LARGE TRAIT_ARMED
+    }
+    m_aOccupantFillCompartmentTypes {
+     PILOT TURRET CARGO
+    }
+   }
+  }
+  ActionsManagerComponent "{C97BE5489221AE18}" {
+   ActionContexts {
+    UserActionContext "{DE18EE9E326C26BA}" {
+     ContextName "load"
+     Position PointInfo "{E70767A2D99AC11C}" {
+      PivotID "v_body"
+      Offset 0 0.62 -4.96
+      Angles 0 180 0
+     }
+     Radius 1.1
+     Omnidirectional 0
+    }
+    UserActionContext "{E3AD443DA02A02EC}" {
+     ContextName "board_l0"
+     Position PointInfo "{07AA0D2D68929DD6}" {
+      PivotID "v_board_l0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2DECC78C7B442401}" {
+     ContextName "board_l1"
+     Position PointInfo "{4EE3CB0A42117791}" {
+      PivotID "v_board_l1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{20AD11C250FEE7A7}" {
+     ContextName "board_r0"
+     Position PointInfo "{5C9223D8FFC9C7CB}" {
+      PivotID "v_board_r0"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{2A8E58C9B751DCB2}" {
+     ContextName "board_r1"
+     Position PointInfo "{DA624B2C76DA2D88}" {
+      PivotID "v_board_r1"
+      Offset 0 0.25 0
+     }
+     Radius 0.55
+     Omnidirectional 1
+    }
+    UserActionContext "{0BF8BF96943EDC3C}" {
+     ContextName "canvas"
+     Position PointInfo "{B13FA24AC59C4DD2}" {
+      PivotID "v_root"
+      Offset 0.9 2.3 -4.98
+     }
+     Radius 0.5
+     Omnidirectional 1
+    }
+    UserActionContext "{979083CD5FEA84A5}" {
+     ContextName "flap"
+     Position PointInfo "{753E55B509EC2774}" {
+      PivotID "v_root"
+      Offset 0 2.55 -4.98
+     }
+     Radius 0.6
+     Omnidirectional 1
+    }
+   }
+   additionalActions {
+    SCR_OpenVehicleStorageAction "{CC629C1BE96AE1BE}" : "{4758882BA3638A5D}Prefabs/Vehicles/Core/Configs/Actions/OpenVehicleStorageAction.conf" {
+     ParentContextList {
+      "load"
+     }
+     "Sort Priority" 16
+    }
+    SCR_ResourceContainerVehicleLoadAction "{A4ED6196F6EEA297}" : "{A0E53319BFA4E848}Configs/Resources/Supplies/Actions/Supplies_Vehicle_Load.conf" {
+     ParentContextList {
+      "load"
+     }
+     "Sort Priority" 14
+    }
+    SCR_ResourceContainerVehicleUnloadAction "{BB1CBCE51A15112A}" : "{F10C4B3E2E87F15B}Configs/Resources/Supplies/Actions/Supplies_Vehicle_Unload.conf" {
+     ParentContextList {
+      "load"
+     }
+     "Sort Priority" 15
+    }
+    Andx_KAT1BoardAction "{60C82E11B95BE302}" {
+     ParentContextList {
+      "board_l0"
+     }
+     m_sSignalName "KAT1_Board_l0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1BoardAction "{40474374CE21B5B9}" {
+     ParentContextList {
+      "board_l1"
+     }
+     m_sSignalName "KAT1_Board_l1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1BoardAction "{06C946C138BB8286}" {
+     ParentContextList {
+      "board_r0"
+     }
+     m_sSignalName "KAT1_Board_r0"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1BoardAction "{8314C779F9A6785A}" {
+     ParentContextList {
+      "board_r1"
+     }
+     m_sSignalName "KAT1_Board_r1"
+     m_sTextOn "Open side board"
+     m_sTextOff "Close side board"
+    }
+    Andx_KAT1CanvasFitAction "{10819869A2752993}" {
+     ParentContextList {
+      "canvas"
+     }
+     Duration 10
+    }
+    Andx_KAT1CanvasFlapAction "{AA24397CCF71C46E}" {
+     ParentContextList {
+      "flap"
+     }
+     Duration 2
+    }
+   }
+  }
+  Andx_KAT1CanvasComponent "{1F6AEDA225268F15}" {
+   m_bFitted 0
+   m_sClothPart "{190FCD3921481C26}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_canvas.et"
+   m_sFlapPart "{375F3A52342A6ACC}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_7t_flap.et"
+   m_sCamouflage "{9E15E89C0EAFA2F7}Assets/Vehicles/Wheeled/KAT1/Data/Canvas_Camo.emat"
+   m_sCloth "{590F99A9A5480734}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Canvas.xob"
+   m_sClosed "{97351FA5965ADD9A}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap.xob"
+   m_sOpen "{F9D7DF011B184B72}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap_Up.xob"
+  }
+  SCR_ResourceComponent "{B010F4F87E8BFD5B}" {
+   m_aContainers {
+    SCR_ResourceContainer "{B9B293C6913B317F}" {
+     m_eResourceRights FACTION
+     m_eStorageType CARGO_VEHICLE
+    }
+   }
+   m_aEncapsulators {
+    SCR_ResourceEncapsulator "{78E384D64EBEE823}" {
+     m_sDebugName "Encapsulator - KAT1"
+     m_eResourceRights ALL
+     m_ContainerQueue SCR_ResourceEncapsulatorContainerQueue "{E5FF16F626FEC113}" : "{F214C17E1F29E70A}Configs/Resources/Supplies/ContainerQueues/Encapsulator/Queue_Encapsulator_Vehicle.conf" {
+     }
+     m_aActions {
+      SCR_ResourceEncapsulatorActionChangeDecay "{4C13D9D738959FF8}" {
+      }
+      SCR_ResourceEncapsulatorActionChangeGain "{F3A921B4D9B01FDE}" {
+      }
+      SCR_ResourceEncapsulatorActionChangeOnEmptyBehavior "{385F176AB69B8A01}" {
+       m_eOnEmptyBehavior HIDE
+      }
+      SCR_ResourceEncapsulatorActionChangeResourceValue "{8FE7F2BD5AA3A8D0}" {
+       m_fResourceValueCurrent 0
+      }
+     }
+    }
+   }
+   m_aConsumers {
+    SCR_ResourceConsumer "{D949E5F4EBAA783F}" : "{4126DC9D9F44E513}Configs/Resources/Supplies/Consumers/Consumer_VehicleLoad.conf" {
+    }
+    SCR_ResourceConsumer "{4284873ECF3FF535}" : "{3FF0B8C036F14239}Configs/Resources/Supplies/Consumers/Consumer_VehicleUnload.conf" {
+    }
+   }
+   m_aGenerators {
+    SCR_ResourceGenerator "{1FBAEC216F2FDCDF}" : "{48782547A13061E2}Configs/Resources/Supplies/Generators/Generator_VehicleLoad.conf" {
+    }
+    SCR_ResourceGenerator "{E2CE9C0978E17286}" : "{F8496BD9E1CE43B3}Configs/Resources/Supplies/Generators/Generator_VehicleUnload.conf" {
+    }
+   }
+  }
+  Andx_KAT1SuppliesComponent "{291819E7ED6FE6D3}" {
+  }
+  SCR_UniversalInventoryStorageComponent "{5916C58171230A92}" {
+   MultiSlots {
+    MultiSlotConfiguration "{8217161BDD805DA5}" {
+     SlotTemplate InventoryStorageSlot MG3_Belt {
+      Prefab "{96DD0591AFDCC579}Prefabs/Weapons/Magazines/Magazine_M240_Coax/Box_762x51_M240_coax_200rnd_4Ball_1Tracer.et"
+     }
+     NumSlots 4
+    }
+   }
+  }
+  SlotManagerComponent "{55BCE45E438E4CFF}" {
+   Slots {
+    EntitySlotInfo Hatch {
+     Prefab ""
+    }
+    RegisteringComponentSlotInfo Turret {
+     Prefab "{B1DA60FC85CA42C1}Prefabs/Vehicles/Wheeled/KAT1/Weapons/KAT1_MG3_mount.et"
+    }
+    RegisteringComponentSlotInfo Cargo {
+     Prefab ""
+    }
+    EntitySlotInfo SupplyStorage_01 {
+     PivotID "v_root"
+     Offset -0.55 1.58 0.04
+     Angles 0 1.2 0
+     MergePhysics 1
+     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+    }
+    EntitySlotInfo SupplyStorage_02 {
+     PivotID "v_root"
+     Offset 0.55 1.58 0.04
+     Angles 0 179.2 0
+     MergePhysics 1
+     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+    }
+    EntitySlotInfo SupplyStorage_03 {
+     PivotID "v_root"
+     Offset -0.55 1.58 -1.25
+     Angles 0 178.5 0
+     MergePhysics 1
+     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+    }
+    EntitySlotInfo SupplyStorage_04 {
+     PivotID "v_root"
+     Offset 0.55 1.58 -1.25
+     Angles 0 0.6 0
+     MergePhysics 1
+     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+    }
+    EntitySlotInfo SupplyStorage_05 {
+     PivotID "v_root"
+     Offset -0.55 1.58 -2.54
+     Angles 0 1 0
+     MergePhysics 1
+     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+    }
+    EntitySlotInfo SupplyStorage_06 {
+     PivotID "v_root"
+     Offset 0.55 1.58 -2.54
+     Angles 0 181.2 0
+     MergePhysics 1
+     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+    }
+   }
+  }
+ }
+ m_eVehicleType SUPPLY_TRUCK
+}

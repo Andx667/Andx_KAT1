@@ -144,6 +144,8 @@ class Andx_KAT1Tool : NetApiHandler
 			return SpawnPoints(arg);
 		if (cmd == "canvas")
 			return Setting(Andx_KAT1CanvasEditorAttribute, arg);
+		if (cmd == "supplies")
+			return Supplies(arg);
 		if (cmd == "fitted")
 			return Setting(Andx_KAT1CanvasFittedEditorAttribute, arg);
 		if (cmd == "post")
@@ -434,6 +436,58 @@ class Andx_KAT1Tool : NetApiHandler
 	}
 
 	//! "litres": sets the tank of the towed vehicle, or of the vehicle itself. Without a number only the state of both
+	//! Store of every vehicle standing here, with its stacks; a number sets that of the current one, "on" switches supplies on in the game mode
+	protected string Supplies(string arg)
+	{
+		string text;
+		SCR_BaseGameMode mode = SCR_BaseGameMode.Cast(GetGame().GetGameMode());
+		if (mode && arg == "on")
+		{
+			mode.SetResourceTypeEnabled(true);
+			arg = "";
+		}
+		if (mode)
+			text = "supplies in this mode: " + mode.IsResourceTypeEnabled().ToString() + "\n";
+		foreach (IEntity vehicle : s_aSpawned)
+		{
+			if (!vehicle)
+				continue;
+			SCR_ResourceComponent resources = SCR_ResourceComponent.Cast(vehicle.FindComponent(SCR_ResourceComponent));
+			if (!resources)
+				continue;
+			SCR_ResourceEncapsulator store = resources.GetEncapsulator(EResourceType.SUPPLIES);
+			SCR_ResourceContainer own = resources.GetContainer(EResourceType.SUPPLIES);
+			if (store)
+			{
+				if (!arg.IsEmpty() && vehicle == s_Vehicle)
+				{
+					float change = arg.ToFloat() - store.GetAggregatedResourceValue();
+					if (change > 0)
+						store.RequestGeneration(change);
+					else
+						store.RequestConsumtion(-change);
+				}
+				text += "store " + store.GetAggregatedResourceValue() + "/" + store.GetAggregatedMaxResourceValue();
+			}
+			else if (own)
+				text += "container " + own.GetResourceValue() + "/" + own.GetMaxResourceValue();
+			IEntity child = vehicle.GetChildren();
+			while (child)
+			{
+				resources = SCR_ResourceComponent.Cast(child.FindComponent(SCR_ResourceComponent));
+				if (resources && resources.GetContainer(EResourceType.SUPPLIES))
+				{
+					text += " | " + vehicle.CoordToLocal(child.GetOrigin()).ToString() + " " + resources.GetContainer(EResourceType.SUPPLIES).GetResourceValue();
+					if (child.GetFlags() & EntityFlags.VISIBLE)
+						text += " visible";
+				}
+				child = child.GetSibling();
+			}
+			text += "\n";
+		}
+		return text;
+	}
+
 	protected string Fuel(string arg)
 	{
 		string text;

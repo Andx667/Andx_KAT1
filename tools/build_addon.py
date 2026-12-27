@@ -1701,17 +1701,94 @@ CABIN_DOOR, ANTENNAS, LADDER = (prefab("KAT1_Shelter_" + n.lower(), "VehParts", 
  }}''')))
 
 
-def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False):
+# ---------------------------------------------------------------- supplies: the game's own stacks and its own store, on the truck itself as on the UAZ-452. Only beds without benches carry them
+STACK = '"{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"'      # 250 each, 1.07 m wide, 1.23 m long, 1.11 m high: two side by side fit between the boards and below the canvas, the large ones do not
+STACK_ROWS = {"KAT1": 2, "KAT1_7t": 3, "KAT1_10t": 5}
+SUPPLIES = "Configs/Resources/Supplies"
+
+
+def stacks(truck):
+    """from the front board to the rear, two in a row, not quite straight"""
+    out = []
+    for i in range(2 * STACK_ROWS[truck.key]):
+        row, side = divmod(i, 2)
+        out.append(f'''EntitySlotInfo SupplyStorage_{i + 1:02} {{
+ PivotID "v_root"
+ Offset {(-0.55, 0.55)[side]} 1.58 {0.04 - 1.29 * row:.2f}
+ Angles 0 {180 * ((row + side) % 2) + (1.2, -0.8, -1.5, 0.6, 1)[i % 5]} 0
+ MergePhysics 1
+ Prefab {STACK}
+}}''')
+    return out
+
+
+def supply_actions(where):
+    return [f'''SCR_ResourceContainerVehicle{n}Action {I("supply" + n)} : "{{{g}}}{SUPPLIES}/Actions/Supplies_Vehicle_{n}.conf" {{
+ ParentContextList {{
+  "{where}"
+ }}
+ "Sort Priority" {order}
+}}''' for n, g, order in (("Load", "A0E53319BFA4E848", 14), ("Unload", "F10C4B3E2E87F15B", 15))]
+
+
+SUPPLY_STORE = f'''  SCR_ResourceComponent {I("supplystore")} {{
+   m_aContainers {{
+    SCR_ResourceContainer {I("supplycontainer")} {{
+     m_eResourceRights FACTION
+     m_eStorageType CARGO_VEHICLE
+    }}
+   }}
+   m_aEncapsulators {{
+    SCR_ResourceEncapsulator {I("supplyall")} {{
+     m_sDebugName "Encapsulator - KAT1"
+     m_eResourceRights ALL
+     m_ContainerQueue SCR_ResourceEncapsulatorContainerQueue {I("supplyqueue")} : "{{F214C17E1F29E70A}}{SUPPLIES}/ContainerQueues/Encapsulator/Queue_Encapsulator_Vehicle.conf" {{
+     }}
+     m_aActions {{
+      SCR_ResourceEncapsulatorActionChangeDecay {I("supplydecay")} {{
+      }}
+      SCR_ResourceEncapsulatorActionChangeGain {I("supplygain")} {{
+      }}
+      SCR_ResourceEncapsulatorActionChangeOnEmptyBehavior {I("supplyempty")} {{
+       m_eOnEmptyBehavior HIDE
+      }}
+      SCR_ResourceEncapsulatorActionChangeResourceValue {I("supplyvalue")} {{
+       m_fResourceValueCurrent 0
+      }}
+     }}
+    }}
+   }}
+   m_aConsumers {{
+    SCR_ResourceConsumer {I("supplyload")} : "{{4126DC9D9F44E513}}{SUPPLIES}/Consumers/Consumer_VehicleLoad.conf" {{
+    }}
+    SCR_ResourceConsumer {I("supplyunload")} : "{{3FF0B8C036F14239}}{SUPPLIES}/Consumers/Consumer_VehicleUnload.conf" {{
+    }}
+   }}
+   m_aGenerators {{
+    SCR_ResourceGenerator {I("supplyloadto")} : "{{48782547A13061E2}}{SUPPLIES}/Generators/Generator_VehicleLoad.conf" {{
+    }}
+    SCR_ResourceGenerator {I("supplyunloadto")} : "{{F8496BD9E1CE43B3}}{SUPPLIES}/Generators/Generator_VehicleUnload.conf" {{
+    }}
+   }}
+  }}
+  Andx_KAT1SuppliesComponent {I("supplyscript")} {{
+  }}
+'''      # the M923A1's, starts empty
+
+
+def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False, flatbed=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
-    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["MG3"] * gun; bed = len(truck.axles) < 4 and not tanker and not command; empty = len(truck.axles) == 4 and not troops or mines or tanker; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
+    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["flatbed"] * flatbed + ["MG3"] * gun; bed = len(truck.axles) < 4 and not tanker and not command; supply = flatbed or len(truck.axles) == 4 and not (troops or tanker); empty = supply or mines or tanker; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
-    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT.get(truck.key))] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
+    slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT.get(truck.key))] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", None)] * flatbed + [slot("RegisteringComponentSlotInfo", "Cargo", COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
  PivotID "v_root"
  Offset {game(SH.get(p, (0, 0, 0)))}
  Prefab {ref(f)}
 }}''' for n, p, f in (("Ladder", "ladder", LADDER), ("CabinDoor", "hinge", CABIN_DOOR), ("Antennas", "", ANTENNAS)))] * command
+    if supply:
+        slots += stacks(truck)
     if mines:
         slots += [slot("RegisteringComponentSlotInfo", "Cargo", None), f'''EntitySlotInfo Load {{
  PivotID "v_root"
@@ -1720,7 +1797,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  DisablePhysicsInteraction 1
  Prefab {ref(MINE_LOAD)}
 }}''']
-    places, acts = [context("load", "v_body", f"0 0.62 {truck.body['bones']['v_tailgate'][1]}", 1.1, "0 180 0")] * empty, [storage("load")] * empty      # with benches that action is part of them
+    places, acts = [context("load", "v_body", f"0 0.62 {truck.body['bones']['v_tailgate'][1]}", 1.1, "0 180 0")] * empty, [storage("load")] * empty + supply_actions("load") * supply      # with benches that action is part of them
     for b in [] if mines else [b for b in truck.body["bones"] if b in BOARD_PROC]:      # only while the canvas is down, it is lashed to the boards
         places.append(context(b[2:], b, "0 0.25 0", 0.55)); acts.append(f'''Andx_KAT1BoardAction {I("act" + b)} {{
  ParentContextList {{
@@ -1778,7 +1855,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
    }}
   }}
 '''
-    traits = ["TRAIT_REFUELING"] * tanker + ["TRAIT_RADIO"] * command + ["TRAIT_ARMED"] * gun
+    traits = ["TRAIT_REFUELING"] * tanker + ["TRAIT_SUPPLYSTORAGE_LARGE"] * supply + ["TRAIT_RADIO"] * command + ["TRAIT_ARMED"] * gun
     armed = (f'''
     m_aAuthoredLabels + {{
      {" ".join(traits)}
@@ -1845,11 +1922,11 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     m_Image {ref(f"{PREVIEWS}/{name}.edds")}{armed}
    }}
   }}
-{load}{cloth}{post}{radio}{slots_} }}{nl + ' m_eVehicleType FUEL_TRUCK' if tanker else nl + ' m_eVehicleType COMM_TRUCK' if command else ''}
+{load}{cloth}{post}{radio}{SUPPLY_STORE * supply}{slots_} }}{nl + ' m_eVehicleType FUEL_TRUCK' if tanker else nl + ' m_eVehicleType COMM_TRUCK' if command else nl + ' m_eVehicleType SUPPLY_TRUCK' if supply else ''}
 }}''')
 
 
-VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True)) + ((True, False, False, False, True), (False,) * 5 + (True,), (False, False, False, True), (False, True, False, True)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
+VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True), (False,) * 6 + (True,), (False, True) + (False,) * 4 + (True,)) + ((True, False, False, False, True), (False,) * 5 + (True,), (False, False, False, True), (False, True, False, True)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
 
 # ---------------------------------------------------------------- Game Master: it only offers what its edit mode lists, so our list is added to the game's prefab (same path and ID = change)
 REG = "Configs/Editor/PlaceableEntities/KAT1_Vehicles.conf"

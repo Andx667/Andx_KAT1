@@ -4,7 +4,7 @@ For people who want to change the addon or build on it. Sizes, sources and test 
 
 ## Files
 
-- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The eighteen versions add canvas, benches, tank unit, radio cabin, mines and gun. `KAT1_MiV_85` is the trailer.
+- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The twenty-two versions add canvas, benches, supplies, tank unit, radio cabin, mines and gun. `KAT1_MiV_85` is the trailer.
 - **Generated:** `tools/build_addon.py` writes materials, prefabs, animations and import settings. `TRUCKS` in it holds axles, mass, engine, springs and dampers of each type. Resource IDs come from the file path and never change.
 - **Models:** the 7 t and 10 t have their own body, canvas, benches, rear lamps and wreck. Cab, wheels, gun, ring and hatch come from the 5 t.
 

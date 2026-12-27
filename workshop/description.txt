@@ -10,6 +10,7 @@ CARRY YOUR SQUAD
 
 KEEP THE OTHERS MOVING
 - Winch with 40 m of cable, to the front or the rear, on every truck
+- Supplies on every empty bed: 1,000 (5 t), 1,500 (7 t) or 2,500 (10 t), with stacks of crates that show the load
 - Fuel tanker with 2,300 litres on the 7 t or 4,600 litres on the 10 t
 - Convoy flags: blue, and green for the last vehicle
 
@@ -31,8 +32,8 @@ A CAB THAT WORKS
 - Roof hatch to open and close
 
 VERSIONS
-- 5 t and 7 t: open bed or canvas, each with or without MG3
-- 10 t: empty flatbed, troop benches or fuel tanker, each with or without MG3
+- 5 t and 7 t: benches with open bed or canvas, or an empty flatbed for supplies, each with or without MG3
+- 10 t: empty flatbed for supplies, troop benches or fuel tanker, each with or without MG3
 - 7 t with canvas and a load of mines
 - 7 t with command post
 - 7 t as fuel tanker, with or without MG3
@@ -44,7 +45,6 @@ All versions are in the Game Master's list. In the World Editor they are in the 
 
 KNOWN LIMITS
 - Early version. Tested on a local server with one player, not yet with several players
-- No supplies
 
 SOURCE AND BUG REPORTS
 GitHub: https://github.com/Andx667/Andx_KAT1

@@ -43,4 +43,24 @@ Climb in at the tailgate. When you get out you first stand in the bed and then s
 
 ## Storage
 
-Open the storage at the tailgate. The trucks carry **no supplies** for Conflict and the like.
+Open the storage at the tailgate.
+
+## Supplies
+
+![7 t flatbed with a full load of supplies](images/supplies.jpg)
+
+Every truck with an empty bed carries **supplies**, for Conflict and other game modes that use them:
+
+| Truck | Supplies |
+| --- | --- |
+| 5 t (flatbed) | 1,000 |
+| 7 t (flatbed) | 1,500 |
+| 10 t | 2,500 |
+
+Park near a supply store, go to the tailgate and hold the action to load or unload supplies, as on the game's own trucks. Stacks of crates on the bed show how much is on board, one for every 250. They also fit under the canvas.
+
+Trucks with benches, a tank, the command post or the load of mines carry no supplies. If the truck is destroyed, its load is lost.
+
+!!! note
+
+    The actions appear only if the game mode uses supplies. In the Game Master they can be switched off for the whole game, and on Arland they start switched off.

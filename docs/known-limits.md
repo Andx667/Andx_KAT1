@@ -4,6 +4,7 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 
 ## Not tested
 
+- Holding the supply actions as a real player on a server
 - Several real players at the same time, and players with a slow connection
 - Gun and lights on a server
 - Conflict and other game modes than the Game Master
@@ -16,7 +17,6 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 
 | Feature | Reason |
 | --- | --- |
-| Supplies | Left out on purpose for now |
 | Orange beacon | No photo shows one on a KAT1 |
 | Reversing lamp | Not found on any photo |
 | Air pressure on the gauge | The game has no value for it |
@@ -33,6 +33,7 @@ So far the trucks were tested in the Workbench and on a local dedicated server w
 - The command post has no awning, and its two units at the front end of the cabin are only for show.
 - The convoy flag always blows towards the rear of the truck, whatever the wind. Through an open door the cloth may show.
 - The side boards open only while the canvas is down, because the canvas is tied to them.
+- Supplies are only on trucks with an empty bed, not between the benches.
 - The canvas goes up and down at once after the ten seconds, without a movement.
 - The winch cable is a straight line. It does not bend around trees or corners.
 - The trailer is pulled to the coupling by itself when you couple it. Its drawbar does not bend.

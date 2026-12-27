@@ -190,6 +190,12 @@ def specials():
     guide("mine-layer-seat", shot("mine-layer-seat", "-1.4 3.1 -2.6 0.7 1.5 0.2 48"))
 
 
+def supplies():
+    truck("KAT1_7t_flatbed")
+    t("supplies", "99999", 1); act("Open side board"); act("Open tailgate")
+    a = shot("supplies", "6.4 4.0 -9.2 0 1.6 -1.5 33"); guide("supplies", a); shop("13_supplies", a)
+
+
 def command():
     """Command post from behind, set up, and the cabin inside"""
     truck("KAT1_7t_command", place="2960 1640 20")
@@ -210,11 +216,16 @@ def previews():
             continue
         truck(file.stem)
         long = 1.17 if "10t" in file.stem else 1
+        loaded = "flatbed" in file.stem or file.stem in ("KAT1_10t", "KAT1_10t_MG3")
+        if loaded:
+            t("supplies", "99999", 1)
         # the trailer from behind, where its ploughs are; the mines through the open canvas
         if "MiV" in file.stem:
             a = shot(file.stem, "4.6 2.7 -6.4 0 1.15 0.35 31", 4 / 3)
         elif file.stem.endswith("mines"):
             a = shot(file.stem, "5.2 3.6 -9.8 0 1.5 -0.9 28", 4 / 3)
+        elif loaded:      # over the side boards on the load, or it looks like the version with benches
+            a = shot(file.stem, f"{6.6 * long} {5.2 * long} {8.6 * long} 0 1.45 -0.3 23", 4 / 3)
         else:
             a = shot(file.stem, f"{6.6 * long} {2.9 * long} {9.6 * long} 0 1.45 -0.3 23", 4 / 3)
         k = min(a.width / 4, a.height / 3)      # the menu draws them 4:3
@@ -231,6 +242,6 @@ def thumbnail():
     a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
 
 
-for scene in (types, bed, details, flags, cab, night, specials, command, previews, thumbnail):
+for scene in (types, bed, details, flags, cab, night, specials, supplies, command, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()

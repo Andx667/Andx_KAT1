@@ -19,7 +19,7 @@ The trucks need the **Bundeswehr Mod** (about 4 GB). The Workshop offers to down
 | Open bed with benches | yes | yes | (troops) |
 | Canvas | (canvas) | (canvas) | none, as on the real truck |
 | MG3 on the roof | (MG3), (canvas, MG3) | (MG3), (canvas, MG3) | (MG3), (troops, MG3) |
-| Empty flatbed | no | no | plain version and (MG3) |
+| Empty flatbed for [supplies](bed.md#supplies) | (flatbed), (flatbed, MG3) | (flatbed), (flatbed, MG3) | plain version and (MG3) |
 | Fuel tanker | no | (tanker), (tanker, MG3) | (tanker), (tanker, MG3) |
 | Load of mines | no | (canvas, mines) | no |
 | Radio cabin | no | (command post) | no |
