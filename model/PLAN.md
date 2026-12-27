@@ -245,6 +245,29 @@ Not tested: several players, bad connection, side boards, gun, lights and refuel
 
 Guide cross at the rear: measured again on four photos after a remark by Andx: plate 270 mm, bars 52 x 240 mm, `model/guide_cross.py`.
 
+## Fourth round: tanker 7 t, removable canvas, supply, repair, Conflict (decided 2026-12-27)
+Andx: 0.1.0 is released first, without any of this. Then these together. Supplies are wanted now (replaces "no supplies" above). Nothing built yet; `addon/` stays untouched until 0.1.0 is out.
+
+Found in the game's files (1.9):
+- **Supply:** M923A1 cargo beds carry a resource container (`CARGO_VEHICLE`), stacks of boxes that show the load (`SupplyStack_Small_01_Vehicle_CanvasTruck.et`), vehicle type `SUPPLY_TRUCK`, label `TRAIT_SUPPLYSTORAGE_LARGE`. Loading and unloading come with it.
+- **Repair:** `Vehicle_RepairBox_Base.et` brings repair station, salvage and a supply store of 350. Vehicle: labels `TRAIT_REPAIRING`, `TRAIT_VEHICLE_REARMING`, four repair kits.
+- **Conflict:** vehicle depots read the vehicle catalogue of the faction; an entry needs `SCR_EntityCatalogSpawnerData` with a slot size. The Bundeswehr Mod has a catalogue (`BWAR_Vehicles_EntityCatalog.conf`) with such entries, but its faction managers use `SCR_Faction`, not `SCR_CampaignFaction`, and it has no Conflict scenario: nobody can play Conflict as the Bundeswehr with that mod alone.
+- Catalogue entries with editor data list a truck twice in the Game Master (lesson of the Fennek): give them spawner data only.
+
+Order: tanker 7 t, removable canvas, supply, repair truck, Conflict. Decided by Andx:
+- Conflict: only entries in the vehicle catalogue of the Bundeswehr Mod's faction, for scenarios made by others. No scenario of our own, no trucks for the US side. A test needs a throwaway Conflict setup with the Bundeswehr as a side, outside the addon.
+- Supplies only on beds without benches (final word of Andx, replaces "between the benches"). So far only the empty 10 t is one, every 5 t and 7 t with a bed has benches. New: flatbed 5 t and 7 t without benches, each with and without MG3 like the other versions (4 prefabs, same body, no new model).
+  Amounts in stacks of 250 that show the load: 1000 (5 t), 1500 (7 t, as M923A1 and Ural), 2500 (10 t, existing empty version and its MG3 twin). Troop versions, mine truck, tanker and command post carry none; the repair truck gets the store of 350 of the game's station.
+  No canvas version without benches: the removable canvas below covers the closed supply truck.
+- **Removable canvas** (Andx agreed): put up and taken down in the game on every 5 t and 7 t with a bed, with and without benches. Not on the 10 t, tanker, command post and mine truck (its load is made for the canvas; assumed). The ready-made canvas versions stay, theirs comes off too.
+  - Player: "Put up canvas" / "Take down canvas" at the rear of the bed, held about 10 s, only while the truck stands still. Game Master: a checkbox in the properties.
+  - Server decides, state replicated in `Andx_KAT1CanvasComponent`, right for late joiners, stored in saved games.
+  - Side boards must be closed first and stay locked while it is up. Flap action and camouflage only while it is up.
+  - Supply stacks must fit under the canvas and between the closed side boards.
+  - To check: collider of the canvas after the change, wreck with and without it, getting in and out, side boards on a server with a client.
+
+The decorative loads are dropped if the supply stacks show the cargo.
+
 ## Ideas for later (2026-12-27, kept on the user's word, nothing decided)
 | Version | Pictures in `refs/mns` | Use in the game | Effort |
 | --- | --- | --- | --- |
