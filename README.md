@@ -1,4 +1,4 @@
-# Andx KAT1
+# Andx' KAT1
 
 Bundeswehr KAT1 trucks for Arma Reforger, by [Andx](https://github.com/Andx667).
 

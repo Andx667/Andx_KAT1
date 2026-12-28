@@ -1,7 +1,7 @@
 # User guide, built with Zensical (https://zensical.org): pip install zensical, then "zensical serve"
 [project]
 site_url = "https://andx667.github.io/Andx_KAT1/"
-site_name = "Andx KAT1"
+site_name = "Andx' KAT1"
 site_description = "User guide for the KAT1 trucks in Arma Reforger"
 copyright = "Andx. Not affiliated with or endorsed by Bohemia Interactive, MAN, Rheinmetall or the Bundeswehr."
 repo_url = "https://github.com/Andx667/Andx_KAT1"

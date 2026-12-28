@@ -1,4 +1,4 @@
-# Andx KAT1
+# Andx' KAT1
 
 ![KAT1 5 t with canvas on a farm track](images/hero.jpg)
 

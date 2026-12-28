@@ -1,4 +1,4 @@
-# Andx KAT1 (Andx_KAT1)
+# Andx' KAT1 (Andx_KAT1)
 
 Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek. Own project of Andx.
 

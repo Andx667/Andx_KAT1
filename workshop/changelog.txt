@@ -1,9 +1,9 @@
 1.2.0
+- The mod is now called Andx' KAT1, and the trucks are listed as KAT1 in the game
 - New MG3 and mount, the gun based on the model by kingstonlee96: the belt runs through the gun, bolt, cover and cocking handle move, and the gunner reloads step by step
 - Noticeably more recoil
 - The gunner stands further forward and no longer reaches through the ring
 - Command post: LOST, the battle management system of the Bundeswehr Mod, on a new monitor. Both operators can switch it on and use the map, also while driving
-- The mod is now called Andx KAT1, and the trucks are listed as KAT1 in the game
 - No maker's name on the front of the cab any more
 
 1.1.0
