@@ -213,6 +213,9 @@ def command():
     act("Open cabin door")
     a = shot("command-post", "-6.4 3.4 -10.4 0 2 -2.6 42"); guide("command-post", a); shop("12_command_post", a)
     guide("command-post-inside", shot("command-post-inside", "-0.05 3.1 -4.3 0.1 2.5 -1 78"))
+    t("act", [x for x in t("actions").splitlines() if "SCR_GetInUserAction" in x and "VehiclePosition_Passenger" in x][-1].split()[0], 4); t("me", "", 3)      # the operator at the monitor: LOST shows only to a player in the seat
+    act("#BWAR-BMS-PowerOn"); time.sleep(6)
+    guide("command-post-lost", shot("command-post-lost", "0.05 2.95 -0.85 0.84 2.55 -1.33 42"))
 
 
 def repair():

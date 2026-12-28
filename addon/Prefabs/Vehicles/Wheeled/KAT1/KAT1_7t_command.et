@@ -133,6 +133,24 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      Radius 0.8
      Omnidirectional 1
     }
+    UserActionContext "{51C7B54B2E0DBFF9}" {
+     ContextName "bms"
+     Position PointInfo "{403E46913AFBF2B2}" {
+      PivotID "v_root"
+      Offset 0.846 2.606 -1.320
+     }
+     Radius 0.13
+     Omnidirectional 1
+    }
+    UserActionContext "{F77CCA390104D7A9}" {
+     ContextName "bms_power"
+     Position PointInfo "{1B9D7D95F32AEDEF}" {
+      PivotID "v_root"
+      Offset 0.826 2.441 -1.460
+     }
+     Radius 0.05
+     Omnidirectional 1
+    }
    }
    additionalActions {
     Andx_KAT1BoardAction "{60C82E11B95BE302}" {
@@ -179,6 +197,40 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      }
      Duration 0.5
     }
+    BWAR_BMSOpenUserAction "{664E1C1131D4C623}" {
+     ParentContextList {
+      "bms"
+     }
+     UIInfo SCR_ActionUIInfo "{AF9D19CCFCB61AB2}" {
+      Name "#BWAR-BMS-Open"
+     }
+    }
+    BWAR_BMSZoomUserAction "{4249CB5713F7DEE0}" {
+     ParentContextList {
+      "bms"
+     }
+     UIInfo SCR_ActionUIInfo "{99FE8A4098408168}" {
+      Name "#BWAR-BMS-Zoom"
+     }
+     Duration -1
+     PerformPerFrame 1
+    }
+    BWAR_BMSFollowUserAction "{9174FCB5145AFE91}" {
+     ParentContextList {
+      "bms"
+     }
+     UIInfo SCR_ActionUIInfo "{DE0DA11AD0BBAA3E}" {
+      Name "#BWAR-BMS-FollowOn"
+     }
+    }
+    BWAR_BMSPowerUserAction "{F15AEB22D38E09EF}" {
+     ParentContextList {
+      "bms_power"
+     }
+     UIInfo SCR_ActionUIInfo "{3BC5AC7D1F00C892}" {
+      Name "#BWAR-BMS-PowerOn"
+     }
+    }
    }
   }
   Andx_KAT1CommandPostComponent "{85C3EC559D147C16}" {
@@ -195,6 +247,19 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
     RelayTransceiver "{5A9ABE5DB2EE7018}" {
      "Transmitting Range" 2000
     }
+   }
+  }
+  BWAR_BMSComponent "{1A0292063F45248E}" {
+   m_aUserCompartments {
+    "Passenger_l1" "Passenger_r1"
+   }
+   m_OwnSymbol SCR_MilitarySymbol "{1E6835E47D635F64}" {
+    m_Identity BLUFOR
+    m_Dimension LAND
+    m_Icons 65536
+   }
+   m_aBootCredits {
+    "Loading map data" "Checking position" "Starting data link"
    }
   }
   SlotManagerComponent "{55BCE45E438E4CFF}" {
@@ -219,6 +284,11 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      PivotID "v_root"
      Offset 0.000 0.000 0.000
      Prefab "{032119A7C55A11AF}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_antennas.et"
+    }
+    EntitySlotInfo LOST_Screen {
+     PivotID "v_root"
+     Offset 0.846 2.606 -1.320
+     Prefab "{09B10409F650B81D}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_Screen.et"
     }
    }
   }

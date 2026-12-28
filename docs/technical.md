@@ -37,6 +37,10 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 
 Clients do not run `EOnFrame` for vehicles that they do not simulate themselves. Doors, hatch, command post and carried items therefore move by a timer (`CallLater` with delay 0). The server decides on the states, each machine shows the movement.
 
+## LOST in the command post
+
+`BWAR_BMSComponent` of the Bundeswehr Mod sits on the truck, seats `Passenger_l1` and `Passenger_r1`. Its screen component on `VehParts/KAT1_Shelter_Screen.et` finds it by itself, the four actions use the contexts `bms` and `bms_power`. The glass is a model of its own (`model/desk_screen.py`), because the component hides the whole entity while LOST is off; the standby picture behind it belongs to the room. All of it is in `LOST...` in `tools/build_addon.py`. An update of the Bundeswehr Mod that renames these classes breaks the prefab.
+
 ## Conflict
 
 `Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf` adds the trucks to the vehicle catalogue of the Bundeswehr Mod. `DEPOT` in `build_addon.py` lists the versions that depots offer, `price()` sets supplies and rank. Prices follow the game's own trucks. `Andx_KAT1DepotSlot.c` keeps parts without physics out of the game's check for a free parking slot.

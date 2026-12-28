@@ -18,6 +18,23 @@ The **7 t (command post)** carries a closed radio cabin on its bed. Once it is s
 
 Two operators can sit at the desks. The seats can only be used while the **door is open**. Lamps and displays are on while the post is set up.
 
+## LOST: the digital map
+
+![Monitor on the desk with the map of LOST](images/command-post-lost.jpg)
+
+The monitor on the desk runs **LOST**, the battle management system of the Bundeswehr Mod: a map with your own position, the map markers and the drawings of your side. Both operators can use it. The one beside the monitor has it right in front, the other one has to turn round.
+
+1. Look at the keys below the picture and choose **LOST: Switch On**. It takes a few seconds to start.
+2. Look at the picture itself for the other actions:
+
+| Action | Effect |
+| --- | --- |
+| **Open LOST** | Opens the map in full size, with markers, drawing and measuring tools |
+| **LOST Zoom** | Hold the action key and turn the mouse wheel |
+| **LOST: Follow Own Position** | Keeps the truck in the centre, or lets the map stand still |
+
+LOST keeps running when the post is packed up, so operators who stay in their seats can follow the route **while driving**.
+
 ## Respawn at the truck
 
 The spawn point works while all of this is true:

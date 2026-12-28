@@ -98,7 +98,7 @@ No source was found for these.
 - **Winch:** winding speed, places where the rope leaves on 5 t and 7 t
 - **Tank units:** width of the tanks, weight (10 t 1.2 t empty, 7 t 1.6 t with fuel), places of gauges, valve and pressure vessel
 - **MiV 85:** weight 2.9 t, centre of mass, springs, weight of a mine (7.5 kg), spacing, size of the cages, arms of the wheels, underside, inside of the chute
-- **Command post:** width and front of the two units at the front end, antennas, places of racks, right desk, map board, clock, distribution board and screen
+- **Command post:** width and front of the two units at the front end, antennas, places of racks, right desk, map board, clock, distribution board. The monitor is of today: Andx wanted a modern, larger one for LOST instead of the tube of the photos
 - **Repair truck:** the whole inside (`workshop_room.py`)
 - **Conflict:** prices follow the game's trucks (transport 200, tanker 160, repair 125, command 420 from sergeant, ammunition 380 from corporal); own are the steps between 5 t, 7 t and 10 t, 100 more for the MG3 and 100 for the trailer
 

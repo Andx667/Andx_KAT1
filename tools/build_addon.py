@@ -84,6 +84,7 @@ MATERIAL["Parts_Cab"] = emat("Parts_Cab", "MatPBRMulti", **surface("Cab", "parts
 MATERIAL["Dials"] = emat("Dials", **CABIN, BCRMap=tex("KAT1_Dials_BCR"))
 MATERIAL["Dials_Glow"] = emat("Dials_Glow", **CABIN, BCRMap=tex("KAT1_Dials_BCR"), EmissiveMap=tex("KAT1_Dials_EM"), Emissive="1 1 1 0", EmissiveLV=0.5, EmissiveAbsoluteLV=0)
 MATERIAL["Radio"] = emat("Radio", BCRMap=tex("KAT1_Radio_BCR"), EmissiveMap=tex("KAT1_Radio_EM"), Emissive="1 1 1 0", EmissiveLV=2, EmissiveAbsoluteLV=0)      # fronts of the sets in the cabin: displays, screen and lamps glow
+MATERIAL["Screen_LOST"] = emat("Screen_Off", Color="0.004 0.004 0.004 1", RoughnessScale=0.2, MetalnessScale=0)      # the prefab puts the live picture of the Bundeswehr Mod on it
 MATERIAL["Mirror"] = emat("Mirror", "MatCommon", Color="0.9 0.9 0.9 1", CastShadow=0, ReceiveShadow=0, NoDecals=1, CrossFade=0, AlbedoMap='"$rendertarget"', DisablePrexposure=0, DisableEmptyRTRender=1)      # live picture, see Andx_KAT1MirrorsComponent
 MIRROR_VIEW = emat("Mirror_View", "HDREffect", TargetBrightness=0.18, SpeedDarkToBright=20, SpeedBrightToDark=20, ToneMapping="Linear", HDR=0, BloomIntensity=0, Vignette=0)      # leaves the picture unexposed: the eye behind the wheel exposes it together with everything else
 MATERIAL["Wreck_Burnt"] = emat("Wreck_Burnt", BCRMap=tex("KAT1_Wreck_BCR"), NMOMap=tex("KAT1_Paint_NMO"))
@@ -1897,6 +1898,66 @@ KITS = f'''  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
   }}
 '''      # as many as in the game's repair trucks
 
+# LOST, the battle management system of the Bundeswehr Mod (dependency), on the computer of the second operator. Only its components, layout and material are linked, no files copied. It runs from the battery, so also while driving.
+# Its component hides the whole entity while LOST is off, so the glass is a model of its own (model/desk_screen.py)
+LOST_USERS = '"Passenger_l1" "Passenger_r1"'
+LOST_AT = MAN["KAT1_Shelter_Screen"]["place"]
+LOST_SCREEN = prefab("KAT1_Shelter_Screen", "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  BWAR_BMSScreenComponent {I("lostscreen")} {{
+   m_sLayout "{{7E2A5C93D14B6F08}}UI/layouts/BMS/BWAR_BMS_Screen_RODA.layout"
+   m_aViewerCompartments {{
+    {LOST_USERS}
+   }}
+   m_fMapPhysicalWidth {MAN["KAT1_Shelter_Screen"]["live"] * 0.95:.2f}
+   m_iDayEmissive 200
+   m_iNightEmissive 8
+  }}
+  MeshObject {I("lostmesh")} {{
+   Object {ref(model("KAT1_Shelter_Screen"))}
+   Materials {{
+    MaterialAssignClass {I("lostassign")} {{
+     SourceMaterial "Screen_LOST"
+     AssignedMaterial "{{3C7A9E15B2D84F60}}Assets/Vehicles/Wheeled/Boxer/Modules/ModuleParts/Data/BWAR_Boxer_BMS_Screen.emat"
+    }}
+   }}
+  }}
+  Hierarchy {I("losthierarchy")} {{
+  }}
+  ParametricMaterialInstanceComponent {I("lostmaterial")} {{
+  }}
+ }}
+}}''')
+LOST = f'''  BWAR_BMSComponent {I("lost")} {{
+   m_aUserCompartments {{
+    {LOST_USERS}
+   }}
+   m_OwnSymbol SCR_MilitarySymbol {I("lostsymbol")} {{
+    m_Identity BLUFOR
+    m_Dimension LAND
+    m_Icons 65536
+   }}
+   m_aBootCredits {{
+    "Loading map data" "Checking position" "Starting data link"
+   }}
+  }}
+'''      # icon: 65536 mobile headquarters
+LOST_PLACES = [context("bms", "v_root", game(LOST_AT), 0.13), context("bms_power", "v_root", game((LOST_AT[0] - 0.02, LOST_AT[1] - 0.14, LOST_AT[2] - 0.165)), 0.05)]      # picture; the keys below it
+LOST_ACTIONS = [f'''BWAR_BMS{k}UserAction {I("actlost" + k)} {{
+ ParentContextList {{
+  "{c}"
+ }}
+ UIInfo SCR_ActionUIInfo {I("actlostinfo" + k)} {{
+  Name "#BWAR-BMS-{name}"
+ }}{more}
+}}''' for k, c, name, more in (("Open", "bms", "Open", ""), ("Zoom", "bms", "Zoom", "\n Duration -1\n PerformPerFrame 1"), ("Follow", "bms", "FollowOn", ""), ("Power", "bms_power", "PowerOn", ""))]
+LOST_SLOT = f'''EntitySlotInfo LOST_Screen {{
+ PivotID "v_root"
+ Offset {game(LOST_AT)}
+ Prefab {ref(LOST_SCREEN)}
+}}'''
+
 
 def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False, flatbed=False, repair=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
@@ -1908,7 +1969,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  PivotID "v_root"
  Offset {game(SH.get(p, (0, 0, 0)))}
  Prefab {ref(f)}
-}}''' for n, p, f in (("Ladder", "ladder", LADDER), ("CabinDoor", "hinge", CABIN_DOOR), ("Antennas", "", ANTENNAS))[:3 - repair])] * cabin + [f'''RegisteringComponentSlotInfo Arsenal {{
+}}''' for n, p, f in (("Ladder", "ladder", LADDER), ("CabinDoor", "hinge", CABIN_DOOR), ("Antennas", "", ANTENNAS))[:3 - repair])] * cabin + [LOST_SLOT] * command + [f'''RegisteringComponentSlotInfo Arsenal {{
  Prefab "{KIT_SLOT}"
  DisablePhysicsInteraction 1
 }}'''] * repair
@@ -1955,6 +2016,8 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  }}
  Duration {t}
 }}''')
+    if command:
+        places += LOST_PLACES; acts += LOST_ACTIONS
     cloth = f'''  Andx_KAT1CanvasComponent {I("canvasscript")} {{
 {"" if canvas else f"""   m_bFitted 0
    m_sClothPart {ref(CANVAS if truck.key == "KAT1" else CANVAS7)}
@@ -2025,7 +2088,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
     }
    }
   }
-''' if command else ""      # reach of the game's command truck
+''' + LOST if command else ""      # reach of the game's command truck
     belts = f'''  SCR_UniversalInventoryStorageComponent "{{5916C58171230A92}}" {{
    MultiSlots {{
     MultiSlotConfiguration {I("belts")} {{

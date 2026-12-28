@@ -11,6 +11,7 @@ for _m in sorted([*(REPO / "model" / "export").glob("manifest_*t.json"), *(REPO 
     _d = json.loads(_m.read_text()); MAN["sheets"].update(_d.pop("sheets")); MAN[_m.stem[9:]] = _d.pop("wheel", None) or _d.pop("miv", None) or _d.pop("shelter", None) or {}; _d.pop("lift"); MAN.update(_d)
 MAN.update(json.loads((REPO / "model" / "export" / "manifest_mirrors.json").read_text()))      # model/mirror_panes.py
 MAN.update(json.loads((REPO / "model" / "export" / "manifest_flag.json").read_text()))      # model/flag_pole.py
+MAN.update(json.loads((REPO / "model" / "export" / "manifest_screen.json").read_text()))      # model/desk_screen.py
 MAN.update(json.loads((REPO / "model" / "export" / "manifest_canvas.json").read_text()))      # model/canvas.py
 A = "Assets/Vehicles/Wheeled/KAT1"
 P = "Prefabs/Vehicles/Wheeled/KAT1"
