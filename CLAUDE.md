@@ -4,7 +4,8 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 
 - **Prefix** `Andx_KAT1`, seed for resource IDs `Andx_KAT1:`. Never change either after the first release
 - **Hard dependency**: Bundeswehr Mod (`59673B087BFF710C`). Refer to its files, never copy them
-- **Read first**: `model/PLAN.md` (decisions, data, next step) and the lessons in `../Andx_Fennek/CLAUDE.md`
+- **Read first**: `model/PLAN.md` (open points, decisions, sizes, estimates), `docs/technical.md` (how it works) and the lessons in `../Andx_Fennek/CLAUDE.md`
+- **Two working copies**: `../Andx_KAT1` stays on `main`, releases are uploaded from there. Work happens in `../kat1_dev`, a git worktree of the same repository
 
 ## Goals (Andx, for all of their mods)
 - Highest possible quality in textures, models and features, without forgetting user experience and actual playability.
@@ -14,77 +15,86 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 1. `addon/` is the only part that gets published. Model scripts exist once, in `model/`.
 2. Never edit generated files, change the script that writes them.
 3. Reference photos are for measuring only: not in git, not published. Add every new one to `model/refs/SOURCES.md`.
-4. Mark guesses in `model/PLAN.md`. Say what was tested and how.
+4. Mark guesses in `model/PLAN.md` under Estimates. Say what was tested and how. The plan is no diary: when a step is done, remove it there, keep lessons here and leave the history to git.
 5. Commit, push, merge or publish only when asked. Every release is a GitHub release first, then the same commit goes on the Workshop under the same version number (see Releases in `CONTRIBUTING.md`). Work on a branch, one topic per pull request. The guide goes online only through the workflow `docs.yml`, started by hand.
 6. Changes that players notice also belong in `docs/` and `workshop/`, all in English only.
 
-## Model
+## Build
+1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out, `-- 7t`, `-- 10t` or `-- miv` builds the others)
+2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`; the same with `kat1_7t.blend` and `kat1_10t.blend` writes `manifest_7t.json` and `manifest_10t.json`, with `kat1_miv.blend` `manifest_miv.json`
+3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py`, then the same with `kat1_export_7t.blend`, `kat1_export_10t.blend` and `kat1_export_miv.blend`, always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7). After a change to nothing but gun or ring: 2 with `-- gun`, 3 with `kat1_export_gun.blend`, 5 with `Gun`, about 2 minutes, all other models and sheets stay as they are
+4. `blender -b --factory-startup model/kat1_5t.blend -P model/mirror_panes.py` writes the live glass of the mirrors and `manifest_mirrors.json`: only after a change to the mirrors
+5. `python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Trailer] [Gear] [Gun] [Cab] [Dials]` writes the textures; they can run side by side, three at a time; `python model/make_sign_textures.py` for plates and signs
+6. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
+7. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
+
+- `python tools/workbench.py import .xob` builds only the models: use it after a change to a single type.
+- If Workbench crashed, its CrashReporter keeps port 5790 and the next start hangs. End that process first.
+- Scripts in `WorkbenchGame` load only when Workbench starts, those in `Game` also with `validate`.
+- After `tool stop` wait 4 s before importing or playing, or the game does not start.
+
+## Model: how the scripts fit together
 - Metres, +Y forward, +X the truck's right, ground at Z 0, origin midway between first and last axle.
+- `model/build_kat1.py` takes its sizes from `TYPES`: 5 t, 7 t, 10 t; `pick(a, b, c)` chooses a value per type, `SIX` and `EIGHT` mark parts only the 7 t or 10 t has. The front axle is at y = 2.25 in every type, so cab, gun, camouflage, seats and action points in front are the same numbers everywhere; only what lies behind differs.
+- 7 t and 10 t add only their own models: body, canvas (not the 10 t), benches, rear lamps, wreck (`KAT1_7t_...`, `KAT1_10t_...`), on one sheet each, `Truck7` and `Truck10`. Wheel, gun, ring, hatch, the sheets Cab, Gear and Gun come from the 5 t. The inside of the cab takes its places on the sheet Cab face by face from the 5 t (`model/export/cab_uv.npz`), so after a change to the cab all types have to be exported and baked, the 5 t first.
+- `TRUCKS` in `tools/build_addon.py` holds what differs in the game: axles, mass, engine, springs, dampers, share of the torque.
+- Helper scripts share their variables with `build_kat1.py`. Give new ones names of their own: `winch.py` once overwrote `RY`, the middle of the roof ring, and hatch, MG3 and gunner of every truck moved to the tail.
 - Small parts carry the property `size` (metres): the export drops parts below 0.12, 0.5 and 1 m from detail levels 1, 2 and 3. Set it by hand for many bolts in one mesh, and for parts that must stay visible from afar.
 - Everything on a door is called `Door_..._L` or `Door_..._R`, on the tailgate `Gate_...`: the name decides which bone moves it.
 - The cab interior is `model/cab_interior.py`, run by `build_kat1.py` with its variables. Parts are called `In_...`, on a door `Door_In_...`, on the wheel `Steering_...`: the name puts them on the baked sheet Cab. Instruments and labels use the drawn atlas `Dials`: areas in `ATLAS` (`camo_pattern.py`), drawing in `dials()` (`make_textures.py`).
 - Small outside parts are in `model/outside_details.py`, run the same way.
-- MG3, ring and hatch lid: `model/roof_gun.py`. Plates and signs: `model/markings.py`, pictures by `model/make_sign_textures.py`; the materials are slots that `Andx_KAT1MarkingsComponent` exchanges.
-- `model/build_kat1.py` takes its sizes from `TYPES`: 5 t, 7 t, 10 t; `pick(a, b, c)` chooses a value per type, `SIX` and `EIGHT` mark parts only the 7 t or 10 t has. The front axle is at y = 2.25 in every type, so cab, gun, camouflage, seats and action points in front are the same numbers everywhere; only what lies behind differs.
-- Helper scripts share their variables with `build_kat1.py`. Give new ones names of their own: `winch.py` once overwrote `RY`, the middle of the roof ring, and hatch, MG3 and gunner of every truck moved to the tail.
+- MG3, ring and hatch lid: `model/roof_gun.py`. The gun is the model of kingstonlee96 (`model/third_party`, CC BY 4.0: name them wherever the mod is published), sorted into parts by `load_gun()`; the same as on the Unimog, so make changes in both: `load_gun()`, `Andx_KAT1GunComponent`, `KICK` and `hand()`. Bones: `w_root` post with box and lid, `w_turret_vertical` cradle, `w_gun` slides in it with every shot and carries sights, hands and moving parts, `w_belt_00` to `19` the rounds. The component moves them by the timeline of the reload; the game reloads, the server passes on only that it has begun. More in the lessons of `../unimog_dev/CLAUDE.md`. Plates and signs: `model/markings.py`, pictures by `model/make_sign_textures.py`; the materials are slots that `Andx_KAT1MarkingsComponent` exchanges.
+- Winch: `model/winch.py`. Tank unit: `model/tank.py`. Side boards have a bone each, parts are called `Bed_Board_...`.
 - Convoy flag: pole by `model/flag_pole.py` (own manifest, no baking), cloth is the game's flag made smaller. Both are local entities that `Andx_KAT1FlagComponent` spawns only while a flag is up.
 - Canvas: `model/canvas.py` exports cloth, bows and both states of the flap (own manifest); `build_kat1.py` only borrows the pieces for its pictures. `python model/make_canvas_textures.py` draws olive and camouflage. The sheet is the unrolled cloth, 6.6 m wide, no baking.
-- A material that changes only on one side of a cloth means that the faces look the wrong way: the game draws only front faces, Blender's renders both.
-- Settings in the Game Master's window: one more entry in `Configs/Editor/AttributeLists/Edit.conf` and a class like `Andx_KAT1CanvasEditorAttribute`. `tool canvas 1` calls it (open the Game Master first).
-- `python tools/workbench.py import .xob` builds only the models: use it after a change to a single type.
-- Supplies: `stacks()` and `SUPPLY_STORE` in `tools/build_addon.py`, only on beds without benches. GM Arland starts with supplies switched off: `tool supplies on`, then `tool supplies 600` fills the truck. Wait 1.5 s between two supply actions, the game updates the numbers late.
-- Winch: `model/winch.py`. Tank unit: `model/tank.py`. Side boards have a bone each, parts are called `Bed_Board_...`.
 - Mine laying trailer with its stand-in mine: `model/miv.py`, run by `build_kat1.py -- miv`, exported by `export_miv.py`, which `export_kat1.py` runs. Sheet `Trailer`.
-- When the truck is destroyed the game swaps only the body for `KAT1_..._Wreck`. Attached parts need `Andx_KAT1PartComponent` (hides or swaps them). The wreck has no bones or points, so whatever stays attached sits at the origin of the truck: `KAT1_Mount_Wreck` is modelled in the truck's coordinates.
-- Lamps that only glow (`_Light_Convoy`, `_Light_Dials`, `_Light_Warn_...`) are thin copies in front of the unlit parts, without hit box. Blackout uses the light type SearchLight.
-- 7 t and 10 t add only their own models: body, canvas (not the 10 t), benches, rear lamps, wreck (`KAT1_7t_...`, `KAT1_10t_...`), on one sheet each, `Truck7` and `Truck10`. Wheel, gun, ring, hatch, the sheets Cab and Gear come from the 5 t. The inside of the cab takes its places on the sheet Cab face by face from the 5 t (`model/export/cab_uv.npz`), so after a change to the cab all types have to be exported and baked, the 5 t first.
-- `TRUCKS` in `tools/build_addon.py` holds what differs in the game: axles, mass, engine, springs, dampers, share of the torque.
+- The workshop of the repair truck is the same cabin with another room: `model/workshop_room.py`, `build_kat1.py -- workshop`, sheet `Workshop`, its labels on the sheet `Radio` (`TAGS` in `radio_panels.py`), script `Andx_KAT1CommandPostComponent` without antennas.
+- Look at the whole truck from above and behind after each change to the model, not only at the new part.
 
-## Build and test
-1. `blender -b --factory-startup -P model/build_kat1.py` writes `kat1_5t.blend` and pictures in `model/renders` (`-- fast` leaves the pictures out, `-- 7t`, `-- 10t` or `-- miv` builds the others)
-2. `blender -b --factory-startup model/kat1_5t.blend -P model/export_kat1.py` writes the FBX files and `model/export/manifest.json`; the same with `kat1_7t.blend` and `kat1_10t.blend` writes `manifest_7t.json` and `manifest_10t.json`, with `kat1_miv.blend` `manifest_miv.json`
-3. `blender -b --factory-startup model/export/kat1_export.blend -P model/bake_surface.py`, then the same with `kat1_export_7t.blend`, `kat1_export_10t.blend` and `kat1_export_miv.blend`, always after 2: second UV set, baked maps, FBX files again (1.5 minutes; close Workbench first: it takes the graphics memory, then it lasts 3 to 7)
-4. `blender -b --factory-startup model/kat1_5t.blend -P model/mirror_panes.py` writes the live glass of the mirrors and `manifest_mirrors.json`: only after a change to the mirrors
-5. `python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Trailer] [Gear] [Cab] [Dials]` writes the textures; they can run side by side, three at a time; `python model/make_sign_textures.py` for plates and signs
-6. `python tools/build_addon.py` writes materials, import settings, animations and prefabs. `tools/enf.py` holds the helpers from the Fennek
-7. `python tools/workbench.py start`, then `import`, `tool <command>` (`Andx_KAT1NetApi.c`). It has its own profile folder and uses port 5790, so it can run next to another Workbench: one Workbench took both 5775 and 5776
-
+## Textures and pictures
 - Camouflage: first UV set, traced shapes in `model/camo_pattern.py`. Painted parts that stay plain green are listed in `GREEN` in `export_kat1.py`. Plain colours are swatches: the order in `export_kat1.py` and `make_textures.py` must match.
 - No noise and no weak gradients in the `_MCR` textures: the game multiplies strongly and the few steps show as pale blotches, contour lines or coloured bands. No folded or repeated UVs on large faces: they give stripes.
-- After `tool stop` wait 4 s before importing or playing, or the game does not start.
-- The truck hovering or thrown up after spawning means a collider is in the wrong place. `matrix_world` ignores `o.location` until the object is in the scene: set the matrix itself.
-- Flat world for driving tests: `worlds/Tests/TestFramework/Autotest_GameMode_Plain.ent`. `spawn prefab x z yaw keep` leaves the vehicle before it, `pick "x z"` takes the nearest, `trailer` prints the state of trailer and mines, `mine prefab x z depth` lays an armed mine, `hitch` and `fuel` test coupling and tanker.
-- Look at the whole truck from above and behind after each change to the model, not only at the new part.
-- If Workbench crashed, its CrashReporter keeps port 5790 and the next start hangs. End that process first.
+- A material that changes only on one side of a cloth means that the faces look the wrong way: the game draws only front faces, Blender's renders both.
+- Previews for the Game Master are 4:3 and imported with the game's profile `TextureEntityPreview.conf` (sRGB), otherwise they are squashed and too bright. `python model/game_pictures.py KAT1_7t` takes a single one, `thumbnail` the picture for the Workbench launcher.
+- `model/game_pictures.py` takes names of scenes (`details`, `types`) or trucks. Without a valid argument, also when another script loads it, it takes all pictures again.
 - Game Master pictures: `python model/game_pictures.py previews`, then `build_addon.py` and import `.edds`.
-- Open the Game Master (`tool gm KAT1`) first, or the world stands still.
-- Gunner on a ring: turret component and moving bones belong to the weapon entity, only the ring to the mount, as on the HMMWV. Otherwise the ring never turns.
-- An animation graph knows only certain door numbers: the UAZ-469 gunner 2 and 3. With others the soldier never gets in, without an error message.
-- `tool input <action> <value> <seconds>` holds an input like a player, `tool input Turret` lists names; `tool act N` starts an action, `tool gun` prints the state of the gun.
-- After getting in, the game refuses getting out for 6 to 7 seconds.
-- Turning parts: game angle = minus the Blender angle about the same axis. Look at them half way: a tailgate that turned 180 degrees the wrong way looks right when open. `tool trace` names the collider at a point.
+
+## Vehicle in the engine
+- Signals the game sets on a vehicle, for `animation(..., game=...)`: `speed` in km/h, `fuel1` in litres, `engineOn` 0 or 1, `engineRPM`. There is none for temperatures or air pressure. `tool signal <name>` reads one. A tank without `m_fInitialFuelTankState` starts with 30 litres.
+- The game has examples for more axles: M923A1 and Ural 4320 (three), LAV-25 (four). The first two axles use the engine's fixed IDs `4D8B26DF957A8E1C` and `4D8B26DF8CF2F3D8`, further ones have IDs of their own. The base for trucks is `Prefabs/Vehicles/Core/Wheeled_Truck_Base.et`.
+- The truck hovering or thrown up after spawning means a collider is in the wrong place. `matrix_world` ignores `o.location` until the object is in the scene: set the matrix itself.
 - Spring rate = load of the wheel without its own mass / `MaxTravelDown` gives the stance of the model.
-- Mirrors: `MIRRORS` in `build_addon.py` holds direction, field of view, size, distance, pictures per second and range. A render target fills every surface on its entity, so each mirror has a pane of its own. The player's view exposes the picture once more: `Mirror_View` leaves the light as it is and `Mirror` has `DisablePrexposure 0`, otherwise it is white by day.
 - `GetBoneIndex` returns numbers that can be negative. Only -1 means that there is no such bone.
-- Scripts in `WorkbenchGame` load only when Workbench starts, those in `Game` also with `validate`.
-- Measure the frame rate by switching between with and without several times: it drifts by a third within a minute.
+- Turning parts: game angle = minus the Blender angle about the same axis. Look at them half way: a tailgate that turned 180 degrees the wrong way looks right when open. `tool trace` names the collider at a point.
+- An animation graph knows only certain door numbers: the UAZ-469 gunner 2 and 3. With others the soldier never gets in, without an error message.
 - Hands do not fit the wheel: move the wheel (`GRIP` in `cab_interior.py`), not the pose. The pose belongs to the Ural's wheel.
 - Crew pose of the Ural, measured from the seat point: hands 0.42 m ahead and 0.47 m up, toes up to 0.9 m ahead and 0.25 m down.
-
-- Previews for the Game Master are 4:3 and imported with the game's profile `TextureEntityPreview.conf` (sRGB), otherwise they are squashed and too bright. `python model/game_pictures.py KAT1_7t` takes a single one, `thumbnail` the picture for the Workbench launcher.
-
-## Command post
-- Colliders of two attached units push each other away and the truck jumps: those of the room belong to the body of the cabin, the room keeps only FireGeo (without any geometry the game logs an error).
+- Gunner on a ring: turret component and moving bones belong to the weapon entity, only the ring to the mount, as on the HMMWV. Otherwise the ring never turns.
+- Mirrors: `MIRRORS` in `build_addon.py` holds direction, field of view, size, distance, pictures per second and range. A render target fills every surface on its entity, so each mirror has a pane of its own. The player's view exposes the picture once more: `Mirror_View` leaves the light as it is and `Mirror` has `DisablePrexposure 0`, otherwise it is white by day.
+- Lamps that only glow (`_Light_Convoy`, `_Light_Dials`, `_Light_Warn_...`) are thin copies in front of the unlit parts, without hit box. Blackout uses the light type SearchLight.
+- When the truck is destroyed the game swaps only the body for `KAT1_..._Wreck`. Attached parts need `Andx_KAT1PartComponent` (hides or swaps them). The wreck has no bones or points, so whatever stays attached sits at the origin of the truck: `KAT1_Mount_Wreck` is modelled in the truck's coordinates.
 - An attached part has a destruction handler of its own that may hide it (`m_bAllowHideWreck`), now before, now after our burnt model comes. Give both the same model.
+- Colliders of two attached units push each other away and the truck jumps: those of the room belong to the body of the cabin, the room keeps only FireGeo (without any geometry the game logs an error).
 - A list of points (`array<vector>`) in a prefab is read wrongly: use single vector attributes.
 - `AddChild` moves a light: set its place afterwards with `SetOrigin`, in world coordinates.
+- Settings in the Game Master's window: one more entry in `Configs/Editor/AttributeLists/Edit.conf` and a class like `Andx_KAT1CanvasEditorAttribute`. `tool canvas 1` calls it (open the Game Master first).
+- Supplies: `stacks()` and `SUPPLY_STORE` in `tools/build_addon.py`, only on beds without benches. GM Arland starts with supplies switched off: `tool supplies on`, then `tool supplies 600` fills the truck. Wait 1.5 s between two supply actions, the game updates the numbers late.
+
+## Command post and repair truck
 - The spawn point draws a white wall in the Game Master: `m_fHeight 0` on its area mesh.
 - `SetCompartmentAccessible` does not keep anyone out, a lock component does (`Andx_KAT1CabinLockComponent`).
 - The game lets nobody spawn at a vehicle that is not exactly at rest. Never use `ALWAYS_ACTIVE` in tests: the vehicle then trembles for good. `tool rest park`, then `tool rest` shows it; `tool spawnpoints 1` allows spawning at radio vehicles and lists the points.
-- Test in the flat world and in the Game Master: some faults show only in one. Spawn only on a free place, a second truck in the same spot pushes the first away.
-
-- The workshop of the repair truck is the same cabin with another room: `model/workshop_room.py`, `build_kat1.py -- workshop`, sheet `Workshop`, its labels on the sheet `Radio` (`TAGS` in `radio_panels.py`), script `Andx_KAT1CommandPostComponent` without antennas.
 - The game shows a repair only to a soldier with a repair kit in the hand: `tool kit` gives one to the test soldier (call it twice). `health Engine_01 0.3` damages.
+
+## Trailer
+- The game has none. `PhysicsJoint.CreateBallSocket` counts its points from the centre of mass of each body, and joined bodies do not collide.
+- A car without a driver's seat crashes the engine, so the trailer has a locked one. It needs two axles with the fixed IDs (see Vehicle in the engine).
+- Do not give a vehicle the Ural's vehicle animation (`URAL_vehicle.asi`): it sets `v_body` to the place it has on the Ural, 0.9 m further ahead. Colliders and lamps stay, so it looks as if those were wrong.
+- Mines: collider on layer `MineTriggerFire`, wheels on `MineTrigger` from 2 cm above the ground. With an `ArmingTime` on the trigger the mine never goes off: wait first, then `ActivateTrigger`.
+
+## Conflict
+- Vehicle depots: entries in `BWAR_Vehicles_EntityCatalog.conf` with spawner data only (`DEPOT`), price and rank by `price()` under the game's ID `{5EDC86E4AF8908B6}`. A new ID without a type counts as props. Light depots take cars and trucks, heavy ones `TRAIT_ARMOR`; each has 20 places for all mods.
+- The game's check of a parking slot fails with a script error, half a second each, for every entity without physics: `Andx_KAT1DepotSlot.c` lets it pass them. `CTI_Campaign_Arland.ent` as world of the test server is Conflict.
 
 ## Server
 - Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. Start files and test helper: `../kat1_testserver` (never publish the helper `KAT1_NetTest`). Pack first (`-packAddon`), Workbench closed.
@@ -95,17 +105,10 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - `animation(..., secs)`: for a part whose signal changes in every frame use 0. The smoother starts again with every change, the part stands still and jumps at the end. Measure the bone, not the signal: both looked right at the end.
 - A new spawn is refused with `NOT_ALLOWED_TIMER` until the respawn timer has run out.
 
-## Conflict
-- Vehicle depots: entries in `BWAR_Vehicles_EntityCatalog.conf` with spawner data only (`DEPOT`), price and rank by `price()` under the game's ID `{5EDC86E4AF8908B6}`. A new ID without a type counts as props. Light depots take cars and trucks, heavy ones `TRAIT_ARMOR`; each has 20 places for all mods.
-- The game's check of a parking slot fails with a script error, half a second each, for every entity without physics: `Andx_KAT1DepotSlot.c` lets it pass them. `CTI_Campaign_Arland.ent` as world of the test server is Conflict.
-
-## Trailer
-- The game has none. `PhysicsJoint.CreateBallSocket` counts its points from the centre of mass of each body, and joined bodies do not collide.
-- A car without a driver's seat crashes the engine, so the trailer has a locked one. It needs two axles with the fixed IDs below.
-- Do not give a vehicle the Ural's vehicle animation (`URAL_vehicle.asi`): it sets `v_body` to the place it has on the Ural, 0.9 m further ahead. Colliders and lamps stay, so it looks as if those were wrong.
-- Mines: collider on layer `MineTriggerFire`, wheels on `MineTrigger` from 2 cm above the ground. With an `ArmingTime` on the trigger the mine never goes off: wait first, then `ActivateTrigger`.
-
-## Engine
-Signals the game sets on a vehicle, for `animation(..., game=...)`: `speed` in km/h, `fuel1` in litres, `engineOn` 0 or 1, `engineRPM`. There is none for temperatures or air pressure. `tool signal <name>` reads one. A tank without `m_fInitialFuelTankState` starts with 30 litres.
-
-The game has examples for more axles: M923A1 and Ural 4320 (three), LAV-25 (four). The first two axles use the engine's fixed IDs `4D8B26DF957A8E1C` and `4D8B26DF8CF2F3D8`, further ones have IDs of their own. The base for trucks is `Prefabs/Vehicles/Core/Wheeled_Truck_Base.et`.
+## Test commands
+- Flat world for driving tests: `worlds/Tests/TestFramework/Autotest_GameMode_Plain.ent`. `spawn prefab x z yaw keep` leaves the vehicle before it, `pick "x z"` takes the nearest, `trailer` prints the state of trailer and mines, `mine prefab x z depth` lays an armed mine, `hitch` and `fuel` test coupling and tanker.
+- Open the Game Master (`tool gm KAT1`) first, or the world stands still.
+- Test in the flat world and in the Game Master: some faults show only in one. Spawn only on a free place, a second truck in the same spot pushes the first away.
+- `tool input <action> <value> <seconds>` holds an input like a player, `tool input Turret` lists names; `tool act N` starts an action, `tool gun` prints the state of the gun.
+- After getting in, the game refuses getting out for 6 to 7 seconds.
+- Measure the frame rate by switching between with and without several times: it drifts by a third within a minute.

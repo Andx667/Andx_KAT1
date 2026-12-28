@@ -1,11 +1,12 @@
 """Export the KAT1 for the game: body with skeleton, wheel, canvas; detail levels, colliders, points. Writes export/manifest.json for tools/build_addon.py and export/kat1_export.blend for bake_surface.py, which has to run afterwards.
 Run: blender -b --factory-startup kat1_5t.blend -P export_kat1.py
-The same with kat1_7t.blend: only what differs from the 5 t (body, canvas, benches, rear lamps), names KAT1_7t_..., manifest_7t.json, kat1_export_7t.blend"""
+The same with kat1_7t.blend: only what differs from the 5 t (body, canvas, benches, rear lamps), names KAT1_7t_..., manifest_7t.json, kat1_export_7t.blend
+With -- gun after kat1_5t.blend only ring, gun and their wreck, into kat1_export_gun.blend; the rest of the manifest stays. bake_surface.py then takes that file"""
 import bpy, bmesh, json, math, os, re, sys
 from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import camo_pattern as CP
 OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
-TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; BOX = TYPE in ('shelter', 'workshop'); MIV = TYPE == 'miv'; OWN = MIV or BOX; K = 'KAT1' if FIVE else 'KAT1_MiV' if MIV else 'KAT1_Workshop' if TYPE == 'workshop' else 'KAT1_Shelter' if BOX else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1      # steered axles
+TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; BOX = TYPE in ('shelter', 'workshop'); MIV = TYPE == 'miv'; OWN = MIV or BOX; K = 'KAT1' if FIVE else 'KAT1_MiV' if MIV else 'KAT1_Workshop' if TYPE == 'workshop' else 'KAT1_Shelter' if BOX else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1; GUN = FIVE and 'gun' in sys.argv      # steered axles; only the gun
 O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY']
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'export'), exist_ok=True); bpy.context.view_layer.update()
 P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('P_')}
@@ -44,7 +45,7 @@ def on5t(c=None):
 
 
 # surfaces: two sheets, both with painted parts (camouflage in the first UV set) and plain-colour parts, whose colour is baked into the sheet
-SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear', 'KAT1_Mount': 'Gear', 'KAT1_MG3': 'Gear', 'KAT1_Hatch': 'Gear', 'KAT1_Mount_Wreck': 'Gear', 'KAT1_Hook': 'Gear', 'KAT1_Cable': 'Gear'}
+SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT1_Benches': 'Gear', 'KAT1_Mount': 'Gun', 'KAT1_MG3': 'Gun', 'KAT1_Hatch': 'Gear', 'KAT1_Mount_Wreck': 'Gun', 'KAT1_Hook': 'Gear', 'KAT1_Cable': 'Gear'}
 SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat', 'Gun_Black', 'Gun_Steel', 'Gun_Brass', 'Gun_Copper', 'Mint', 'Floor', 'Blue', 'Lit_Green', 'Seat_Brown'); PAINT = 40
 if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas', 'Benches')}      # one sheet of its own; the inside of the cab stays on that of the 5 t
 if MIV: SHEET = {K + '_Body': 'Trailer', K + '_Mine': 'Trailer', K + '_Load': 'Trailer'}
@@ -63,7 +64,7 @@ def asset(o):
     if re.match(r'(Tyre|Tread|Rim|Hub|Hub_\w+)_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') and not OWN else None
     if BOX: return 'Antennas' if o.name.startswith('Antenna_') else 'Ladder_Rail' if o.name == 'Rail_Ladder' else 'Ladder' if o.name.startswith('Ladder_') else 'Door' if o.name.startswith('Door_') else 'Room' if o.name.startswith(('Room_', 'Mark_Room_')) else 'Body'
     if MIV: return {'Mine': 'Mine', 'Load': 'Load'}.get(o.name.split('_')[0], 'Body')
-    if o.name.startswith(('MG3_', 'Mount_Jaw_', 'Mount_Pitch_')): return 'MG3'
+    if o.name.startswith(('MG3_', 'Mount_Jaw_')): return 'MG3'
     if o.name.startswith(('Mount_', 'Hatch_')): return o.name.split('_')[0]
     if o.name.startswith(('Fuel_', 'Mark_Fuel_')): return 'Tank'
     return o.name.split('_')[0] if o.name.startswith(('Hook_', 'Cable_')) else 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
@@ -71,8 +72,8 @@ def asset(o):
 
 def bone(o):
     if MIV: return {'Support': 'v_support', 'Opener': 'v_opener', 'Share': 'v_plough'}.get(o.name.split('_')[0], 'v_body')
-    if o.name.startswith('Mount_'): return {'Base': 'v_root', 'Ring': 'v_turret_01', 'Jaw': 'w_root', 'Pitch': 'w_turret_vertical'}[o.name.split('_')[1]]
-    if o.name.startswith('MG3_'): return 'w_turret_vertical'
+    if o.name.startswith('Mount_'): return {'Base': 'v_root', 'Ring': 'v_turret_01', 'Jaw': 'w_root'}[o.name.split('_')[1]]
+    if o.name.startswith('MG3_'): r = re.match(r'MG3_(?:Round|Link)_(\d+)$', o.name); g = re.match(r'MG3_(Cover|Handle|Bolt|Barrel|Trigger|Box|Lid)(_|$)', o.name); return 'w_belt_' + r[1] if r else 'w_' + g[1].lower() if g else 'w_turret_vertical' if o.name.startswith('MG3_Cradle') else 'w_gun'
     m = re.match(r'Door_(?:\w+_)?([LR])$', o.name)
     if o.name == 'Board_Rear' or o.name.startswith('Gate_') or re.match(r'Mark_Rear_[A-Z]', o.name): return 'v_tailgate'      # with the sign on it; Mark_Rear_1 to 6 are the digits of the plate
     q = re.match(r'(?:Board|Board_Ends|Board_Eyes|Board_Latches|Rail|Rail_Mid|Rail_Foot)_([LR]\d)(?:_[A-Z]\w*)?$', o.name)      # with their loops, bolts and chains
@@ -117,6 +118,7 @@ def link(o, col, arm, b):
 
 def lod(name, objs, inv, arm, k, col):
     """one joined mesh per detail level, every part weighted 100 % to its bone"""
+    if GUN and SHEET[name] != 'Gun': return
     dg = bpy.context.evaluated_depsgraph_get(); new = []; marks = []
     for o in objs:
         for m in o.modifiers: m.show_viewport = not k
@@ -196,6 +198,7 @@ MAN = {}
 
 
 def save(col, folder=''):
+    if GUN and col.name not in ('KAT1_Mount', 'KAT1_MG3', 'KAT1_Mount_Wreck'): MAN[col.name] = {}; return
     for o in list(col.all_objects):                                    # free the plain name for this file
         b = re.sub(r'\.\d{3}$', '', o.name)
         if b != o.name:
@@ -280,9 +283,11 @@ if FIVE:
     for k in range(LEVELS): lod('KAT1_Mount', by['Mount'], inv, A, k, C)
     for n, p in (('gun_slot', P['jaw']), ('hatch_top', P['mount'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'v_turret_01' if n == 'gun_slot' else 'v_root')
     collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], inv)), C, A, 'v_turret_01', 'FireGeo'); collider('UCX_FG_Lid', hull(raw(['Mount_Base_Lid'], inv)), C, A, 'v_root', 'FireGeo'); save(C)
-    C = coll('KAT1_MG3'); inv = T(-P['jaw']); A = armature('KAT1_MG3', C, [('w_root', None, Matrix()), ('w_turret_vertical', 'w_root', Matrix())])
+    C = coll('KAT1_MG3'); inv = T(-P['jaw']); at = lambda n: T(P[n] - P['jaw'])
+    # box, lid and belt hang on the post, not on the gun: the script bends the belt between the two (Andx_KAT1GunComponent)
+    A = armature('KAT1_MG3', C, [('w_root', None, Matrix()), ('w_turret_vertical', 'w_root', at('pitch')), ('w_gun', 'w_turret_vertical', at('pitch'))] + [('w_' + n[4:], 'w_root' if n.startswith(('gun_belt', 'gun_box', 'gun_lid')) else 'w_gun', at(n)) for n in P if n.startswith('gun_')])
     for k in range(LEVELS): lod('KAT1_MG3', by['MG3'], inv, A, k, C)
-    for n, p in (('mount_bore', P['gun']), ('mount_muzzle', P['muzzle'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'w_turret_vertical')
+    for n, p in (('mount_bore', P['port']), ('mount_muzzle', P['muzzle'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'w_gun')
     collider('UCX_FG_MG3', hull(raw(['MG3_Receiver', 'MG3_Stock', 'MG3_Barrel'], inv)), C, A, 'w_turret_vertical', 'FireGeo'); save(C)
     C = coll('KAT1_Hatch'); inv = T(-HINGE)
     for k in range(LEVELS): lod('KAT1_Hatch', by['Hatch'], inv, None, k, C)
@@ -341,6 +346,7 @@ bpy.context.view_layer.update()
 
 def wreck(name, objs, inv):
     C = coll(name)
+    if GUN and SHEET[name] != 'Gun': return C
     for k in range(LEVELS):
         lod(name, objs, inv, None, k, C); me = O[f'{name}_LOD{k}'].data; me.materials.clear(); me.materials.append(WRECK); me.polygons.foreach_set('material_index', [0] * len(me.polygons)); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
         for p in me.polygons:
@@ -361,5 +367,6 @@ if by['Tank']:
 # places are those on the truck: the wreck has no mount_slot, so the game puts the ring to the origin of the truck
 if FIVE: C = wreck('KAT1_Mount_Wreck', [o for o in by['Mount'] + by['MG3'] if Vector(o.dimensions).length > .05], DN); collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], DN)), C, None, None, 'FireGeo'); save(C)
 MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', f'kat1_export{TAIL}.blend'))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', f'kat1_export{"_gun" if GUN else TAIL}.blend'))
+if GUN: OLD = json.load(open(os.path.join(HERE, 'export', 'manifest.json'))); OLD.update({n: MAN[n] for n in ('lift', 'KAT1_Mount', 'KAT1_MG3', 'KAT1_Mount_Wreck')}); MAN = OLD
 json.dump(MAN, open(os.path.join(HERE, 'export', f'manifest{TAIL}.json'), 'w'), indent=1)

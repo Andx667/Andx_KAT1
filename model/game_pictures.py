@@ -138,6 +138,14 @@ def details():
     a = shot("mg3", "3.2 3.9 6 0 3.1 2.6 38"); guide("mg3", a); shop("06_mg3", a)
 
 
+def gun():
+    """The gunner while he reloads. That takes its time only with the key of a player"""
+    truck("KAT1_5t_MG3"); first_person(2)
+    t("input", "TurretReload 1 0.3"); t("gm", "KAT1")      # its camera is free, that of the gunner is not
+    t("cam", "-1.75 3.75 3.75 -0.05 3.28 3.1 32", 3.6)
+    guide("mg3-reload", grab("mg3-reload"))
+
+
 def flags():
     """Blue on every vehicle of a convoy, green on the last"""
     for name, colour, action in (("KAT1_5t_canvas", "blue", "Put up blue flag"), ("KAT1_7t_canvas", "green", "Put up green flag")):
@@ -256,6 +264,6 @@ def thumbnail():
     a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
 
 
-for scene in (types, bed, details, flags, cab, night, specials, supplies, command, repair, previews, thumbnail):
+for scene in (types, bed, details, gun, flags, cab, night, specials, supplies, command, repair, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()

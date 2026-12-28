@@ -1,3 +1,8 @@
+1.2.0
+- New MG3 and mount, the gun based on the model by kingstonlee96: the belt runs through the gun, bolt, cover and cocking handle move, and the gunner reloads step by step
+- Noticeably more recoil
+- The gunner stands further forward and no longer reaches through the ring
+
 1.1.0
 - Canvas can be put up and taken down in the game
 - Fuel tanker on the 7 t

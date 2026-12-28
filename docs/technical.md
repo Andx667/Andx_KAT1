@@ -30,6 +30,7 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 | `Andx_KAT1FlagComponent` | Convoy flag |
 | `Andx_KAT1CommandPostComponent` | Command post and workshop: tailgate, ladder, door, light; only on the command post antennas and spawn point |
 | `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
+| `Andx_KAT1GunComponent` | Moving parts, belt and reload of the MG3 with the gunner's hands |
 | `Andx_KAT1PartComponent` | Parts that disappear or burn out on a wreck |
 
 ## Movement on every machine

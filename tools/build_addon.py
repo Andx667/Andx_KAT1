@@ -3,10 +3,11 @@
 Usage: python tools/build_addon.py      after model/export_kat1.py, whose manifest it reads
 Every ID is derived from the file path, so a rerun never changes one. Values marked "estimate" have no source yet, see model/PLAN.md.
 """
+import ast
 import re
 import sys
 
-from enf import A, CARGO_IDS, CORE, I, MAN, MATERIAL, P, PILOT_IDS, ROOT, animation, context, door_actions, emat, game_action, guid, indent, meta, model, nl, prefab, proc, ref, seat_actions, write, written
+from enf import A, CARGO_IDS, CORE, I, MAN, MATERIAL, P, PILOT_IDS, REPO, ROOT, animation, context, door_actions, emat, game_action, guid, indent, meta, model, nl, prefab, proc, ref, seat_actions, write, written
 
 FACTION = "BWAR"      # Bundeswehr of the Bundeswehr Mod
 CREW = '"{F75723B07DC7667B}Prefabs/Characters/Factions/BLUFOR/Bundeswehr/BWAR_Character_Crewman.et"'
@@ -47,7 +48,7 @@ for tif in sorted((ROOT / A / "Data").rglob("*.tif")):
     meta(tif.with_suffix(".edds").relative_to(ROOT).as_posix(), "TIFFResourceClass", f'   SourceFile "{tif.name}"', {p: f' : "{{{g}}}Configs/System/ResourceTypes/{p}/{conf}.conf"' for p, g in table.items()})
 
 
-# ---------------------------------------------------------------- materials. Every part has its own place on one of two sheets, the second UV set (model/bake_surface.py): Truck = body, Gear = wheels, canvas, benches
+# ---------------------------------------------------------------- materials. Every part has its own place on a sheet, the second UV set (model/bake_surface.py): Truck = body, Gear = wheels, canvas, benches; Gun = MG3 and its ring
 def tex(name):
     return ref(f"{A}/Data/{name}.edds")
 
@@ -73,9 +74,10 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Truck7", "Truck10", "Trailer", "Shelter", "Workshop", "Gear"):
-    MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Shelter_Camo_BCR" if s == "Shelter" else "KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.05, 0.12, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
-    MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), 0.2, 0.25, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
+for s in ("Truck", "Truck7", "Truck10", "Trailer", "Shelter", "Workshop", "Gear", "Gun"):
+    wet, dry = ((0.04, 0.04), (0.05, 0.05)) if s == "Gun" else ((0.05, 0.12), (0.2, 0.25))      # dirt and mud, the same on plain colours: the crew keeps its gun clean
+    MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Shelter_Camo_BCR" if s == "Shelter" else "KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), *wet, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
+    MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), *dry, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
 CABIN = dict(DisableInteriorProbes=0, DisablePriorityProbes=0)      # lit by the probe of the cabin, needs BOXVOL_Cabin in the model
 MATERIAL["Paint_Cab"] = emat("Paint_Cab", "MatPBRMulti", **surface("Cab", "paint", ("KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), 0.04, 0.02, 1.2, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True, **CABIN))
 MATERIAL["Parts_Cab"] = emat("Parts_Cab", "MatPBRMulti", **surface("Cab", "parts", ("KAT1_Cab_BCR", "KAT1_Cab_Metal_NMO"), 0.06, 0.03, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"]["Cab"], 1.2, 0, 0.25), False, **CABIN))
@@ -1015,13 +1017,24 @@ def gunner_door(side, index, sign):
 BELT = '"{96DD0591AFDCC579}Prefabs/Weapons/Magazines/Magazine_M240_Coax/Box_762x51_M240_coax_200rnd_4Ball_1Tracer.et"'
 
 
-def hand(side, offset, angles):
-    """where a hand holds the gun, measured on the UAZ-469 and moved to the grip and stock of the MG3"""
+# the belt's path as the model has it, seen from the post of the gun
+_gun = (REPO / "model" / "roof_gun.py").read_text(encoding="utf-8"); _bones = MAN["KAT1_MG3"]["bones"]; _belt = _bones["w_belt_00"]
+_path = ast.literal_eval(re.search(r"BELT_PATH = (\[.*?\])", _gun)[1]); ROUND_PITCH = float(re.search(r"PITCH_ROUND, ROUNDS = ([.\d]+)", _gun)[1]); AHEAD = float(re.search(r"AHEAD = ([.\d]+)", _gun)[1])      # by so much gun and gunner stand further forward than on the Unimog
+BELT_PATH = " ".join(f"{round(x + _bones['w_cover'][0], 4)} {round(z + _bones['w_barrel'][2], 4)} {_belt[1]}" for x, z in _path)
+TILT = " ".join(str(_bones["w_turret_vertical"][i]) for i in (0, 2, 1))
+
+
+# degrees by which one shot can turn the gun: left and right, up and down. The game's mounted M60 has 0.032 0.07, its M2 0.103 0.18; the coaxial gun this one is made from has none.
+# Same cartridge as the M60, but 1200 rounds a minute on a light arm. The bias lets the muzzle climb
+KICK, KICK_BIAS = "0.1 0.22 0", "0 0.17 0"
+
+
+def hand(side, angles):
+    """the hands follow bones of the gun (HINGES in model/roof_gun.py): at grip and stock while aiming, Andx_KAT1GunComponent moves them for the reload. Angles measured on the UAZ-469"""
     return f'''AnimationIKTargetInfo {I("ik" + side)} {{
  BindingName "{side}HandIKTarget"
  PositionInfo PointInfo {I("ikpos" + side)} {{
-  PivotID "w_turret_vertical"
-  Offset {offset}
+  PivotID "w_hand_{side.lower()}"
   Angles {angles}
  }}
 }}'''
@@ -1030,7 +1043,12 @@ def hand(side, offset, angles):
 MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Prefabs/Weapons/MachineGuns/M240/MG_M240_coax_base.et" {{
  ID "@ID@"
  components {{
-{part()}  MeshObject "{{CFBAA4B701F95D69}}" {{
+{part()}  Andx_KAT1GunComponent {I("gunparts")} {{
+   m_sBeltPath "{BELT_PATH}"
+   m_fRoundPitch {ROUND_PITCH}
+   m_vTiltAxis {TILT}
+  }}
+  MeshObject "{{CFBAA4B701F95D69}}" {{
    Object {ref(XOB["MG3"])}
   }}
   ControllersManagerComponent {I("guncontrollers")} {{
@@ -1051,8 +1069,8 @@ MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Pre
    components {{
     SightsComponent {I("gunsights")} {{
      SightsPosition PointInfo {I("gunsightspos")} {{
-      PivotID "w_turret_vertical"
-      Offset 0 0.1405 -0.37
+      PivotID "w_gun"
+      Offset 0 0.1537 -0.0985
      }}
     }}
    }}
@@ -1061,8 +1079,8 @@ MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Pre
    }}
    AimingSpeedControls 0.1 0.1
    ikTargets {{
-{indent(hand("L", "-0.066 -0.004 -0.464", "18.49 -94.04 11.36"), 4)}
-{indent(hand("R", "0.028 -0.033 -0.403", "-6.11 -90.64 -91.65"), 4)}
+{indent(hand("L", "18.49 -94.04 11.36"), 4)}
+{indent(hand("R", "-6.11 -90.64 -91.65"), 4)}
    }}
    TurretSpeed 100 120
    TurretAcceleration 343.77 343.77
@@ -1083,7 +1101,6 @@ MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Pre
       CaseEjectingEffectComponent "{{5122AAD190FCA21D}}" {{
        EffectPosition EntitySlotInfo "{{513A938439231378}}" {{
         PivotID "mount_bore"
-        Offset 0.05 0 0
        }}
       }}
       SCR_MuzzleEffectComponent "{{C9B3271BB22CDB68}}" {{
@@ -1105,6 +1122,12 @@ MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Pre
      FireModes {{
       BaseFireMode "{{B80A64F4A8EF8333}}" {{
        RoundsPerMinute 1200
+      }}
+     }}
+     WeaponAimModifiers {{
+      SCR_RecoilForceAimModifier {I("gunkick")} : "{{B6B1CBED54821D6D}}Prefabs/Weapons/Core/Configs/AimModifiers/RecoilForceAimModifier_MountedM60.conf" {{
+       m_vRotationOffset {KICK}
+       m_vDirectionBias {KICK_BIAS}
       }}
      }}
      MagazinePosition InventoryStorageSlot "{{B80A64F4C834E9CB}}" {{
@@ -1201,7 +1224,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
      }}
      PassengerPositionInfo EntitySlotInfo "{{B1CB25848A3D93A8}}" {{
       PivotID "gunner_idle"
-      Offset 0 0 -0.17
+      Offset 0.05 0 {0.01 + AHEAD:.3f}
      }}
      ForcedFreeLook 0
      SkipCharacterDoorAnimationsFromSeat 1
@@ -1232,7 +1255,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
   }}
   SCR_TurretControllerComponent "{{51ACD09C61C183E4}}" {{
    HasMoveableBase 1
-   LimitsHoriz -20 20
+   LimitsHoriz -20 5
    LimitsVert -12 45
    TurretReloadPosition 500 5
    TurretUnconsciousPosition 500 40

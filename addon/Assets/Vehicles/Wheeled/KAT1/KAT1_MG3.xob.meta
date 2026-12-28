@@ -6,13 +6,13 @@ MetaFileClass {
    MergeMeshes 0
    ExportSkinning 1
    MaterialAssigns {
-    MaterialAssignClass "{F76D4EB662851B80}" {
-     SourceMaterial "Paint_Gear"
-     AssignedMaterial "{12C807BED24C713B}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Gear.emat"
+    MaterialAssignClass "{8D6D857415049D70}" {
+     SourceMaterial "Paint_Gun"
+     AssignedMaterial "{7B94C0A20C561C7B}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Gun.emat"
     }
-    MaterialAssignClass "{01BFB169326B33F7}" {
-     SourceMaterial "Parts_Gear"
-     AssignedMaterial "{90B9A71508463FB4}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Gear.emat"
+    MaterialAssignClass "{0BB69656A02E5F93}" {
+     SourceMaterial "Parts_Gun"
+     AssignedMaterial "{FA54F4B37B4BB002}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Gun.emat"
     }
    }
    GeometryParams {
