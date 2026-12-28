@@ -1,5 +1,5 @@
 """MG3 on its ring over the hatch, the lid of the hatch as a part of its own, and the platform the gunner stands on.
-Run by build_kat1.py with its variables. Ring, rail, back rest and opened lid follow refs/ring (Bundeswehr pictures of KAT1 and MULTI, kit of the mount). Gun, cradle, belt box, post, gun rest, roller, brake and clamp follow close-ups of the same mount; the ring here is 41 mm wider in radius. Numbers in brackets are photos in the Unimog's refs/ulrich_flatbed.
+Run by build_kat1.py with its variables. Ring, rail, back rest and opened lid follow refs/ring (Bundeswehr pictures of KAT1 and MULTI, kit of the mount). Gun, cradle, belt box, post, gun rest, roller, brake and clamp follow close-ups of the same mount; the ring here is 41 mm wider in radius. Numbers in brackets are those of the close-ups.
 Names: Mount_ = ring (Mount_Base_ stays, Mount_Ring_ turns, Mount_Jaw_ swings with the gun: it belongs to its model), MG3_ = gun with cradle and box, goes up and down, Hatch_ = closed lid."""
 from mathutils import Euler
 GUNB = mat('Gun_Black', (.021, .0215, .023), .5); GUNS = mat('Gun_Steel', (.16, .16, .155), .35); BRASS = mat('Gun_Brass', (.42, .26, .09), .35); COPPER = mat('Gun_Copper', (.36, .15, .07), .35)
