@@ -28,7 +28,7 @@ GenericEntity : "{059484D1484C4F3F}Prefabs/Vehicles/Core/Vehicle_Command_Base.et
    }
    coords 0 0 -7.56
    m_Info SCR_UIInfo "{5E3EA4953A7E903F}" {
-    Name "MAN KAT1 7 t (command post)"
+    Name "KAT1 7 t (command post)"
    }
   }
  }

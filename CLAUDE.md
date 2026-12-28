@@ -1,6 +1,6 @@
-# Andx' MAN KAT1 (Andx_KAT1)
+# Andx KAT1 (Andx_KAT1)
 
-Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fennek. Own project of Andx.
+Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek. Own project of Andx.
 
 - **Prefix** `Andx_KAT1`, seed for resource IDs `Andx_KAT1:`. Never change either after the first release
 - **Hard dependency**: Bundeswehr Mod (`59673B087BFF710C`). Refer to its files, never copy them

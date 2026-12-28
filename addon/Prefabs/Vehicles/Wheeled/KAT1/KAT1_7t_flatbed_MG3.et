@@ -3,7 +3,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
  components {
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
-    Name "MAN KAT1 7 t (flatbed, MG3)"
+    Name "KAT1 7 t (flatbed, MG3)"
     m_Image "{2ECA0B71E58451A0}UI/Textures/EditorPreviews/KAT1/KAT1_7t_flatbed_MG3.edds"
     m_aAuthoredLabels + {
      TRAIT_SUPPLYSTORAGE_LARGE TRAIT_ARMED

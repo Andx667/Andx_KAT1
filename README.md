@@ -1,8 +1,8 @@
-# Andx' MAN KAT1
+# Andx KAT1
 
-Bundeswehr MAN KAT1 trucks for Arma Reforger, by [Andx](https://github.com/Andx667).
+Bundeswehr KAT1 trucks for Arma Reforger, by [Andx](https://github.com/Andx667).
 
-![MAN KAT1](workshop/preview.jpg)
+![KAT1](workshop/preview.jpg)
 
 | Type | Wheels | Versions |
 | --- | --- | --- |

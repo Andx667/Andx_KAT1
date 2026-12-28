@@ -1,4 +1,4 @@
-"""Model of the MAN KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
+"""Model of the KAT1: detailed outside, hollow cab with doors; inside of the cab: cab_interior.py. Metres, +Y forward, +X right, ground at Z=0.
 Sizes: model/PLAN.md. Measured from refs/commons/side_right, refs/ulrich/open_40 (side), canvas_36 (front), open_41 (rear), pigrp_03 (wheel), canvas_32 and canvas_34 (boxes, exhaust).
 Small parts carry the property 'size': the export leaves them out of the far detail levels by it.
 Run: blender -b --factory-startup -P build_kat1.py [-- 7t|10t|miv|shelter|workshop] [open|fast]   -> kat1_<type>.blend, renders/*.png (7 t and 10 t in folders of their own)"""
@@ -225,10 +225,8 @@ pocket(cab, -1, rect((F - .33, F + .15), (1.90, 2.55), .05), .012); pocket(cab, 
 seam('Seam_Engine', -1, rect((F - 1.24, F - .40), (1.655, 2.585), .05)); seam('Seam_Battery', -1, [(F - .74, 1.615), (F - 1.27, 1.615), (F - 1.215, .93), (F - .80, .93)])
 boxes('Cab_Hinges_L', [((-sx(z) - .016, -sx(z) + .02), (F + y - .05, F + y + .05), (z - .025, z + .025)) for y, z in ((-.40, 2.40), (-.40, 1.93), (-.80, 1.42), (-.80, 1.08))] + [((-sx(z) - .03, -sx(z) + .02), (F - 1.29, F - 1.17), (z - .012, z + .012)) for z in (2.36, 1.80, 1.36, 1.05)], DARK, .1)
 q = cab.modifiers.new('Bevel', 'BEVEL'); q.width = .008; q.segments = 2; q.limit_method = 'ANGLE'
-# front: panel with crease, brow, letters, eyelets
+# front: panel with crease and no maker's name, brow, eyelets
 prism('Front_Panel', [(CF - .01, 1.925), (CF + .004, 1.92), (CF + .026, 1.855), (CF + .012, 1.375), (CF - .01, 1.36)], 'x', -1.13, 1.13, GREEN, .006)
-c = bpy.data.curves.new('MAN', 'FONT'); c.body = 'M\u00b7A\u00b7N'; c.size = .135; c.space_character = 1.25; c.extrude = .008; c.offset = .003; c.resolution_u = 2; c.align_x = 'CENTER'; c.materials.append(BLACK); o = bpy.data.objects.new('Front_Letters', c); o['size'] = .3
-o.matrix_world = Matrix.Translation((0, CF + .022, 1.575)) @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Rotation(math.pi / 2, 4, 'X'); col.objects.link(o)
 tube('Front_Handle', bend([(-.10, CF + .01, 1.90), (-.10, CF + .05, 1.905), (.10, CF + .05, 1.905), (.10, CF + .01, 1.90)], .02), .008, GREEN, res=1)
 top = lambda d: [(x - d, z - (d if z > 2.6 else 0)) for x, z in half[2:]]
 brow = top(-.012) + [(-x, z) for x, z in reversed(top(-.012))] + [(-x, z) for x, z in top(.028)] + [(x, z) for x, z in reversed(top(.028))]; n = len(half[2:]) * 2

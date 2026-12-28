@@ -1,6 +1,6 @@
 # Vehicles
 
-There are **twenty-three trucks and one trailer**. All wear Flecktarn and belong to the Bundeswehr. The names below are the ones you see in the game, there with **MAN KAT1** in front.
+There are **twenty-three trucks and one trailer**. All wear Flecktarn and belong to the Bundeswehr. The names below are the ones you see in the game, there with **KAT1** in front.
 
 Every truck has a cab for three, a [winch](winch.md) and a coupling for the [trailer](mine-layer.md). In the versions with **MG3** the third seat is the gunner's.
 
@@ -14,7 +14,7 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 
 ## 5 t, four wheels
 
-![MAN KAT1 5 t with canvas](images/5t.jpg)
+![KAT1 5 t with canvas](images/5t.jpg)
 
 | Name | Bed | MG3 | In Conflict |
 | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 
 ## 7 t, six wheels
 
-![MAN KAT1 7 t with canvas and MG3](images/7t.jpg)
+![KAT1 7 t with canvas and MG3](images/7t.jpg)
 
 | Name | Bed | MG3 | In Conflict |
 | --- | --- | --- | --- |
@@ -48,12 +48,12 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 <div class="shots" markdown>
 
 <figure markdown="span">
-  ![MAN KAT1 10 t with empty flatbed](images/10t.jpg)
+  ![KAT1 10 t with empty flatbed](images/10t.jpg)
   <figcaption>10 t</figcaption>
 </figure>
 
 <figure markdown="span">
-  ![MAN KAT1 10 t with benches](images/10t-troops.jpg)
+  ![KAT1 10 t with benches](images/10t-troops.jpg)
   <figcaption>10 t (troops)</figcaption>
 </figure>
 

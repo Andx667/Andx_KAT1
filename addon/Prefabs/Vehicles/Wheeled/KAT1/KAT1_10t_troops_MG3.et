@@ -3,7 +3,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
  components {
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
-    Name "MAN KAT1 10 t (troops, MG3)"
+    Name "KAT1 10 t (troops, MG3)"
     m_Image "{376B62A923774E84}UI/Textures/EditorPreviews/KAT1/KAT1_10t_troops_MG3.edds"
     m_aAuthoredLabels + {
      TRAIT_ARMED
