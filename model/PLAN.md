@@ -62,7 +62,8 @@ Sources: Ulrichs Referenzbilder, [5 t](https://www.ulrichwrede.de/rundgang-um-fa
 - **Tanker 10 t:** "Tankanlage 4600", two tanks and a pump, after `refs/mns` 10to 1. The 7 t with one tank of 2,300 l is our own version; a model maker sells a 7 t with the whole unit.
 - **MiV 85:** measured in `refs/024 ...` with the wheel (1.26 m) and the plate (0.52 m) as scale, about 5 cm off.
 - **Cabin:** FM2 (Dornier, Zeppelin), 4.25 x 2.20 x 2.07 m, outside, roof and inside measured in `refs/fm2`.
-- **MG3:** sight radius 430 mm ([Wikipedia](https://en.wikipedia.org/wiki/MG3)), sight line 88 mm above the bore, measured from two side views (82 to 91 mm). Notch and bead are a little wider than real, so that they show on a screen. Bore 0.33 m above the plate of the ring.
+- **MG3:** sight radius 430 mm ([Wikipedia](https://en.wikipedia.org/wiki/MG3)), sight line 88 mm above the bore, measured from two side views (82 to 91 mm). Notch and bead are a little wider than real, so that they show on a screen. Bore 0.33 m above the plate of the ring. Gun, cradle, belt box, fork, roller, brake and clamp are measured on close-ups of the same mount.
+- **Gunner:** swings round the mount with the gun. Further than 5 degrees to the right or 25 to the left the hips go through the ring, so `LimitsHoriz` is -20 5; seat `Offset 0.05 0 0.01`. Aiming does not turn the ring, A and D do.
 - **Guide cross** at the rear, on four photos: plate 270 mm, bars 52 x 240 mm.
 
 ## Measured in the game
@@ -92,7 +93,7 @@ No source was found for these.
 - **Mirrors:** place of the right one, direction and field of view of all
 - **Bed:** all benches, planks from above, amount of dirt. Camouflage of the 7 t is that of the 5 t stretched by a tenth, on the 10 t repeated on the third board; roof parts of the 5 t come from a 7 t
 - **Canvas:** camouflage in the middle of the roof and at the front, look of the rolled up flap
-- **MG3 mount:** belt box and bracket, stand under the gunner, how the lid opens. Roller, brake and clamp sit further from the gun than on the photos to leave room for the box
+- **MG3 mount:** stand under the gunner, how the lid opens
 - **Signs and flag:** size and place of the tactical sign on the tailgate, place and size of the flag holder
 - **Winch:** winding speed, places where the rope leaves on 5 t and 7 t
 - **Tank units:** width of the tanks, weight (10 t 1.2 t empty, 7 t 1.6 t with fuel), places of gauges, valve and pressure vessel

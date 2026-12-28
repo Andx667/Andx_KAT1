@@ -1,6 +1,7 @@
 """MG3 on its ring over the hatch, the lid of the hatch as a part of its own, and the platform the gunner stands on.
-Run by build_kat1.py with its variables. The gun is the one of Andx' Fennek with pistol grip and stock; ring, post and opened lid follow refs/ring (Bundeswehr pictures of KAT1 and MULTI, kit of the mount), the box for the belt is an estimate.
-Names: Mount_ = ring (Mount_Base_ stays, Mount_Ring_ turns, Mount_Jaw_ swings and Mount_Pitch_ goes up and down with the gun: both belong to its model), MG3_ = gun, Hatch_ = closed lid."""
+Run by build_kat1.py with its variables. Ring, rail, back rest and opened lid follow refs/ring (Bundeswehr pictures of KAT1 and MULTI, kit of the mount). Gun, cradle, belt box, post, gun rest, roller, brake and clamp follow close-ups of the same mount; the ring here is 41 mm wider in radius. Numbers in brackets are photos in the Unimog's refs/ulrich_flatbed.
+Names: Mount_ = ring (Mount_Base_ stays, Mount_Ring_ turns, Mount_Jaw_ swings with the gun: it belongs to its model), MG3_ = gun with cradle and box, goes up and down, Hatch_ = closed lid."""
+from mathutils import Euler
 GUNB = mat('Gun_Black', (.021, .0215, .023), .5); GUNS = mat('Gun_Steel', (.16, .16, .155), .35); BRASS = mat('Gun_Brass', (.42, .26, .09), .35); COPPER = mat('Gun_Copper', (.36, .15, .07), .35)
 RZ = 2.975; JAW = Vector((0, RY + .50, 3.248)); GY, GZ = JAW.y - .148, 3.30      # ring, pivot of the gun, weapon mount and bore
 
@@ -11,7 +12,7 @@ def mg3(tx, y0, Z0):
 
     def mesh(name, v, f, m, bevel=0): return make(name, v, f, m, bevel)
     def move(o, c, rot):
-        if rot: o.data.transform(Matrix.Translation(c) @ Matrix.LocRotScale(None, __import__('mathutils').Euler(rot), None) @ Matrix.Translation(-Vector(c)))
+        if rot: o.data.transform(Matrix.Translation(c) @ Matrix.LocRotScale(None, Euler(rot), None) @ Matrix.Translation(-Vector(c)))
         return o
     def box(name, c, s, m=GREEN, bevel=.003, rot=None): return move(globals()['box'](name, *((c[i] - s[i] / 2, c[i] + s[i] / 2) for i in range(3)), m, bevel), c, rot)
     def prof(name, x0, x1, pts, m, bevel=.003): return prism(name, pts, 'x', x0, x1, m, bevel)
@@ -67,18 +68,34 @@ def mg3(tx, y0, Z0):
     for s in(-1,1): box(n('Feed_Side_%d'%(s+1)),(tx-.052,Y+.0675+s*.058,Z+.016),(.044,.003,.020),GB,.0008)
     box(n('Slide_Slot'),(tx+.0274,Y-.045,Z-.003),(.0012,.230,.011),GP,0); prof(n('Slide'),tx+.028,tx+.036,[(Y+.020,Z-.012),(Y+.110,Z-.012),(Y+.110,Z+.006),(Y+.020,Z+.006)],GB,.0015); tube(n('Charger'),fillet([(tx+.034,Y+.034,Z-.003),(tx+.066,Y+.034,Z-.003),(tx+.082,Y+.046,Z-.003)],.010),.0062,GB,10); lathe(n('Charger_Knob'),[(0,-.014),(.0085,-.012),(.0100,0),(.0085,.012),(0,.014)],'y',(tx+.083,Y+.052,Z-.003),GP,12)
     rivets(P+'A',.0312,[(Y-.215+.052*i,Z-.033) for i in range(7)]+[(Y-.215,Z+.019),(Y-.12,Z+.019)],.0034)
-    # jacket: folded sheet, long holes on the left and on top, open on the right for the barrel change
-    ya,L_=Y+.152,.496; w,h=.0250,.0270; c_=.0065; nv=8; dv=L_/nv
-    def side(sx_): return lambda u,v,d:(tx+sx_*(w-d),ya+v,Z-(h-c_)+u)
-    def topb(sz_): return lambda u,v,d:(tx-(w-c_)+u,ya+v,Z+sz_*(h-d))
-    A=lambda c:Vector((tx,c.y,Z)); fu=2*(h-c_); ft=2*(w-c_)
-    outward(perf(n('Jacket_L'),side(-1),1,nv,fu,dv,(.0085,.0225),GB,.0025),A); outward(perf(n('Jacket_T'),topb(1),1,nv,ft,dv,(.0075,.0225),GB,.0025,skip=((0,7),)),A); outward(perf(n('Jacket_B'),topb(-1),1,nv,ft,dv,(.0070,.0200),GB,.0025,skip=((0,0),(0,6))),A)
-    outward(perf(n('Jacket_R'),side(1),1,nv,fu,dv,(.0125,dv*.499),GB,.0025,skip=((0,0),(0,7))),A)
-    v=[];f=[]
-    for sx_,sz_ in((1,1),(-1,1),(-1,-1),(1,-1)):                     # rounded edges
-        k=len(v); q=[(tx+sx_*(w-c_+c_*math.cos(a)),Z+sz_*(h-c_+c_*math.sin(a))) for a in(i*math.pi/8 for i in range(5))]; v+=[(x,y,z) for y in(ya,ya+L_) for x,z in q]; f+=[(k+i,k+i+1,k+i+6,k+i+5) for i in range(4)]
-    outward(mesh(n('Jacket_Edge'),v,f,GB),A)
-    sect(n('Jacket_Front'),ya+L_-.004,ya+L_+.016,[(tx+x,Z+z) for x,z in rbox(.054,.058,.010)],GB,.0015); sect(n('Jacket_Rear'),ya-.004,ya+.014,[(tx+x,Z+z) for x,z in rbox(.056,.060,.009)],GB,.0015)
+    # jacket: one thick-walled housing [133, 137, 193]: six long holes and a round one on the left, on top and below, one long opening on the right for the barrel change; the front tapers to a round neck
+    ya, L_ = Y + .152, .496; YS = Y + .599; T = .0034      # YS: front sight, all places along the jacket were measured from it
+    ST = [(ya, .0250, .0270, .0095), (YS + .014, .0250, .0270, .0095), (YS + .024, .0243, .0262, .0110), (YS + .038, .0215, .0225, .0150), (YS + .048, .0195, .0200, .0185), (YS + .056, .0192, .0192, .0190)]; q_ = 5
+    ring_ = lambda y, w, h, r, d: [(tx + x, y, Z + z) for x, z in rbox(2 * (w - d), 2 * (h - d), max(r - d, .001), q_)]
+    k = 4 * (q_ + 1); v = [c for d in (0, T) for st in ST for c in ring_(*st, d)]; m_ = len(ST); f = []
+    for i in range(m_ - 1):
+        for j in range(k): e, g = i * k + j, i * k + (j + 1) % k; f += [(e, g, g + k, e + k), (m_ * k + e, m_ * k + e + k, m_ * k + g + k, m_ * k + g)]
+    for i in (0, m_ - 1): f += [(i * k + j, i * k + (j + 1) % k, (m_ + i) * k + (j + 1) % k, (m_ + i) * k + j) for j in range(k)]
+    jacket = mesh(n('Jacket'), v, f, GB); cv, cf = [], []
+
+    def cut(axis, lo, hi, y_0, y_1, c, r, seg=8):
+        """long hole with round ends through one wall: axis x or z from lo to hi, along the gun from y_0 to y_1, c = middle across"""
+        o_ = [(y_1 - r + r * math.sin(a), c + r * math.cos(a)) for a in (math.pi * i / seg for i in range(seg + 1))] + [(y_0 + r - r * math.sin(a), c - r * math.cos(a)) for a in (math.pi * i / seg for i in range(seg + 1))]
+        o_ = [p_ for i, p_ in enumerate(o_) if math.dist(p_, o_[i - 1]) > 1e-5]; e = len(o_); at = len(cv); cv.extend((tx + h_, y, Z + u) if axis == 'x' else (tx + u, y, Z + h_) for h_ in (lo, hi) for y, u in o_)
+        cf.extend([tuple(at + i for i in range(e)), tuple(at + e + i for i in range(e))] + [(at + i, at + (i + 1) % e, at + e + (i + 1) % e, at + e + i) for i in range(e)])
+    for i in range(6):
+        y_1 = YS - .029 - .056 * i; cut('x', -.040, -.012, y_1 - .0445, y_1, .003, .0088)
+        if i < 5: cut('z', .014, .040, y_1 - .0445, y_1, 0, .0072)
+        cut('z', -.040, -.014, y_1 - .0445, y_1, 0, .0072)
+    cut('x', -.040, -.012, YS - .0165, YS + .0005, .003, .0085); cut('x', .012, .040, Y + .192, YS + .027, .002, .0136, 12)
+    tool = mesh(n('Cutter'), cv, cf, GB); mo = jacket.modifiers.new('Cut', 'BOOLEAN'); mo.object = tool; mo.solver = 'EXACT'; mo = jacket.modifiers.new('Edge', 'BEVEL'); mo.width = .0007; mo.segments = 2; mo.limit_method = 'ANGLE'; mo.angle_limit = math.radians(50)
+    bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(jacket.evaluated_get(bpy.context.evaluated_depsgraph_get())); jacket.modifiers.clear(); jacket.data = me; bpy.data.objects.remove(tool)
+    for q in me.polygons: q.use_smooth = True
+    me.set_sharp_from_angle(angle=math.radians(38)); print('JACKET', len(me.polygons), 'faces')
+    sect(n('Jacket_Rear'), ya - .004, ya + .012, [(tx + x, Z + z) for x, z in rbox(.0540, .0580, .0100)], GB, .0015)
+    for i, z in enumerate((-.0170, .0225)): box(n('Jacket_Clip_%d' % i), (tx + .0252, (Y + .169) + .068, Z + z), (.0016, .014, .0080), GB, .0006)      # joints of the inserted guide above and below the opening
+    box(n('Jacket_Catch'), (tx - .0255, (Y + .169) + .058, Z + .001), (.0020, .009, .022), GB, .0006); lathe(n('Jacket_Catch_Pin'), [(.0052, 0), (.0040, -.0016), (0, -.0020)], 'x', (tx - .0250, (Y + .169) + .045, Z + .001), GB, 12)
+    prof(n('Barrel_Lever'), tx + .0275, tx + .0365, bend([(Y + .114, Z - .012), (Y + .180, Z - .012), (Y + .180, Z + .012), (Y + .114, Z + .016)], .006), GB, .0015); lathe(n('Barrel_Lever_Pin'), [(.0088, 0), (.0088, .0035), (.0060, .0050), (0, .0052)], 'x', (tx + .0360, Y + .167, Z + .001), GB, 18)
     box(n('Bipod_Lug'),(tx,ya+L_-.045,Z-.032),(.030,.034,.014),GB,.002); cyl(n('Bipod_Pin'),.0055,.040,'x',(tx,ya+L_-.045,Z-.034),GS,10)
     # sights in use, after the Bundeswehr's close-ups (refs/SOURCES.md): radius .430, line .088 above the bore, notch and bead a little wider than the real ones to be seen on a screen
     YR = Y + .169; YF = YR + .430; ZS = .088
@@ -94,26 +111,40 @@ def mg3(tx, y0, Z0):
     prof(n('Front_Stem'), tx - .0050, tx + .0050, [(YF - .007, Z + .034), (YF + .007, Z + .034), (YF + .005, Z + .074), (YF - .005, Z + .074)], GB, .0008); box(n('Front_Head'), (tx, YF, Z + .0755), (.0130, .0125, .006), GB, .0008)
     sect(n('Front_Bead'), YF - .0055, YF + .0055, [(tx + x, Z + z) for x, z in ((-.0045, .078), (.0045, .078), (.0010, ZS), (-.0010, ZS))], GB, 0)
     # barrel and recoil booster with its slots
-    lathe(n('Barrel'),[(0,0),(.0150,0),(.0150,.10),(.0125,.16),(.0115,.50),(0,.50)],'y',(tx,ya+.01,Z),GS,18)
-    lathe(n('Booster'),[(.0,-.004),(.0215,-.004),(.0215,.020),(.0180,.026),(.0180,.034),(.0225,.060),(.0265,.116),(.0265,.124),(.0225,.124),(.0100,.082),(.0045,.082),(.0045,.06),(0,.06)],'y',(tx,ya+L_+.014,Z),GB,24)
-    for i in range(6): a=math.pi*i/3+.52; box(n('Booster_Slot_%d'%i),(tx+.0205*math.cos(a),ya+L_+.056,Z+.0205*math.sin(a)),(.0035,.022,.0065),GP,.001,rot=(0,-a,0))
-    # cradle with spring buffer
-    box(n('Cradle'),(tx,Y+.03,Z-.068),(.076,.34,.012),GREEN,.003)
-    for s in(-1,1): prof(n('Cradle_Rail_%d'%(s+1)),*sorted((tx+s*.0365,tx+s*.0425)),[(Y-.130,Z-.074),(Y+.200,Z-.074),(Y+.200,Z-.058),(Y+.165,Z-.040),(Y+.130,Z-.040),(Y+.105,Z-.056),(Y-.095,Z-.056),(Y-.130,Z-.062)],GREEN,.0015); cyl(n('Cradle_Pin_%d'%(s+1)),.0075,.012,'x',(tx+s*.044,Y+.148,Z-.052),GS,12)
-    lathe(n('Damper'),[(0,0),(.012,0),(.012,.13),(.007,.134),(.007,.19),(0,.19)],'y',(tx,Y+.02,Z-.083),GB,14); lathe(n('Damper_Spring'),[q for i in range(7) for q in((.0074,.136+.0078*i),(.0106,.1385+.0078*i),(.0106,.1405+.0078*i))]+[(.0074,.19)],'y',(tx,Y+.02,Z-.083),GS,12,caps=False)
-    round_belt('MG3', [(tx - .040 - .0142 * i, Z + .0195 - .0013 * i * i * .55) for i in range(11)] + [(tx - x, Z - z) for x, z in ((.1905, .067), (.1940, .082), (.1950, .097), (.1950, .112))]      # down into the box
-               + [(tx - .137 - .0142 * i, Z - .126) for i in range(9)], (Y + .026, .051, .0060, .071))                                                                    # folded belt lying in it
+    lathe(n('Barrel'),[(0,0),(.0150,0),(.0150,.10),(.0125,.16),(.0115,.555),(0,.555)],'y',(tx,ya+.01,Z),GB,24)
+    # muzzle: neck, knurled nut with gas holes, slim flared flash hider [137, 193]; the outline starts at the neck of the jacket
+    ye = YS + .056; lathe(n('Neck'), [(.0150, -.004), (.0178, -.002), (.0178, .009), (.0150, .009)], 'y', (tx, ye, Z), GB, 28, caps=False)
+    lathe(n('Booster'), [(.0150, .006), (.0225, .006), (.0238, .008), (.0238, .026), (.0222, .0275), (.0222, .031), (.0236, .0325), (.0236, .041), (.0215, .048), (.0150, .057), (.0108, .066), (.0104, .074), (.0128, .098), (.0162, .131), (.0148, .131), (.0110, .100), (.0050, .078), (.0045, .060), (0, .060)], 'y', (tx, ye, Z), GB, 32)
+    for i in range(32): a = math.pi * i / 16; box(n('Booster_Slot_K%d' % i), (tx + .0237 * math.cos(a), ye + .017, Z + .0237 * math.sin(a)), (.0009, .016, .0018), GB, 0, rot=(0, -a, 0))
+    for i in range(8): a = math.pi * i / 4 + .2; box(n('Booster_Slot_%d' % i), (tx + .0232 * math.cos(a), ye + .037, Z + .0232 * math.sin(a)), (.0012, .0046, .0046), GP, .0006, rot=(0, -a, 0))
+    # cradle: channel under the jacket, two curved arms that hold the gun behind the post [137, 193]
+    for s in (-1, 1):
+        prof(n('Cradle_Side_%d' % (s + 1)), *sorted((tx + s * .0275, tx + s * .0315)), [(Y + .090, Z - .046), (Y + .345, Z - .046), (Y + .352, Z - .052), (Y + .352, Z - .080), (Y + .345, Z - .088), (Y + .105, Z - .094), (Y + .090, Z - .086)], GREEN, .0012)
+        prof(n('Cradle_Arm_%d' % (s + 1)), *sorted((tx + s * .0320, tx + s * .0355)), [(Y + .165, Z - .040), (Y + .165, Z - .088), (Y + .080, Z - .090)] + [(Y + .080 - .046 * math.sin(a), Z - .136 + .046 * math.cos(a)) for a in (k * math.pi / 12 for k in range(1, 7))] + [(Y + .034, Z - .146), (Y - .010, Z - .146)] + [(Y + .072 - .082 * math.cos(a), Z - .128 + .082 * math.sin(a)) for a in (k * math.pi / 14 for k in range(1, 6))] + [(Y + .060, Z - .040)], GREEN, .0012)
+        cyl(n('Cradle_Pin_%d' % (s + 1)), .0085, .012, 'x', (tx + s * .039, Y + .148, Z - .062), GS, 14); cyl(n('Cradle_Rivet_%d' % (s + 1)), .007, .004, 'x', (tx + s * .033, Y + .250, Z - .066), GS, 12)
+    box(n('Cradle_Top'), (tx, Y + .218, Z - .048), (.056, .254, .004), GREEN, .001); box(n('Cradle_Lip'), (tx, Y + .356, Z - .088), (.066, .016, .005), GREEN, .001); cyl(n('Cradle_Bar'), .006, .070, 'x', (tx, Y + .345, Z - .083), GREEN, 10)
+    for k, y in enumerate((-.002, .030)): cyl(n('Cradle_Bolt_%d' % k), .005, .078, 'x', (tx, Y + y + .004, Z - .122 + .035 * k), GS, 10)
+    lathe(n('Damper'), [(0, 0), (.011, 0), (.011, .10), (.006, .104), (.006, .19), (0, .19)], 'y', (tx, Y + .125, Z - .070), GB, 14); lathe(n('Damper_Spring'), [q for i in range(9) for q in ((.0066, .108 + .0085 * i), (.0100, .1108 + .0085 * i), (.0100, .1130 + .0085 * i))] + [(.0066, .19)], 'y', (tx, Y + .125, Z - .070), GS, 12, caps=False)
+    # ribbed box for the belt, close to the feed, on a plate with a handle [135, 139, 137]
+    x0, x1, y_0, y_1, z0, z1 = tx - .232, tx - .072, Y - .004, Y + .122, Z - .208, Z - .058
+    for k, (a, b) in enumerate((((x0, x0 + .003), (y_0, y_1)), ((x1 - .003, x1), (y_0, y_1)), ((x0, x1), (y_0, y_0 + .003)), ((x0, x1), (y_1 - .003, y_1)))): globals()['box'](n('Box_Wall_%d' % k), a, b, (z0, z1), GP, .0008)
+    globals()['box'](n('Box_Floor'), (x0, x1), (y_0, y_1), (z0, z0 + .06), GP, .001); q = []
+    for k in range(11): x = x0 + .010 + (x1 - x0 - .020) * k / 10; q += [((x - .0035, x + .0035), (y_1, y_1 + .003), (z0 + .008, z1 - .010)), ((x - .0035, x + .0035), (y_0 - .003, y_0), (z0 + .008, z1 - .010))]
+    for k in range(8): y = y_0 + .012 + (y_1 - y_0 - .024) * k / 7; q += [((x0 - .003, x0), (y - .0035, y + .0035), (z0 + .008, z1 - .010)), ((x1, x1 + .003), (y - .0035, y + .0035), (z0 + .008, z1 - .010))]
+    boxes(n('Box_Ribs'), q, GP, .3); globals()['box'](n('Box_Lid'), (x0 - .014, x0 + .058), (y_0 - .005, y_1 + .005), (z1, z1 + .008), GP, .002); boxes(n('Box_Rim'), [((x0 + .058, x1 + .004), (a - .003, a + .005), (z1 - .001, z1 + .006)) for a in (y_0 - .002, y_1 - .001)], GP, .3)
+    tube(n('Box_Handle'), fillet([(x0 - .010, Y + .030, z1 + .006), (x0 - .022, Y + .030, z1 - .012), (x0 - .022, Y + .088, z1 - .012), (x0 - .010, Y + .088, z1 + .006)], .008), .0032, GS); boxes(n('Box_Holder'), [((x1 - .010, tx - .032), (Y + .030, Y + .088), (Z - .056, Z - .051)), ((x1, x1 + .004), (Y + .030, Y + .088), (Z - .100, Z - .051))], GREEN, .3)
+    round_belt('MG3', [(tx - .040 - .0140 * i, Z + .0195 - .0011 * i * i) for i in range(7)] + [(tx - x, Z - z) for x, z in ((.1360, .032), (.1440, .0445), (.1485, .0585), (.1500, .0730), (.1500, .0875))] + [(tx - .098 - .0142 * i, Z - .131) for i in range(9)], (Y + .026, .051, .0060, .071))      # over the edge into the box; folded belt lying in it
     # pistol grip and stock, which the Fennek's station does without
     prof(n('Grip'), tx - .014, tx + .014, [(Y - .128, Z - .076), (Y - .172, Z - .078), (Y - .212, Z - .172), (Y - .205, Z - .182), (Y - .172, Z - .182), (Y - .164, Z - .172)], GP, .006)
     prof(n('Trigger'), tx - .004, tx + .004, [(Y - .098, Z - .076), (Y - .106, Z - .076), (Y - .116, Z - .112), (Y - .108, Z - .110)], GS, .001)
     tube(n('Guard'), fillet([(tx, Y - .075, Z - .074), (tx, Y - .078, Z - .122), (tx, Y - .172, Z - .126)], .02), .0035, GB)
-    prof(n('Stock'), tx - .019, tx + .019, [(Y - .290, Z + .014), (Y - .330, Z + .008), (Y - .400, Z + .022), (Y - .435, Z + .024), (Y - .440, Z - .100), (Y - .418, Z - .108), (Y - .360, Z - .052), (Y - .290, Z - .040)], GP, .008)
+    prof(n('Stock'), tx - .019, tx + .019, [(Y - .288, Z + .013), (Y - .340, Z + .004), (Y - .385, Z + .006), (Y - .428, Z + .019), (Y - .439, Z + .017), (Y - .442, Z + .004), (Y - .433, Z - .062), (Y - .423, Z - .110), (Y - .411, Z - .119), (Y - .394, Z - .104), (Y - .368, Z - .074), (Y - .336, Z - .054), (Y - .288, Z - .043)], GP, .010)      # hooked butt [193]
 
 
 mg3(0, GY, GZ)
 for o in col.objects:
     if o.name.startswith('MG3_') and 'size' not in o:
-        q = [o.matrix_world @ Vector(c) for c in o.bound_box] if o.type == 'MESH' else []; d = max((a - b).length for a in q for b in q) if q else .1; o['size'] = .05 if re.search('Rivet|Link|Tip|Round|Pin|Slot', o.name) else 2 if d > .3 else .3 if d > .09 else .05
+        q = [Vector(c) for c in o.bound_box] if o.type == 'MESH' else []; d = max((a - b).length for a in q for b in q) if q else .1; o['size'] = .05 if re.search('Rivet|Link|Tip|Round|Pin|Slot|Bolt', o.name) else 2 if d > .3 else .3 if d > .09 else .05
 # ---- what stays: ring plate on the studs of the square frame, platform, opened lid lying on the bar behind the hatch
 lathe('Mount_Base_Plate', [(.415, 0), (.495, 0), (.495, .012), (.415, .012), (.415, 0)], (0, RY, RZ - .008), GREEN, 48, 'z', False)
 boxes('Mount_Base_Clamps', [((x * .47 - .03, x * .47 + .03), (RY + y * .47 - .03, RY + y * .47 + .03), (RZ - .010, RZ + .008)) for x, y in ((-1, -.4), (-1, .4), (1, -.4), (1, .4), (-.4, 1), (.4, 1), (-.4, -1), (.4, -1))], GREEN, .2)
@@ -121,29 +152,46 @@ LX, LZ = -.87, 2.772      # the lid swivels flat under the frame and lies on the
 lathe('Mount_Base_Lid', [(.435, .052), (.445, .060), (.445, .100), (.435, .110), (.10, .114)], (LX, RY, LZ), GREEN, 40, 'z'); lathe('Mount_Base_Lid_Pad', [(.355, -.0), (.372, .004), (.372, .056), (.02, .056), (.02, 0)], (LX, RY, LZ), PAD, 32, 'z', False)
 box('Mount_Base_Pivot', (-.52, -.42), (RY + .37, RY + .46), (2.79, 2.875), GREEN, .008); lathe('Mount_Base_Pivot_Pin', [(.018, 0), (.018, .012), (.012, .016)], (-.47, RY + .415, 2.875), DARK, 12, 'z')
 STAND = 1.925; lathe('Mount_Base_Stand', [(.362, -.018), (.37, -.014), (.37, 0), (0, 0)], (0, RY - .03, STAND), DARK, 28, 'z'); wires('Mount_Base_Stand_Legs', [[(a * .20, RY + b * .24, STAND - .01), (a * .20, RY + b * .27, z)] for a, b, z in ((-1, 1, FLOOR), (1, 1, FLOOR), (-1, -1, STEP), (1, -1, STEP))], .014, s=.5, n=8)
-# ---- what turns: ring with rollers, arm to the pivot, brake, back rest
+# ---- what turns: ring with rollers, foot of the post, gun rest, roller, brake, clamp, back rest
 RT = RZ + .055; polar = lambda deg, rad=.449: Vector((rad * math.sin(math.radians(deg)), RY + rad * math.cos(math.radians(deg)), RT))      # 0 = at the gun, negative = left of it
 lathe('Mount_Ring_Race', [(.42, .006), (.47, .006), (.478, .014), (.478, .047), (.47, .055), (.42, .055), (.42, .006)], (0, RY, RZ), GREEN, 48, 'z', False)
 studs('Mount_Ring_Bolts', [((.487 * math.cos(a), RY + .487 * math.sin(a), RZ + .003), (0, 0, 1)) for a in (math.pi * (k + .5) / 6 for k in range(12))], .010, .010)
-box('Mount_Ring_Foot', (-.075, .075), (RY + .385, RY + .530), (RT - .004, RT + .014), GREEN, .004); studs('Mount_Ring_Foot_Bolts', [((x, RY + y, RT + .013), (0, 0, 1)) for x in (-.055, .055) for y in (.405, .50)], .009, .008)
-lathe('Mount_Ring_Socket', [(.040, 0), (.034, .012), (.027, .020), (.027, .085), (.031, .088), (.031, .098), (.02, .098)], (0, JAW.y, RT + .012), DARK, 20, 'z')
-# holder with its lever right of the gun; roller, brake with ball knob and clamp on the left. They sit further from the gun than on the pictures, to leave room for the box
-c = polar(24); boxes('Mount_Ring_Holder', [((c.x - .035, c.x + .035), (c.y - .035, c.y + .035), (RT - .002, RT + .012))] + [((c.x + s * .032 - .003, c.x + s * .032 + .003), (c.y - .03, c.y + .03), (RT + .010, RT + .085)) for s in (-1, 1)] + [((c.x - .032, c.x + .032), (c.y + .024, c.y + .030), (RT + .010, RT + .060))], GREEN, .3)
-tube('Mount_Ring_Holder_Lever', [(c.x + .045, c.y, RT + .012), (c.x + .045, c.y - .045, RT + .055)], .008, GREEN, res=1)
-c = polar(-62); box('Mount_Ring_Roller_Foot', (c.x - .04, c.x + .04), (c.y - .035, c.y + .035), (RT - .002, RT + .012), GREEN, .003); lathe('Mount_Ring_Roller', [(0, -.055), (.044, -.055), (.044, -.046), (.017, -.038), (.017, .038), (.044, .046), (.044, .055), (0, .055)], (c.x + .02, c.y, RT + .056), GREEN, 20, 'x')
-c = polar(-92); box('Mount_Ring_Brake', (c.x - .045, c.x + .045), (c.y - .06, c.y + .06), (RT - .002, RT + .024), GREEN, .006); tube('Mount_Ring_Brake_Lever', bend([(c.x + .055, c.y - .02, RT + .010), (c.x + .062, c.y + .02, RT + .040), (c.x + .062, c.y + .03, RT + .095)], .02), .007, GREEN, res=1); lathe('Mount_Ring_Brake_Knob', [(.006, -.016), (.014, -.010), (.017, 0), (.014, .010), (.006, .016)], (c.x + .062, c.y + .032, RT + .108), DARK, 12, 'z')
-c = polar(-122); box('Mount_Ring_Clamp', (c.x - .045, c.x + .055), (c.y - .035, c.y + .035), (RT - .002, RT + .016), GREEN, .004); lathe('Mount_Ring_Clamp_Knob', [(.006, 0), (.006, .025), (.022, .027), (.022, .033)], (c.x + .055, c.y, RT - .012), DARK, 14, 'x')
+prism('Mount_Ring_Foot', fillet([(-.085, RY + .413), (.085, RY + .413), (.062, RY + .520), (.040, RY + .545), (-.040, RY + .545), (-.062, RY + .520)], .012), 'z_', RT - .002, RT + .012, GREEN, .003); boxes('Mount_Ring_Foot_Fins', [((s * .040 - .003, s * .040 + .003), (RY + .455, RY + .535), (RT + .010, RT + .034)) for s in (-1, 1)], GREEN, .3); studs('Mount_Ring_Foot_Bolts', [((x, RY + y, RT + .011), (0, 0, 1)) for x in (-.062, .062) for y in (.433, .466)], .009, .008)
+lathe('Mount_Ring_Socket', [(.038, 0), (.032, .010), (.026, .016), (.026, .062), (.031, .065), (.031, .078), (.024, .082), (.02, .082)], (0, JAW.y, RT + .012), DARK, 24, 'z'); lathe('Mount_Ring_Socket_Pin', [(.006, -.045), (.006, .045)], (0, JAW.y, RT + .054), GUNS, 10, 'x')
+def chain(name, pts, link=.0105, r=.0021):
+    """links along a hanging line, every second one turned by a quarter"""
+    P = [Vector(p) for p in pts]; L = [0]
+    for a, b in zip(P, P[1:]): L.append(L[-1] + (b - a).length)
+    n = max(3, int(L[-1] / (link * 1.35))); v, f = [], []
+    for i in range(n):
+        d = L[-1] * (i + .5) / n; k = next(j for j in range(1, len(L)) if L[j] >= d); t = (P[k] - P[k - 1]).normalized(); c = P[k - 1] + t * (d - L[k - 1]); u = t.orthogonal().normalized(); w = t.cross(u)
+        if i % 2: u, w = w, -u
+        s = len(v)
+        for j in range(10):
+            a = 2 * math.pi * j / 10; e = c + t * link * math.cos(a) + u * link * .6 * math.sin(a); o_ = (t * math.cos(a) + u * math.sin(a)).normalized(); v += [e + o_ * r, e + w * r, e - o_ * r, e - w * r]
+        f += [(s + j * 4 + q, s + j * 4 + (q + 1) % 4, s + (j + 1) % 10 * 4 + (q + 1) % 4, s + (j + 1) % 10 * 4 + q) for j in range(10) for q in range(4)]
+    return small(mesh(name, v, f, DARK), .1)
+
+
+hang = lambda a, b, drop, n=9: [Vector(a).lerp(Vector(b), k / n) - Vector((0, 0, drop * 4 * k / n * (1 - k / n))) for k in range(n + 1)]
+chain('Mount_Ring_Chain_0', hang((-.040, RY + .505, RT + .030), (-.045, JAW.y - .002, RT + .054), .030)); chain('Mount_Ring_Chain_1', hang((.045, JAW.y + .002, RT + .054), (.098, RY + .441, RT + .022), .022))
+# gun rest, folded down behind the post on the right: two bars, spring, black jaws [191, 193, 133]
+c = polar(19); d = Vector((.006, .046, .110)); e = Vector((c.x, c.y, RT + .018)); boxes('Mount_Ring_Rest_Foot', [((c.x - .032, c.x + .032), (c.y - .034, c.y + .030), (RT - .002, RT + .008))] + [((c.x + s * .020 - .0025, c.x + s * .020 + .0025), (c.y - .020, c.y + .020), (RT + .006, RT + .036)) for s in (-1, 1)], GREEN, .3); lathe('Mount_Ring_Rest_Axle', [(.006, -.028), (.006, .028)], (c.x, c.y, RT + .024), GUNS, 10, 'x')
+tube('Mount_Ring_Rest_Rod', [e, e + d], .0055, DARK, res=1); q = d.normalized(); u = q.orthogonal().normalized(); w = q.cross(u); tube('Mount_Ring_Rest_Spring', [e + d * (.14 + .60 * i / 100) + (u * math.cos(i * 2 * math.pi / 10) + w * math.sin(i * 2 * math.pi / 10)) * .0115 for i in range(101)], .0021, GUNS, res=0)['size'] = .1
+for i, s in enumerate((-1, 1)): o = prism(f'Mount_Ring_Rest_Jaw_{i}', fillet([(-.020, -.022), (.020, -.022), (.026, .006), (.016, .034), (.006, .034), (.008, .010), (-.010, .008), (-.014, .030), (-.024, .030), (-.028, .004)], .004), 'x', s * .018 - .003, s * .018 + .003, GUNB, .001); o.data.transform(Matrix.Translation(e + d + q * .012) @ Matrix.Rotation(math.radians(-22), 4, 'X'))
+o = box('Mount_Ring_Rest_Block', (-.016, .016), (-.017, .017), (-.018, .004), GUNB, .003); o.data.transform(Matrix.Translation(e + d + q * .012) @ Matrix.Rotation(math.radians(-22), 4, 'X'))
+# roller with two discs, brake with ball knob, clamp: left of the gun [139, 193]
+c = polar(-58); box('Mount_Ring_Roller_Foot', (c.x - .055, c.x + .055), (c.y - .030, c.y + .030), (RT - .002, RT + .010), GREEN, .003); boxes('Mount_Ring_Roller_Ears', [((c.x + s * .030 - .003, c.x + s * .030 + .003), (c.y - .016, c.y + .016), (RT + .008, RT + .060)) for s in (-1, 1)], GREEN, .3); lathe('Mount_Ring_Roller', [(.001, -.052), (.030, -.052), (.034, -.049), (.034, -.043), (.030, -.040), (.012, -.038), (.012, -.024), (.020, -.022), (.020, .022), (.012, .024), (.012, .038), (.030, .040), (.034, .043), (.034, .049), (.030, .052), (.001, .052)], (c.x, c.y, RT + .046), GREEN, 28, 'x')
+c = polar(-84); box('Mount_Ring_Brake', (c.x - .040, c.x + .034), (c.y - .050, c.y + .050), (RT - .002, RT + .018), GREEN, .005); lathe('Mount_Ring_Brake_Hub', [(.017, 0), (.017, .010), (.012, .014), (.001, .014)], (c.x, c.y, RT + .018), GREEN, 18, 'z'); tube('Mount_Ring_Brake_Lever', bend([(c.x, c.y, RT + .026), (c.x + .004, c.y + .012, RT + .050), (c.x + .002, c.y + .020, RT + .098)], .02), .0055, GREEN, res=1); lathe('Mount_Ring_Brake_Knob', [(.005, -.016), (.012, -.011), (.0155, -.002), (.0145, .006), (.009, .013), (.001, .0155)], (c.x + .002, c.y + .021, RT + .110), DARK, 16, 'z')
+c = polar(-108); box('Mount_Ring_Clamp', (c.x - .040, c.x + .040), (c.y - .030, c.y + .030), (RT - .002, RT + .014), GREEN, .004); lathe('Mount_Ring_Clamp_Knob', [(.006, 0), (.006, .022), (.020, .024), (.020, .031), (.001, .031)], (c.x - .040, c.y, RT + .006), DARK, 14, 'x').data.transform(Matrix.Translation((2 * (c.x - .040), 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0))); bpy.data.objects['Mount_Ring_Clamp_Knob'].data.flip_normals()
 # rail below the ring, back rest behind the gunner
 tube('Mount_Ring_Rail', [(.398 * math.cos(a), RY + .398 * math.sin(a), RZ - .035) for a in (math.radians(-28 + 4 * k) for k in range(60))], .010, GREEN, res=1)
 arc = [(q * math.cos(a), RY + q * math.sin(a)) for q, a in ((.392 - .03 * max(0, abs(k - 14) - 11) / 3, math.radians(-150 + k * 120 / 28)) for k in range(29))]; m = len(arc); v = [(x, y, z) for z in (RZ - .085, RZ - .005) for x, y in arc] + [(x * .99, RY + (y - RY) * .99, z) for z in (RZ - .085, RZ - .005) for x, y in arc]
 mesh('Mount_Ring_Backrest', v, [(i, i + 1, i + 1 + m, i + m) for i in range(m - 1)] + [(i + 2 * m, i + 3 * m, i + 1 + 3 * m, i + 1 + 2 * m) for i in range(m - 1)] + [(i + m, i + 1 + m, i + 1 + 3 * m, i + 3 * m) for i in range(m - 1)] + [(i, i + 2 * m, i + 1 + 2 * m, i + 1) for i in range(m - 1)], GREEN)
-# ---- post with fork, box for the belt: high at the feed, clear of the ring up to 45 degrees
-lathe('Mount_Jaw_Post', [(.019, 0), (.019, .018), (.026, .024), (.026, .092), (.036, .098), (.036, .110)], (0, JAW.y, RT + .092), GREEN, 18, 'z')
-boxes('Mount_Jaw_Fork', [((s * .050 - .005, s * .050 + .005), (JAW.y - .028, JAW.y + .028), (JAW.z - .012, JAW.z + .018)) for s in (-1, 1)] + [((-.055, .055), (JAW.y - .028, JAW.y + .028), (JAW.z - .022, JAW.z - .012))], GREEN, .3)
-for n, x, y in (('L', (-.262, -.259), (.008, .118)), ('R', (-.131, -.128), (.008, .118)), ('Rear', (-.260, -.130), (.008, .011)), ('Front', (-.260, -.130), (.115, .118))): box('Mount_Pitch_Box_' + n, x, (GY + y[0], GY + y[1]), (GZ - .185, GZ - .060), GREEN, .001)
-box('Mount_Pitch_Box_Floor', (-.260, -.130), (GY + .010, GY + .116), (GZ - .185, GZ - .134), GREEN, 0)      # raised, hidden under the belt; the box is open beside its lid
-box('Mount_Pitch_Box_Lid', (-.266, -.205), (GY + .004, GY + .122), (GZ - .060, GZ - .050), GREEN, .003)
-boxes('Mount_Pitch_Bracket', [((-.128, -.036), (GY + .03, GY + .09), (GZ - .082, GZ - .074)), ((-.128, -.120), (GY + .03, GY + .09), (GZ - .15, GZ - .074))], GREEN, .3)
+# ---- post with its fork, swings with the gun [193]
+lathe('Mount_Jaw_Post', [(.019, 0), (.019, .014), (.025, .018), (.025, .040), (.030, .046), (.030, .052)], (0, JAW.y, RT + .094), GREEN, 20, 'z')
+for s in (-1, 1): prism(f'Mount_Jaw_Fork_{s + 1}', fillet([(JAW.y - .030, JAW.z - .076), (JAW.y + .030, JAW.z - .076), (JAW.y + .026, JAW.z - .010), (JAW.y + .016, JAW.z + .012), (JAW.y - .016, JAW.z + .012), (JAW.y - .026, JAW.z - .010)], .010), 'x', s * .046 - .0055, s * .046 + .0055, GREEN, .002); lathe(f'Mount_Jaw_Bolt_{s + 1}', [(.012, 0), (.012, s * .007), (.007, s * .010), (.001, s * .010)], (s * .0515, JAW.y, JAW.z - .010), DARK, 14, 'x')
+box('Mount_Jaw_Block', (-.0515, .0515), (JAW.y - .030, JAW.y + .030), (JAW.z - .080, JAW.z - .066), GREEN, .003)
 # ---- closed lid, the same as the open one above
 lathe('Hatch_Lid', [(.435, .052), (.445, .060), (.445, .100), (.435, .110), (.10, .114)], (0, RY, 2.80), GREEN, 48, 'z'); lathe('Hatch_Pad', [(.355, 0), (.372, .004), (.372, .06), (.02, .06), (.02, 0)], (0, RY, 2.785), PAD, 40, 'z', False)
 tube('Hatch_Handle', bend([(-.09, RY - .20, 2.782), (-.09, RY - .245, 2.782), (.09, RY - .245, 2.782), (.09, RY - .20, 2.782)], .015), .007, DARK, res=1)      # folded flat (a guess), so that the open lid can lie on the roof as on the version with the gun

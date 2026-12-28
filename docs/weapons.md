@@ -5,7 +5,8 @@
 The MG3 versions have a ring over the roof hatch. The gunner stands where the middle passenger sits in the other versions, so there is no middle seat.
 
 - **Get in** at either cab door, or switch from another seat in the cab.
-- **Aim:** the gun swings 20 degrees to each side. Aim further and the ring turns with you, all the way round.
+- **Aim:** on its mount the gun swings 20 degrees to the left and 5 to the right.
+- **Turn the ring:** A and D, or the left stick of a gamepad. It goes all the way round.
 - **Up and down:** from 12 degrees below to 45 degrees above the horizon.
 - **Ammunition:** belts of 200 rounds, one loaded and four spare.
 

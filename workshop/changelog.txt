@@ -1,3 +1,7 @@
+1.2.0
+- New model of the MG3 and its mount, with a belt from the box to the gun
+- The gunner stands further forward and no longer reaches through the ring
+
 1.1.0
 - Canvas can be put up and taken down in the game
 - Fuel tanker on the 7 t

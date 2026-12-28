@@ -56,6 +56,7 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - No noise and no weak gradients in the `_MCR` textures: the game multiplies strongly and the few steps show as pale blotches, contour lines or coloured bands. No folded or repeated UVs on large faces: they give stripes.
 - A material that changes only on one side of a cloth means that the faces look the wrong way: the game draws only front faces, Blender's renders both.
 - Previews for the Game Master are 4:3 and imported with the game's profile `TextureEntityPreview.conf` (sRGB), otherwise they are squashed and too bright. `python model/game_pictures.py KAT1_7t` takes a single one, `thumbnail` the picture for the Workbench launcher.
+- `model/game_pictures.py` takes names of scenes (`details`, `types`) or trucks. Without a valid argument, also when another script loads it, it takes all pictures again.
 - Game Master pictures: `python model/game_pictures.py previews`, then `build_addon.py` and import `.edds`.
 
 ## Vehicle in the engine
