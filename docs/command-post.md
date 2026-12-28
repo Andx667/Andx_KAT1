@@ -1,6 +1,6 @@
 # Command post
 
-![MAN KAT1 7 t with command post, set up](images/command-post.jpg)
+![KAT1 7 t with command post, set up](images/command-post.jpg)
 
 The **7 t (command post)** carries a closed radio cabin on its bed. Once it is set up, soldiers of its side can **respawn at the truck**.
 

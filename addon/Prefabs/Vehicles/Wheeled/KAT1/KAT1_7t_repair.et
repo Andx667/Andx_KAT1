@@ -59,7 +59,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
   }
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
-    Name "MAN KAT1 7 t (repair)"
+    Name "KAT1 7 t (repair)"
     Description "#AR-EditableEntity_SupportStationSystem_Repair_Description"
     Icon "{B2F6F389EB78D030}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Repair_Truck.edds"
     IconSetName ""

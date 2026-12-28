@@ -1,6 +1,6 @@
 # Credits
 
-**Andx' MAN KAT1** is made by [Andx](https://github.com/Andx667).
+**Andx KAT1** is made by [Andx](https://github.com/Andx667).
 
 - The trucks and everything on them except the MG3 were built from scratch by an AI, see [Origin](https://github.com/Andx667/Andx_KAT1/blob/main/ORIGIN.md).
 - The MG3 is based on [Mg3 Machine Gun](https://sketchfab.com/3d-models/mg3-machine-gun-50075494a92b4400a18a5217dae822d2) by **kingstonlee96**, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: split into moving parts, joints, belt, sights, textures and detail levels.

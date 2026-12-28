@@ -1,6 +1,6 @@
 # Repair truck
 
-![MAN KAT1 7 t as repair truck, workshop set up](images/repair-truck.jpg)
+![KAT1 7 t as repair truck, workshop set up](images/repair-truck.jpg)
 
 The **7 t (repair)** carries a closed workshop cabin on its bed. It repairs vehicles nearby and brings four repair kits along.
 

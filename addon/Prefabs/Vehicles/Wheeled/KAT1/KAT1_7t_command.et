@@ -59,7 +59,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
   }
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
-    Name "MAN KAT1 7 t (command post)"
+    Name "KAT1 7 t (command post)"
     Icon "{69691B5E759C0362}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Command.edds"
     IconSetName ""
     m_Image "{53172DB3520D7E58}UI/Textures/EditorPreviews/KAT1/KAT1_7t_command.edds"

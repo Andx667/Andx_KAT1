@@ -1,6 +1,6 @@
 # Mine laying trailer
 
-![MiV 85 behind a MAN KAT1 7 t](images/mine-layer.jpg)
+![MiV 85 behind a KAT1 7 t](images/mine-layer.jpg)
 
 The **MiV 85** is a trailer that lays anti-tank mines while it is towed, buried or on the surface. Every KAT1 can tow it. The mines ride in the bed of the truck, and one soldier on the trailer feeds them in.
 

@@ -59,7 +59,7 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
   }
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
-    Name "MAN KAT1 10 t (tanker)"
+    Name "KAT1 10 t (tanker)"
     Description "#AR-EditableEntity_SupportStationSystem_Fuel_Description"
     Icon "{23EE5CFFB9D43382}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Fuel.edds"
     IconSetName ""

@@ -1,8 +1,8 @@
-# Andx' MAN KAT1
+# Andx KAT1
 
-![MAN KAT1 5 t with canvas on a farm track](images/hero.jpg)
+![KAT1 5 t with canvas on a farm track](images/hero.jpg)
 
-The MAN KAT1 is the high-mobility truck family that the Bundeswehr has driven since the 1970s. This mod brings three of them to **Arma Reforger**: 5 t with four wheels, 7 t with six and 10 t with eight.
+The KAT1 is the high-mobility truck family that the Bundeswehr has driven since the 1970s. This mod brings three of them to **Arma Reforger**: 5 t with four wheels, 7 t with six and 10 t with eight.
 
 [Get it from the Workshop](https://modiscover.eu/mod/A006DFB3BF480ADF){ .md-button .md-button--primary } [See all vehicles](vehicles.md){ .md-button }
 

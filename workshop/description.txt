@@ -1,4 +1,4 @@
-The MAN KAT1 is the high-mobility truck of the Bundeswehr. This mod brings three of them: 5 t 4x4, 7 t 6x6 and 10 t 8x8.
+The KAT1 is the high-mobility truck of the Bundeswehr. This mod brings three of them: 5 t 4x4, 7 t 6x6 and 10 t 8x8.
 
 USER GUIDE: https://andx667.github.io/Andx_KAT1/
 All vehicles, how to use them, and separate parts for players, Game Masters and mission makers.
