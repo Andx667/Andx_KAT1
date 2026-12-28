@@ -81,6 +81,7 @@ Arma Reforger mod: the Bundeswehr's MAN KAT1 trucks, made by scripts like the Fe
 - Supplies: `stacks()` and `SUPPLY_STORE` in `tools/build_addon.py`, only on beds without benches. GM Arland starts with supplies switched off: `tool supplies on`, then `tool supplies 600` fills the truck. Wait 1.5 s between two supply actions, the game updates the numbers late.
 
 ## Command post and repair truck
+- LOST (Bundeswehr Mod) runs on the monitor of the desk: `Room_Monitor` in `shelter_room.py`, its glass `model/desk_screen.py` from `kat1_shelter.blend` (`manifest_screen.json`, no baking), prefab parts `LOST...` in `build_addon.py`. It draws only for a local player in one of its seats.
 - The spawn point draws a white wall in the Game Master: `m_fHeight 0` on its area mesh.
 - `SetCompartmentAccessible` does not keep anyone out, a lock component does (`Andx_KAT1CabinLockComponent`).
 - The game lets nobody spawn at a vehicle that is not exactly at rest. Never use `ALWAYS_ACTIVE` in tests: the vehicle then trembles for good. `tool rest park`, then `tool rest` shows it; `tool spawnpoints 1` allows spawning at radio vehicles and lists the points.

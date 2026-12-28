@@ -20,6 +20,7 @@ KEEP THE OTHERS MOVING
 
 LEAD FROM THE TRUCK
 - Command post on the 7 t: radio cabin with a door that opens and two operator seats
+- Its operators use LOST, the digital map of the Bundeswehr Mod, also while driving
 - Set it up and your side can respawn there. In the Game Master, first tick "Spawn near command trucks" in the game settings
 
 LAY MINES
