@@ -7,7 +7,8 @@ So far the trucks were tested in the Workbench and on a local server with one co
 - Holding the supply and repair actions as a real player on a server
 - Taking wrecks apart with the repair truck
 - Several real players at the same time, and players with a slow connection
-- Gun and lights on a server
+- Lights on a server
+- LOST in the command post with several players, for somebody who joins while it runs, and while driving
 - A whole match of Conflict: only ordering the trucks at a vehicle depot was tested
 - Other game modes than Conflict and the Game Master
 - Consoles (Xbox, PlayStation)

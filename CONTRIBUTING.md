@@ -14,7 +14,7 @@ Name the version (for example 7 t with canvas and MG3), what you did, what happe
 4. Test in Workbench: `python tools/workbench.py import` must finish without errors, then drive the version you changed.
 5. Update the guide in `docs` if players will notice the change.
 
-The Blender scripts that build the model are in `model`; [CLAUDE.md](CLAUDE.md#build-and-test) lists the steps. For changes to the shape of the truck, open an issue first.
+The Blender scripts that build the model are in `model`; [CLAUDE.md](CLAUDE.md#build) lists the steps. For changes to the shape of the truck, open an issue first.
 
 Only contribute work you made yourself or may pass on. List material from others in [ORIGIN.md](ORIGIN.md). Contributions are published under the [Arma Public License](LICENSE). Do not add files from the game or from other mods, and no reference photos.
 
@@ -27,7 +27,7 @@ Only contribute work you made yourself or may pass on. List material from others
 | `addon/Prefabs/Vehicles/Wheeled/KAT1` | Trucks, `Weapons`, `VehParts` and `Lights` |
 | `addon/Scripts/Game/Andx_KAT1` | Doors, hatch, blackout lights, warning lamps, mirrors, plates and signs. `Andx_KAT1SignTable.c` is generated |
 | `model` | Blender scripts, texture scripts, [plan and data](model/PLAN.md), sources of the reference pictures |
-| `tools` | Generator and Workbench tools. They need only Python 3.9 or newer |
+| `tools` | Generator and Workbench tools. They need only Python 3.12 or newer |
 | `docs` | User guide. `model/game_pictures.py` takes its pictures in the game |
 | `workshop` | Texts and pictures for the Workshop page |
 
