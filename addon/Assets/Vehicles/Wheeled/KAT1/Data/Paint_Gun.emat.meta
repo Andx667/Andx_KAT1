@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{7B94C0A20C561C7B}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Gun.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -112,7 +112,7 @@ Turret : "{4AD877DEA242E512}Prefabs/Weapons/Core/Turret_Base.et" {
      }
      PassengerPositionInfo EntitySlotInfo "{B1CB25848A3D93A8}" {
       PivotID "gunner_idle"
-      Offset 0.05 0 0.01
+      Offset 0.05 0 0.051
      }
      ForcedFreeLook 0
      SkipCharacterDoorAnimationsFromSeat 1

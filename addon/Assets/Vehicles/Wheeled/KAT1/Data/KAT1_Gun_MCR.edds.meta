@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{CEC5916246832F73}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Gun_MCR.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_Gun_MCR.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

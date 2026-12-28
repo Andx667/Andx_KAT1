@@ -1,15 +1,15 @@
 """Gives every part its own place on a sheet (second UV set) and bakes edges, recesses and rounded normals. After the Fennek's script of the same name.
-Three sheets: Truck (outside of the body), Cab (inside of the cab) and Gear (wheel, canvas, benches). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
+Four sheets: Truck (outside of the body), Cab (inside of the cab), Gear (wheel, canvas, benches) and Gun (MG3 and its ring). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
 Run after export_kat1.py: blender -b export/kat1_export.blend -P bake_surface.py   -> export/surf_*.png, the .fbx files again, pixels per metre in manifest.json
-The same with export/kat1_export_7t.blend, after the 5 t: one sheet of its own (Truck7); the inside of the cab takes its places on the sheet Cab from the 5 t (export/cab_uv.npz)"""
+The same with export/kat1_export_7t.blend, after the 5 t: one sheet of its own (Truck7); the inside of the cab takes its places on the sheet Cab from the 5 t (export/cab_uv.npz). export/kat1_export_gun.blend: only the sheet Gun"""
 import bpy, bmesh, json, math, os, re, sys, time
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
-TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; MANIFEST = os.path.join(OUT, f'manifest{TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz')
-SHEETS = ('Truck', 'Cab', 'Gear') if FIVE else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
+TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; GUN = TAIL == '_gun'; MANIFEST = os.path.join(OUT, f'manifest{"" if GUN else TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz')
+SHEETS = ('Truck', 'Cab', 'Gear', 'Gun') if FIVE else ('Gun',) if GUN else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
 for o in O:
     m = re.match(r'(KAT1_(?:\d+t_|MiV_|Shelter_|Workshop_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Hook|Cable|Tank|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room))_LOD(\d)$', o.name)
     if o.type == 'MESH' and m: LODS.setdefault(m[1], {})[int(m[2])] = o
@@ -65,7 +65,7 @@ area3 = lambda v, lv: np.linalg.norm(np.cross(v[lv[:, 1]] - v[lv[:, 0]], v[lv[:,
 def area2(uv): a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
 
 
-ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 2., 'KAT1_Mount': 1.4, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6, 'KAT1_Shelter_Room': 1.3, 'KAT1_Workshop_Room': 1.3}; LARGE = {20: .32, 21: .32, 6: .25}      # everybody looks at the wheels, and four of them share one place
+ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 1.5, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6, 'KAT1_Shelter_Room': 1.3, 'KAT1_Workshop_Room': 1.3}; LARGE = {20: .32, 21: .32, 6: .25}      # everybody looks at the wheels, and four of them share one place
 for s in SHEETS:
     G = [(n, o) for n, o in BASE.items() if geometry(o.data, '_' + s)[3].any()]; bpy.ops.object.select_all(action='DESELECT')
     for n, o in G:
@@ -91,7 +91,7 @@ def pattern(n, s): me = LODS[n][0].data; return *geometry(me, '_' + s), getuv(me
 
 
 if FIVE: np.savez(CABUV, *pattern(BODY, 'Cab'))
-elif TAIL not in ('_miv', '_shelter', '_workshop'):      # the cab is the same: take over the places face by face, by the corners
+elif TAIL not in ('_gun', '_miv', '_shelter', '_workshop'):      # the cab is the same: take over the places face by face, by the corners
     q = np.load(CABUV); q = [q[f'arr_{i}'] for i in range(8)]; q[7] = int(q[7]); ISL[BODY, 'Cab'] = q; me = BASE[BODY].data; v, lv, no, sh = geometry(me, '_Cab'); uv = getuv(me, 'UV_Metres'); key = lambda p: tuple(int(x) for x in np.round(p * 5000)); there = {}
     for i in np.nonzero(q[3])[0]: k = [key(q[0][c]) for c in q[1][i]]; there.setdefault(tuple(sorted(k)), dict(zip(k, q[4][i])))
     miss = 0
@@ -189,4 +189,4 @@ for n in LODS:
     f = os.path.join(FBX, n + '.fbx'); bpy.context.view_layer.update()
     bpy.ops.export_scene.fbx(filepath=f, collection=n, global_scale=1.0, check_existing=False, use_selection=False, object_types={'MESH', 'OTHER', 'EMPTY', 'ARMATURE'}, use_custom_props=True, add_leaf_bones=False, bake_anim=False)
     u = os.path.basename(os.path.expanduser('~')).encode(); d = open(f, 'rb').read(); open(f, 'wb').write(d.replace(b'Users\\' + u, b'Users\\' + b'x' * len(u)).replace(b'Users/' + u, b'Users/' + b'x' * len(u)))
-f = MANIFEST; M = json.load(open(f)); M['sheets'] = METRES; json.dump(M, open(f, 'w'), indent=1); say('done', METRES)
+f = MANIFEST; M = json.load(open(f)); M['sheets'] = {**M.get('sheets', {}), **METRES} if GUN else METRES; json.dump(M, open(f, 'w'), indent=1); say('done', METRES)

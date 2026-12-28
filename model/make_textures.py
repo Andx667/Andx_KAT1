@@ -1,14 +1,14 @@
-"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Trailer] [Shelter] [Shelter_Camo] [Gear] [Cab] [Dials] [Radio] [Wreck]     (nothing named: all, one after the other)
+"""All textures of the truck. After the Fennek's scripts; needs numpy and Pillow. Usage: python model/make_textures.py [Paint] [Truck] [Truck7] [Truck10] [Trailer] [Shelter] [Shelter_Camo] [Gear] [Gun] [Cab] [Dials] [Radio] [Wreck]     (nothing named: all, one after the other)
 Paint: KAT1_Paint_Flecktarn_BCR, the traced camouflage for the first UV set (layout in camo_pattern.py), and KAT1_Paint_NMO, its fine grain.
 Shelter_Camo: the same for the cabin FM2 (camo_shelter.py).
 Dials: instruments and labels of the cab, _EM what glows of them. Radio: the same for the cabin FM2. Wreck: burnt metal.
-Truck, Gear, Cab: from the baked maps of bake_surface.py, second UV set: _BCR colour + roughness of the plain-colour parts, _NMO normals, metal, shading, _Metal_NMO only the metal, _MCR tint of painted parts (grey = no change),
+Truck, Gear, Gun, Cab: from the baked maps of bake_surface.py, second UV set: _BCR colour + roughness of the plain-colour parts, _NMO normals, metal, shading, _Metal_NMO only the metal, _MCR tint of painted parts (grey = no change),
 _MASK red = bare metal, blue = rubber, _VFX where dust and mud may lie."""
 import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); sys.dont_write_bytecode = True; import camo_pattern as CP, camo_shelter
-Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Truck7', 'Truck10', 'Trailer', 'Shelter', 'Shelter_Camo', 'Gear', 'Cab', 'Dials', 'Radio', 'Wreck']
+Image.MAX_IMAGE_PIXELS = None; OUT = os.path.join(H, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1', 'Data'); N, T, F = 4096, 2048, 'float32'; TODO = sys.argv[1:] or ['Paint', 'Truck', 'Truck7', 'Truck10', 'Trailer', 'Shelter', 'Shelter_Camo', 'Gear', 'Gun', 'Cab', 'Dials', 'Radio', 'Wreck']
 fx = np.fft.fftfreq(T, 1 / T)[:, None]; fy = np.fft.rfftfreq(T, 1 / T)[None]; R = np.hypot(fx, fy)
 
 
@@ -50,7 +50,7 @@ def paint(CP=CP, name='Paint_Flecktarn', size=N):
 # swatches of export_kat1.py: colour (linear), roughness, metal, kind; kind: worn colour, roughness, metal, amount of wear, grain in the normals, dirt in recesses
 WHAT = [((.017, .017, .0175), .90, 0, 'rubber'), ((.024, .025, .024), .62, .25, 'coat'), ((.050, .054, .034), .95, 0, 'cloth'), ((.62, .62, .58), .15, 0, 'gloss'), ((.62, .14, .012), .30, 0, 'gloss'), ((.42, .012, .010), .30, 0, 'gloss'), ((.58, .58, .56), .60, 0, 'plastic'), ((.128, .110, .078), .82, 0, 'wood'),
         ((.092, .088, .064), .52, 0, 'leather'), ((.020, .021, .021), .58, 0, 'leather'), ((.080, .078, .052), .55, .0, 'panel'), ((.50, .47, .39), .45, 0, 'plastic'), ((.48, .48, .47), .30, 1, 'metal'), ((.075, .080, .044), .6, 0, 'panel'), ((.38, .020, .014), .38, 0, 'plastic'), ((.026, .025, .023), .85, 0, 'mat'),
-        ((.0215, .022, .0235), .50, .45, 'gun'), ((.15, .148, .143), .38, .95, 'metal'), ((.41, .25, .08), .36, .95, 'metal'), ((.33, .135, .065), .38, .95, 'metal'),
+        ((.019, .0195, .021), .74, .12, 'gun'), ((.15, .148, .143), .38, .95, 'metal'), ((.41, .25, .08), .36, .95, 'metal'), ((.33, .135, .065), .38, .95, 'metal'),
         ((.235, .365, .235), .50, 0, 'wall'), ((.135, .135, .125), .80, 0, 'mat'), ((.02, .10, .32), .5, 0, 'plastic'), ((.06, .62, .14), .30, 0, 'gloss'), ((.090, .042, .024), .95, 0, 'cloth')]
 KIND = {'wall': ((.30, .40, .30), .55, 0, .08, .015, .35), 'gun': ((.20, .197, .19), .33, .95, 1., .12, .6), 'coat': ((.20, .19, .18), .45, .5, .7, .16, .75), 'plastic': ((.40, .40, .39), .55, 0, .3, .1, .5), 'rubber': ((.040, .040, .040), .85, 0, .5, .45, .8), 'cloth': ((.085, .088, .06), .95, 0, .35, .55, .55), 'gloss': ((.5, .5, .5), .3, 0, 0, 0, .1), 'leather': ((.13, .125, .10), .42, 0, .35, .55, .6), 'panel': ((.19, .185, .15), .45, .3, .55, .14, .6), 'metal': ((.35, .35, .34), .35, 1, .4, .1, .6), 'mat': ((.050, .047, .040), .9, 0, .7, .3, 1.), 'wood': ((.185, .175, .150), .9, 0, .9, .5, .8)}
 PAINTED = 40
@@ -65,9 +65,9 @@ def surface(s):
     amount = np.where(paint, .7, L(10)); recess = np.clip(dent * .8 + wide * .5, 0, 1)
     worn = np.clip(step(edge, .12, .55) * step(grit * .5 + blot * .7, -.1, 1.2) + step(soft, .10, .45) * step(blot, .7, 1.7) * .4, 0, 1) * (1 - step(dent, .5, .85)) * amount
     dirt = np.clip(step(recess, .18, .85) * (.5 + .22 * blot), 0, .85) * np.where(paint, .8, L(12))
-    cab = s == 'Cab'; low = step(-hgt, *((-1.62, -1.38) if cab else (-1.45, -.45))) * (.6 if s == 'Gear' else 1); lie = step(up, .55, .95) * (.45 + .30 * cloud + .18 * blot); dust = np.clip((low * (.42 + .11 * blot) + lie * .34) * (1 - .5 * edge), 0, .75)      # on what faces up, and low down
+    cab = s == 'Cab'; low = step(-hgt, *((-1.62, -1.38) if cab else (-1.45, -.45))) * (.6 if s == 'Gear' else 1); lie = step(up, .55, .95) * (.45 + .30 * cloud + .18 * blot); care = np.where(K('gun') | K('metal'), .12, 1) if s == 'Gun' else 1.; dust = np.clip((low * (.42 + .11 * blot) + lie * .34) * (1 - .5 * edge) * care, 0, .75)      # on what faces up, and low down; the crew keeps the steel of its gun clean
     planks = K('wood'); worn = np.where(planks, np.maximum(worn, step(blot * .6 + grit * .45 + cloud * .5, -.4, 1.8) * .7), worn); dirt = np.where(planks, np.clip(dirt + .20 + .12 * cloud + .06 * blot, 0, .8), dirt)      # the bed's floor: scuffed by boots and boxes
-    col = np.dstack([L(0), L(1), L(2)]) * (1 + (.085 * cloud + .05 * blot + .035 * grit) * np.where(K('wall'), .2, 1))[..., None]; rough = L(3) + (.05 * cloud + .05 * blot + .03 * grit) * np.where(K('wall'), .3, 1); metal = L(4)      # walls of the cabin: smooth, large and close to the eye
+    col = np.dstack([L(0), L(1), L(2)]) * (1 + (.085 * cloud + .05 * blot + .035 * grit) * np.where(K('wall'), .2, 1))[..., None]; rough = L(3) + (.05 * cloud + .05 * blot + .03 * grit) * np.where(K('wall') | K('gun'), .3, 1); metal = L(4)      # walls of the cabin: smooth, large and close to the eye
     w = worn[..., None]; col = col * (1 - w) + np.dstack([L(5), L(6), L(7)]) * w; rough = rough * (1 - worn) + L(8) * worn; metal = metal * (1 - worn) + L(9) * worn
     col = col * (1 + (soft * .20 * (1 - worn))[..., None]); d = dirt[..., None]; col = col * (1 - d) + np.array([.026, .022, .016], F) * d; rough = rough * (1 - dirt) + .90 * dirt; metal = metal * (1 - dirt)
     u = dust * np.where(K('gloss'), .15, .8) * .6; col = col * (1 - u[..., None]) + np.array([.155, .130, .095], F) * u[..., None]; rough = rough * (1 - u) + .93 * u; metal = np.where(paint, 0, np.clip(metal * (1 - u), 0, 1))
@@ -79,7 +79,7 @@ def surface(s):
     empty = np.asarray(B.convert('L'), F) == 0; nx[empty] = ny[empty] = 0; ln = np.sqrt(nx * nx + ny * ny + 1); save(s + '_NMO', nx / ln * .5 + .5, -ny / ln * .5 + .5, metal, np.clip(1 - .55 * dent - .75 * wide, .12, 1))
     flat = np.ones((N, N), F); save(s + '_Metal_NMO', flat * .5, flat * .5, metal, flat, size=1024)
     m = np.ones((N, N, 3), F) * .5 + (soft * .055)[..., None]                       # painted parts, around the middle grey. No noise here: the game multiplies strongly and the compression makes steps out of it, which gives pale blotches
-    calm = step(recess, .18, .85) * .5 * np.where(paint, .8, L(12)); film = np.clip((low * .42 + step(up, .55, .95) * .15) * (1 - .5 * edge), 0, .75)      # dirt and dust without their noise
+    calm = step(recess, .18, .85) * .5 * np.where(paint, .8, L(12)); film = np.clip((low * .42 + step(up, .55, .95) * .15) * (1 - .5 * edge) * care, 0, .75)      # dirt and dust without their noise
     for k, c in ((calm * .55, (.27, .26, .245)), (step(up, .55, .95) * .12, (.56, .545, .52))):      # nothing by height: over so few steps red, green and blue change at different places, seen as coloured bands
         m = m * (1 - k[..., None]) + np.array(c, F) * k[..., None]
     save(s + '_MCR', m, np.clip(.5 + .22 * film + .12 * calm - .10 * worn, 0, 1), size=T); save(s + '_MASK', np.where(paint, step(worn, .30, .62), 0), flat * 0, K('rubber') * 1., size=T)
