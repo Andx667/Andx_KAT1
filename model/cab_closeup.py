@@ -1,5 +1,5 @@
-"""Close-up parts of the cab, only for the nearest detail level of the 5 t (trial, issue 16). Run by build_kat1.py with its variables, after outside_details.py.
-Every part here carries 'fine'; the part it takes the place of carries 'coarse' and stays in the farther levels, which therefore keep today's look and weight. Places and sizes are those of the coarse parts.
+"""Close-up parts of the cab, only for the nearest detail level (issue 16). Run by build_kat1.py with its variables, after outside_details.py.
+Every part here carries 'fine'; the part it takes the place of carries 'coarse' and stays in the farther levels, which stay as light as before. Places and sizes are those of the coarse parts.
 Checked against the full-size photos refs/commons front_left and front_right; what they do not show is listed in PLAN.md under Estimates."""
 DRIVE = re.compile(r'(Frame|Cross|Engine|Gearbox|Transfer|Shaft|Axle|Diff|Track_Rod|Drum|Spring|Arm_|Damper|Wheel_House|Tyre|Tread|Rim|Hub|Spare_\d|Winch|Battery_Step|Tank_|Mark_|Seam_|In_|Door_In_|Steering_|Needle_|Windscreen|Door_Glass|Mirror_Glass|Kerb_Mirror_Glass)')
 OLD = {o.name: o for o in col.objects if o.type != 'EMPTY'}
@@ -152,7 +152,7 @@ for s in (-1, 1):
     front_ = lambda x, z: (s * x, F0 - .035 - .14 * ((1.08 - z) / .32) ** 2, z); R_ = [[Vector(front_(x, 1.08 - .32 * i / 14)) for i in range(15)] for x in X_] + [[Vector(front_(.636, z)), Vector(front_(1.0, z))] for z in Z_]
     round_ = lambda P, r, w=10: ([p + (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).to_track_quat('Z', 'Y') @ Vector((r * math.cos(2 * math.pi * j / w), r * math.sin(2 * math.pi * j / w), 0)) for i, p in enumerate(P) for j in range(w)], [(i * w + j, i * w + (j + 1) % w, (i + 1) * w + (j + 1) % w, (i + 1) * w + j) for i in range(len(P) - 1) for j in range(w)] + [tuple(range(w)), tuple(range((len(P) - 1) * w, len(P) * w))])
     drop = lambda p, r: turned([(r * .5, -r * .85), (r, -r * .3), (r, r * .3), (r * .5, r * .85)], p, (0, 1, .2), 8)
-    join('Lamp_Cage_Bars_Fine_' + n, [round_(P, .005) for P in R_] + [drop(front_(x, z), .0064) for x in X_ for z in Z_], DARK, *[f'Lamp_Cage_V{i}_{n}' for i in range(4)], *[f'Lamp_Cage_H{i}_{n}' for i in range(3)])
+    join('Lamp_Cage_Bars_Fine_' + n, [round_(P, .005) for P in R_] + [drop(front_(x, z), .0064) for x in X_ for z in Z_], DARK, *[f'Lamp_Cage_V{i}_{n}' for i in range(2)], *[f'Lamp_Cage_H{i}_{n}' for i in range(3)])
     # ---- hinges of the doors: three knuckles on a pin
     K_ = [(.004, -.056), (.0075, -.055), (.0075, -.051), (.0115, -.050), (.0115, -.018), (.0085, -.0172), (.0085, -.0158), (.0115, -.015), (.0115, .015), (.0085, .0158), (.0085, .0172), (.0115, .018), (.0115, .050), (.0075, .051), (.0075, .055), (.004, .056)]
     join('Cab_Hinge_Pins_Fine_' + n, [turned(K_, (s * (sx(z) + .009), CF - .061, z), (0, 0, 1), 20) for z in (1.93, 1.32)], GREEN, 'Cab_Hinge_Pins_' + n)

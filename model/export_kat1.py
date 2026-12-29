@@ -51,8 +51,9 @@ if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas'
 if MIV: SHEET = {K + '_Body': 'Trailer', K + '_Mine': 'Trailer', K + '_Load': 'Trailer'}
 if BOX: SHEET = {K + '_Body': 'Shelter', K + '_Antennas': 'Shelter', K + '_Ladder': 'Shelter', K + '_Ladder_Rail': 'Shelter', K + '_Door': 'Shelter', K + '_Room': 'Workshop' if TYPE == 'workshop' else 'Shelter'}
 SHEET[K + '_Tank'] = SHEET[K + '_Body']; SHEET[K + '_Tank_Wreck'] = SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
-# outside of the cab on a sheet of its own (5 t only, trial): everything ahead of the rear wall but the drive
-FRONT = FIVE and re.compile(r'(?!In_|Door_In_|Steering_|Needle_|Frame|Cross|Engine|Gearbox|Transfer|Shaft|Axle|Diff|Track_Rod|Drum|Spring|Arm_|Damper|Wheel_House|Winch|Mark_|Tyre|Tread|Rim|Hub|Spare_[LR]?\d)')
+# outside of the cab on a sheet of its own: everything ahead of the rear wall but the drive. 7 t and 10 t use the sheet of the 5 t for each part that is the same there (front_parts.json, written by the export of the 5 t)
+SAME = os.path.join(HERE, 'export', 'front_parts.json'); sign = lambda o: [o.type, len(getattr(o.data, 'vertices', ())), *(round(x, 4) for f in (min, max) for x in (f((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for i in range(3)))]; OF5 = json.load(open(SAME)) if TYPE in ('7t', '10t') else {}
+FRONT = TYPE in ('5t', '7t', '10t') and re.compile(r'(?!In_|Door_In_|Steering_|Needle_|Frame|Cross|Engine|Gearbox|Transfer|Shaft|Axle|Diff|Track_Rod|Drum|Spring|Arm_|Damper|Wheel_House|Winch|Mark_|Tyre|Tread|Rim|Hub|Spare_[LR]?\d)')
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
 GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Fuel_|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)')
@@ -102,8 +103,11 @@ def tag_cab(o, me):
             if AXLES[0] + .1 < c.y < P['door_l'].y + .02 and c.z > 1.355 and abs(c.x) < 1.235 - .13 * max(c.z - 1.86, 0) and p.normal.dot(mid - c) > 0 and not (c.z > 2.77): p.material_index = k
 
 
+def in_front(o): return bool(FRONT) and asset(o) == 'Body' and bool(FRONT.match(o.name)) and min((o.matrix_world @ Vector(c)).y for c in o.bound_box) >= .90 and (FIVE or OF5.get(o.name) == sign(o))
+
+
 def tag_front(o, me):
-    if not FRONT or asset(o) != 'Body' or not FRONT.match(o.name) or min((o.matrix_world @ Vector(c)).y for c in o.bound_box) < .90: return
+    if not in_front(o): return
     for i, m in enumerate(me.materials):
         if '@' not in m.name and not PICTURE.match(m.name) and m.name != 'Glass': n = m.name + '@Front'; me.materials[i] = bpy.data.materials.get(n) or bpy.data.materials.new(n)
 
@@ -380,5 +384,7 @@ MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', f'kat1_export{"_gun" if GUN else TAIL}.blend'))
 if GUN: OLD = json.load(open(os.path.join(HERE, 'export', 'manifest.json'))); OLD.update({n: MAN[n] for n in ('lift', 'KAT1_Mount', 'KAT1_MG3', 'KAT1_Mount_Wreck')}); MAN = OLD
 LAST = os.path.join(HERE, 'export', f'manifest{TAIL}.json')
+if FIVE and not GUN: json.dump({o.name: sign(o) for o in SRC + FINE if in_front(o)}, open(SAME, 'w'))
+elif OF5: print('FRONT not the same as on the 5 t:', sorted(o.name for o in SRC + FINE if o.name in OF5 and not in_front(o)))
 if FIVE and not GUN and os.path.exists(LAST): MAN['sheets'] = json.load(open(LAST)).get('sheets', {})      # bake_surface.py -- body renews only two of them
 json.dump(MAN, open(LAST, 'w'), indent=1)
