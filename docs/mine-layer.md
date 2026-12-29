@@ -4,7 +4,7 @@
 
 The **MiV 85** is a trailer that lays anti-tank mines while it is towed, buried or on the surface. Every KAT1 can tow it. The mines ride in the bed of the truck, and one soldier on the trailer feeds them in.
 
-The **7 t (canvas, mines)** is made for it: it carries 72 mines in four mesh cages.
+The **7 t (mines)** is made for it: it carries 72 mines in four mesh cages.
 
 ## Couple the trailer
 

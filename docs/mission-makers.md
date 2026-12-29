@@ -6,23 +6,19 @@ This page is for people who build missions in the **Arma Reforger Workbench**. P
 
 The prefabs are in `Prefabs/Vehicles/Wheeled/KAT1`. Drag one into the world. What each version offers is on the page [Vehicles](vehicles.md).
 
-??? info "Names of all 24 prefabs"
+??? info "Names of all 20 prefabs"
 
     | Vehicle | Prefab |
     | --- | --- |
-    | 5 t | `KAT1_5t.et` |
-    | 5 t (MG3) | `KAT1_5t_MG3.et` |
-    | 5 t (canvas) | `KAT1_5t_canvas.et` |
-    | 5 t (canvas, MG3) | `KAT1_5t_canvas_MG3.et` |
+    | 5 t (troops) | `KAT1_5t_canvas.et` |
+    | 5 t (troops, MG3) | `KAT1_5t_canvas_MG3.et` |
     | 5 t (flatbed) | `KAT1_5t_flatbed.et` |
     | 5 t (flatbed, MG3) | `KAT1_5t_flatbed_MG3.et` |
-    | 7 t | `KAT1_7t.et` |
-    | 7 t (MG3) | `KAT1_7t_MG3.et` |
-    | 7 t (canvas) | `KAT1_7t_canvas.et` |
-    | 7 t (canvas, MG3) | `KAT1_7t_canvas_MG3.et` |
+    | 7 t (troops) | `KAT1_7t_canvas.et` |
+    | 7 t (troops, MG3) | `KAT1_7t_canvas_MG3.et` |
     | 7 t (flatbed) | `KAT1_7t_flatbed.et` |
     | 7 t (flatbed, MG3) | `KAT1_7t_flatbed_MG3.et` |
-    | 7 t (canvas, mines) | `KAT1_7t_canvas_mines.et` |
+    | 7 t (mines) | `KAT1_7t_canvas_mines.et` |
     | 7 t (tanker) | `KAT1_7t_tanker.et` |
     | 7 t (tanker, MG3) | `KAT1_7t_tanker_MG3.et` |
     | 7 t (repair) | `KAT1_7t_repair.et` |
@@ -36,6 +32,8 @@ The prefabs are in `Prefabs/Vehicles/Wheeled/KAT1`. Drag one into the world. Wha
     | MiV 85 mine laying trailer | `KAT1_MiV_85.et` |
 
     `KAT1_Base`, `KAT1_7t_Base` and `KAT1_10t_Base` are only the foundation of the others. Do not place them.
+
+    `KAT1_5t.et`, `KAT1_5t_MG3.et`, `KAT1_7t.et` and `KAT1_7t_MG3.et` are the troop trucks starting with the canvas down. They were versions of their own up to 1.3.0 and are still there, so that older missions and saved games keep working. For new missions take the troop trucks and switch **Fitted** off.
 
 ## How a truck starts
 

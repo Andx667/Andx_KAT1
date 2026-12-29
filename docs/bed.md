@@ -18,7 +18,7 @@ While the **canvas is down** every side board opens on its own. Stand next to it
 
 Every 5 t and 7 t with a bed can drive with or without its canvas. Go on foot to the **right rear corner of the bed** and choose **Put up canvas** or **Take down canvas**. Hold the action for ten seconds. The truck must stand still, and the side boards must be closed before the canvas goes up.
 
-The truck with the load of mines keeps its canvas, and the 10 t has none.
+The 10 t has no canvas. The side boards of the truck with the load of mines stay closed, also without the canvas.
 
 The canvas has a **rear flap**. Look at the rear edge of the canvas from the ground and choose **Close canvas flap**. Now nobody sees who or what is in the bed. **Roll up canvas flap** opens it again. The tailgate works either way, and people can still climb in and out.
 
@@ -28,8 +28,8 @@ The canvas has a **rear flap**. Look at the rear edge of the canvas from the gro
 
 | Truck | Seats |
 | --- | --- |
-| 5 t | 14 |
-| 7 t | 16 |
+| 5 t (troops) | 14 |
+| 7 t (troops) | 16 |
 | 10 t (troops) | 20 |
 
 Climb in at the tailgate. When you get out you first stand in the bed and then step down, as on the game's Ural.
