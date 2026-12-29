@@ -73,6 +73,9 @@ def asset(o):
     return o.name.split('_')[0] if o.name.startswith(('Hook_', 'Cable_')) else 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
+if [o.name for o in FINE if asset(o) != 'Body']: raise SystemExit('close-up parts that do not belong to the body: %s' % [o.name for o in FINE if asset(o) != 'Body'])
+
+
 def bone(o):
     if MIV: return {'Support': 'v_support', 'Opener': 'v_opener', 'Share': 'v_plough'}.get(o.name.split('_')[0], 'v_body')
     if o.name.startswith('Mount_'): return {'Base': 'v_root', 'Ring': 'v_turret_01', 'Jaw': 'w_root'}[o.name.split('_')[1]]

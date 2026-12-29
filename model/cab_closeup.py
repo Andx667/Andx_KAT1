@@ -110,7 +110,7 @@ for s in (-1, 1):
 OWN = re.compile(r'(Mirror_Feet|Mirror_Clamp|Cab|Door_[LR]|Headlight|Screen_Seal|Door_Seal|Wiper|Lamp_Cage_[VH])')
 SHARP = re.compile(r'(Door_Hinge_[LR]|Cab_Hinges_Front|Roof_Bar_Feet|Roof_Bar_Soles|Roof_Lever$|Roof_Grille_Frame|Roof_Catch|Ladder_Bearings|Tow_Hook)')
 for n, o in OLD.items():
-    if not near(o) or DRIVE.match(n) or OWN.match(n) and not n.startswith('Cab_Step') or 'coarse' in o or n.startswith(('MG3_', 'Mount_', 'Hatch_', 'Canvas', 'Bench')): continue
+    if not near(o) or DRIVE.match(n) or OWN.match(n) and not n.startswith('Cab_Step') or 'coarse' in o or n.startswith(('MG3_', 'Mount_', 'Hatch_', 'Canvas', 'Bench', 'Fuel_')): continue      # models of their own; the plate Fuel_Plate_Front belongs to the tank unit
     bev = [m for m in o.modifiers if m.type == 'BEVEL']
     if o.type == 'CURVE' or bev or SHARP.match(n):
         q = o.copy(); q.data = o.data.copy(); q.name = new_name(n); col.objects.link(q); fine(q, n)
