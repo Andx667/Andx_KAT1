@@ -1,3 +1,9 @@
+1.4.0
+- Fewer versions to choose from: the 5 t and 7 t with seats are now one truck each, with or without MG3. It starts with its canvas up, take it down in the game whenever you like
+- The canvas of the 7 t with mines comes off too
+- New names in the lists: 5 t (troops), 7 t (troops), 7 t (mines)
+- Missions and saved games with the former open versions keep working
+
 1.3.0
 - The cab looks better up close on all trucks: new wipers, window rubber, headlamps, stone guards, hinges, mirror mounts, net fittings and weld seams
 - Sharper paint on the outside of all trucks, most of all on the cab

@@ -8,7 +8,7 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 
 ## Files
 
-- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The twenty-three versions add canvas, benches, supplies, tank unit, radio cabin, mines and gun. `KAT1_MiV_85` is the trailer.
+- **Prefabs:** `KAT1_Base` holds everything the trucks share. `KAT1_7t_Base` and `KAT1_10t_Base` replace what differs. The nineteen versions add canvas, benches, supplies, tank unit, radio cabin, mines and gun. `KAT1_MiV_85` is the trailer. `RETIRED` in `build_addon.py` names four former versions with an open bed that only older missions and saved games still use.
 - **Generated:** `tools/build_addon.py` writes materials, prefabs, animations and import settings. `TRUCKS` in it holds axles, mass, engine, springs and dampers of each type. Resource IDs come from the file path and never change.
 - **Models:** the 7 t and 10 t have their own body, canvas, benches, rear lamps and wreck. Cab, wheels, gun, ring and hatch come from the 5 t.
 

@@ -1961,7 +1961,7 @@ LOST_SLOT = f'''EntitySlotInfo LOST_Screen {{
 
 def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=False, command=False, flatbed=False, repair=False):
     """the gunner of the MG3 stands where the middle passenger sits, so only the versions without it have that seat"""
-    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["flatbed"] * flatbed + ["repair"] * repair + ["MG3"] * gun; cabin = command or repair; bed = len(truck.axles) < 4 and not tanker and not cabin; supply = flatbed or len(truck.axles) == 4 and not (troops or tanker); empty = supply or mines or tanker; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(more)})".replace("command", "command post") if more else "")
+    more = ["canvas"] * canvas + ["troops"] * troops + ["tanker"] * tanker + ["mines"] * mines + ["command"] * command + ["flatbed"] * flatbed + ["repair"] * repair + ["MG3"] * gun; cabin = command or repair; bed = len(truck.axles) < 4 and not tanker and not cabin; shown = ["troops"] * (bed and not (flatbed or mines)) + [m for m in more if m != "canvas"]; supply = flatbed or len(truck.axles) == 4 and not (troops or tanker); empty = supply or mines or tanker; name, title = "_".join([truck.file] + more), truck.name + (f" ({', '.join(shown)})".replace("command", "command post") if shown else "")
     slot = lambda kind, n, p: f'''{kind} {n} {{
  Prefab {ref(p) if p else chr(34) * 2}
 }}'''
@@ -1993,7 +1993,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  m_sTextOn "Open side board"
  m_sTextOff "Close side board"
 }}''')
-    if bed and not mines:
+    if bed:
         places.append(context("canvas", "v_root", f"0.9 2.3 {truck.body['bones']['v_tailgate'][1] - 0.02:.2f}", 0.5)); acts.append(f'''Andx_KAT1CanvasFitAction {I("actcanvas")} {{
  ParentContextList {{
   "canvas"
@@ -2022,7 +2022,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 {"" if canvas else f"""   m_bFitted 0
    m_sClothPart {ref(CANVAS if truck.key == "KAT1" else CANVAS7)}
    m_sFlapPart {ref(FLAP if truck.key == "KAT1" else FLAP7)}
-"""}{"   m_bRemovable 0" + nl if mines else ""}   m_sCamouflage {ref(CLOTHS["Canvas_Camo"])}
+"""}   m_sCamouflage {ref(CLOTHS["Canvas_Camo"])}
    m_sCloth {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Canvas"])}
    m_sClosed {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Flap"])}
    m_sOpen {ref(XOB[("" if truck.key == "KAT1" else "7t_") + "Flap_Up"])}
@@ -2122,13 +2122,14 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 VARIANTS = [variant(k, *v) for k in TRUCKS for v in (((False, False), (True, False), (False, True), (True, True), (False,) * 6 + (True,), (False, True) + (False,) * 4 + (True,)) + ((True, False, False, False, True), (False,) * 5 + (True,), (False,) * 7 + (True,), (False, False, False, True), (False, True, False, True)) * (k.key == "KAT1_7t") if len(k.axles) < 4 else ((False, False), (False, True), (False, False, True), (False, True, True), (False, False, False, True), (False, True, False, True)))]      # 10 t: an open flatbed for loads, no canvas; benches in versions of their own
 
 # ---------------------------------------------------------------- Game Master: it only offers what its edit mode lists, so our list is added to the game's prefab (same path and ID = change)
+RETIRED = ["5t", "5t_MG3", "7t", "7t_MG3"]      # up to 1.3 versions of their own: the same trucks as ..._canvas, starting with the canvas down. They stay for missions and saved games, but no list offers them
 REG = "Configs/Editor/PlaceableEntities/KAT1_Vehicles.conf"
 write(REG, f'''SCR_PlaceableEntitiesRegistry {{
  m_sAddon "Andx_KAT1"
  m_sSourceDirectory "{{F9291FCE0C1F7605}}Prefabs/Vehicles"
  m_bExposed 1
  m_Prefabs {{
-  {" ".join(ref(v) for v in VARIANTS + [TRAILER])}
+  {" ".join(ref(v) for v in VARIANTS + [TRAILER] if v.split("/")[-1][5:-3] not in RETIRED)}
  }}
 }}''')
 meta(REG, "CONFResourceClass")
@@ -2155,7 +2156,7 @@ CATALOGUE = "Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf"
 _all = {v.split("/")[-1][5:-3]: v for v in VARIANTS + [TRAILER]}
 def catalogue_entry(n):
     data = f"SCR_EntityCatalogSpawnerData {I('depotslot' + n)} {{\n m_eSlotTypes VEHICLE_MEDIUM\n}}" if n in DEPOT else ""
-    if n in RARE:
+    if n in RARE + RETIRED:
         data += f"\nSCR_EntityCatalogAmbientVehicleData {I('ambient' + n)} {{\n m_fSpawnWeight 0\n}}"
     return f"  SCR_EntityCatalogEntry {I('depot' + n)} {{\n   m_sEntityPrefab {ref(_all[n])}\n" + (f"   m_aEntityDataList {{\n{indent(data, 4)}\n   }}\n" if data else "") + "  }"
 

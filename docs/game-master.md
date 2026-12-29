@@ -18,7 +18,7 @@ Open the **properties** of a placed truck. Besides the usual settings of a vehic
 
 | Setting | On which trucks | Effect |
 | --- | --- | --- |
-| **Canvas up** | 5 t and 7 t with seats or supplies | Puts the canvas up or takes it down at once. Open side boards close by themselves |
+| **Canvas up** | 5 t and 7 t with seats, supplies or mines | Puts the canvas up or takes it down at once. Open side boards close by themselves |
 | **Camouflaged canvas** | Trucks with a canvas | Flecktarn instead of plain olive |
 | **Cabin set up** | Command post, repair truck | Tailgate and ladder down, the door can be opened. Players can only respawn at a command post that is set up |
 

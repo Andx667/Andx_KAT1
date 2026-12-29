@@ -56,7 +56,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
   }
   SCR_EditableVehicleComponent "{50DEB7C26B5EB312}" {
    m_UIInfo SCR_EditableVehicleUIInfo "{5298E609432D192D}" {
-    Name "KAT1 7 t (canvas, mines)"
+    Name "KAT1 7 t (mines)"
     m_Image "{3DEB11A9592D367B}UI/Textures/EditorPreviews/KAT1/KAT1_7t_canvas_mines.edds"
     m_EntityBudgetCost {
      SCR_EntityBudgetValue "{5EDC86E4AF8908B6}" {
@@ -81,6 +81,15 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      Radius 1.1
      Omnidirectional 0
     }
+    UserActionContext "{0BF8BF96943EDC3C}" {
+     ContextName "canvas"
+     Position PointInfo "{B13FA24AC59C4DD2}" {
+      PivotID "v_root"
+      Offset 0.9 2.3 -4.98
+     }
+     Radius 0.5
+     Omnidirectional 1
+    }
     UserActionContext "{979083CD5FEA84A5}" {
      ContextName "flap"
      Position PointInfo "{753E55B509EC2774}" {
@@ -98,6 +107,12 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      }
      "Sort Priority" 16
     }
+    Andx_KAT1CanvasFitAction "{10819869A2752993}" {
+     ParentContextList {
+      "canvas"
+     }
+     Duration 10
+    }
     Andx_KAT1CanvasFlapAction "{AA24397CCF71C46E}" {
      ParentContextList {
       "flap"
@@ -107,7 +122,6 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
    }
   }
   Andx_KAT1CanvasComponent "{1F6AEDA225268F15}" {
-   m_bRemovable 0
    m_sCamouflage "{9E15E89C0EAFA2F7}Assets/Vehicles/Wheeled/KAT1/Data/Canvas_Camo.emat"
    m_sCloth "{590F99A9A5480734}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Canvas.xob"
    m_sClosed "{97351FA5965ADD9A}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Flap.xob"

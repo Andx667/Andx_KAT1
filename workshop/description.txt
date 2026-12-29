@@ -37,9 +37,9 @@ A CAB THAT WORKS
 - Roof hatch to open and close
 
 VERSIONS
-- 5 t and 7 t: benches with open bed or canvas, or an empty flatbed for supplies, each with or without MG3
+- 5 t and 7 t: benches or an empty flatbed for supplies, each with or without MG3. The canvas goes up or down on all of them
 - 10 t: empty flatbed for supplies, troop benches or fuel tanker, each with or without MG3
-- 7 t with canvas and a load of mines
+- 7 t with a load of mines
 - 7 t with command post
 - 7 t as repair truck
 - 7 t as fuel tanker, with or without MG3
