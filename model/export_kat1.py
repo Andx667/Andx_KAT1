@@ -56,7 +56,7 @@ SAME = os.path.join(HERE, 'export', 'front_parts.json'); sign = lambda o: [o.typ
 FRONT = TYPE in ('5t', '7t', '10t') and re.compile(r'(?!In_|Door_In_|Steering_|Needle_|Frame|Cross|Engine|Gearbox|Transfer|Shaft|Axle|Diff|Track_Rod|Drum|Spring|Arm_|Damper|Wheel_House|Winch|Mark_|Tyre|Tread|Rim|Hub|Spare_[LR]?\d)')
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
-GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Fuel_|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)')
+GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Mudguard_(?!Bar)|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Fuel_|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)')
 if MIV: GREEN = re.compile(r'(Bar_|Jack_|Support_|Share_|Opener_|Desk_|Hydraulic_|Seat_|Mine_|Load_|Shaft_|Catcher|Drum_|Arm_|Spring_|Chock|Walk_Mesh|Engine_(?!Bed|Guard)|Chute_(Floor|Trough|Wing))')
 if BOX: GREEN = re.compile(r'(Unit_|Ladder_|Mast_|Step_|Vent_Lid|Door_Window_Cover|Room_|Antenna_|Rail_)')
 PLAIN = bpy.data.materials.new('Paint_Plain')
@@ -64,7 +64,7 @@ PICTURE = re.compile(r'(Dials|Radio|Placards|Text_Tank\d|Load_Class_\d+|Number_P
 
 
 def asset(o):
-    if re.match(r'(Tyre|Tread|Rim|Hub|Hub_\w+)_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') and not OWN else None
+    if re.match(r'(Tyre|Tread|Rim|Hub)(_\w+)?_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') and not OWN else None
     if BOX: return 'Antennas' if o.name.startswith('Antenna_') else 'Ladder_Rail' if o.name == 'Rail_Ladder' else 'Ladder' if o.name.startswith('Ladder_') else 'Door' if o.name.startswith('Door_') else 'Room' if o.name.startswith(('Room_', 'Mark_Room_')) else 'Body'
     if MIV: return {'Mine': 'Mine', 'Load': 'Load'}.get(o.name.split('_')[0], 'Body')
     if o.name.startswith(('MG3_', 'Mount_Jaw_')): return 'MG3'
@@ -73,7 +73,7 @@ def asset(o):
     return o.name.split('_')[0] if o.name.startswith(('Hook_', 'Cable_')) else 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
-if [o.name for o in FINE if asset(o) != 'Body']: raise SystemExit('close-up parts that do not belong to the body: %s' % [o.name for o in FINE if asset(o) != 'Body'])
+if [o.name for o in FINE if asset(o) not in ('Body', 'Wheel', None)]: raise SystemExit('close-up parts that belong neither to the body nor to the wheel: %s' % [o.name for o in FINE if asset(o) not in ('Body', 'Wheel', None)])
 
 
 def bone(o):
@@ -134,8 +134,8 @@ def link(o, col, arm, b):
 def lod(name, objs, inv, arm, k, col):
     """one joined mesh per detail level, every part weighted 100 % to its bone"""
     if GUN and SHEET[name] != 'Gun': return
-    five = bool(FINE) and name == K + '_Body'; q = max(k - 1, 0) if five else k      # q: today's level. With close-up parts the body has one more, the levels behind it stay as they were
-    if five and not k: objs = [o for o in objs if 'coarse' not in o] + FINE
+    more = [o for o in FINE if name == f'{K}_{asset(o)}']; five = bool(more); q = max(k - 1, 0) if five else k      # q: today's level. With close-up parts the body has one more, the levels behind it stay as they were
+    if five and not k: objs = [o for o in objs if 'coarse' not in o] + more
     dg = bpy.context.evaluated_depsgraph_get(); new = []; marks = []
     for o in objs:
         for m in o.modifiers: m.show_viewport = not q
@@ -265,7 +265,7 @@ for n, (p, r) in FACE.items():
 save(C)
 if FIVE:
     C = coll('KAT1_Wheel'); inv = T((-TX, -AXLES[0], -RADIUS))
-    for k in range(LEVELS): lod('KAT1_Wheel', by['Wheel'], inv, None, k, C)
+    for k in range(LEVELS + bool(FINE)): lod('KAT1_Wheel', by['Wheel'], inv, None, k, C)
     for n, u in (('VC', 'VehicleComplex'), ('FG', 'FireGeo')): collider(f'UCX_{n}_Wheel', hull(raw(['Tyre_R1', 'Tread_R1'], inv)), C, None, None, u, 'rubber_tire_4mm_min_C2BF4F9689827271')
     save(C)
 if by['Tank']:      # tank unit of the tanker, on the bed

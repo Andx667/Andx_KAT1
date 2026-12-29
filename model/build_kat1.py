@@ -144,6 +144,8 @@ def wheel(n, x, y, z, s):
     c = (x, y, z); t = [(.295, -.145), (.325, -.172), (.40, -.186), (.50, -.189), (.575, -.183), (.600, -.165), (.603, -.08)]; t = t + [(r, -h) for r, h in reversed(t)]
     lathe('Tyre_' + n, [(r, h * s) for r, h in t + t[:1]], c, BLACK, 56, caps=False); tread('Tread_' + n, c, s)
     lathe('Rim_' + n, [(r, h * s) for r, h in ((.29, -.15), (.325, -.158), (.325, -.172), (.30, -.165), (.275, -.10), (.265, .03), (.17, .035), (.165, .04), (.275, .045), (.29, .11), (.30, .165), (.327, .176), (.327, .158), (.29, .15))], c, GREEN, 56, caps=False)['size'] = 2      # green to the last detail level
+    if n == 'Spare':      # a bare rim with open holes, held by a plate in the middle [ulrich 008, 023, 143]
+        lathe('Hub_Spare', [(.170, .020), (.166, .030), (.02, .030)], c, GREEN, 32); studs('Hub_Nuts_Spare', [((x + .044, y + .212 * math.cos(math.pi * i / 5), z + .212 * math.sin(math.pi * i / 5)), (1, 0, 0)) for i in range(10)], .0125, .003, BLACK, 8); studs('Hub_Cap_Spare', [((x + .030, y, z), (1, 0, 0))], .045, .02, DARK, 6); return
     lathe('Hub_' + n, [(r, h * s) for r, h in ((.20, -.16), (.20, -.02), (.18, .036), (.150, .040), (.150, .115), (.138, .130), (.060, .134), (.052, .150), (.02, .150))], c, GREEN, 40)
     ring = lambda r, k, h, e=0: [((x + h * s, y + r * math.cos(2 * math.pi * (i + e) / k), z + r * math.sin(2 * math.pi * (i + e) / k)), (s, 0, 0)) for i in range(k)]
     studs('Hub_Nuts_' + n, ring(.212, 10, .044), .017, .035); studs('Hub_Bolts_' + n, ring(.118, 12, .131, .5), .010, .010, GREEN); studs('Hub_Cap_' + n, [((x + .149 * s, y, z), (s, 0, 0))], .024, .012, RED, 12)
@@ -337,7 +339,7 @@ for s in (-1, 1):
     plate = prism('Subframe_' + n, [(y + pick(0, -.48, -2.28), z) for y, z in ((-2.62, 1.42), (-.92, 1.42), (-1.12, 1.27), (-2.40, 1.27))], 'x', s * 1.0, s * 1.012, DARK)
     for y in [y + pick(0, -.48, -2.28) for y in (-2.32, -2.17, -2.02, -1.50, -1.35, -1.20)]: cut(plate, prism('t', fillet([(y - .035, 1.29), (y + .035, 1.29), (y + .035, 1.40), (y - .035, 1.40)], .034, 3), 'x', s * .9, s * 1.1), 'DIFFERENCE')
     RA = T['axles'][-1]; guard = [(.10, 1.405), (-.32, 1.405), (-.50, 1.37), (-.63, 1.25), (-.70, 1.10), (-.735, .96)]
-    prism('Mudguard_' + n, [(RA + y, z) for y, z in guard] + [(RA + y * .985 + .010, z - .012) for y, z in reversed(guard)], 'x', s * .80, s * 1.21, BLACK, 0); prism('Mudflap_' + n, [(RA - .735, 1.02), (RA - .775, .70), (RA - .767, .70), (RA - .725, 1.02)], 'x', s * .80, s * 1.21, BLACK, 0)
+    prism('Mudguard_' + n, [(RA + y, z) for y, z in guard] + [(RA + y * .985 + .010, z - .012) for y, z in reversed(guard)], 'x', s * .80, s * 1.21, GREEN, 0); prism('Mudflap_' + n, [(RA - .735, 1.02), (RA - .775, .70), (RA - .767, .70), (RA - .725, 1.02)], 'x', s * .80, s * 1.21, BLACK, 0)
     boxes('Mudguard_Bar_' + n, [((s * .44, s * 1.19), (RA - .60, RA - .57), (1.28, 1.31))], DARK); studs('Marker_Rear_' + n, [((s * 1.21, RA - .72, 1.06), (s, 0, 0))], .034, .012, ORANGE, 16)
     # lamp bar from open_41: indicator outside, tail and brake light inside, reflector below
     box('Rear_Turn_' + n, (s * 1.05, s * 1.17), (BR + .02, BR + .12), (1.32, 1.40), ORANGE); box('Rear_Light_' + n, (s * .84, s * 1.045), (BR + .02, BR + .12), (1.32, 1.40), RED); box('Light_Bracket_' + n, (s * .82, s * 1.19), (BR + .121, BR + .15), (1.31, 1.45), DARK, .004)
@@ -373,6 +375,7 @@ guide_cross(-.27, YR - .056, .82); box('Convoy_Holder', (-.29, -.25), (YR - .055
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
 ring = RY
 for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * (SIX or EIGHT) + ['cab_closeup'] * (TYPE in ('5t', '7t', '10t')): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
+for n in ['chassis_closeup', 'wheel_closeup'] * (TYPE in ('5t', '7t', '10t')): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'), dict(globals()))
 assert RY == ring and abs(bpy.data.objects['P_mount'].matrix_basis.translation.y - ring) < 1e-6, 'a script has overwritten RY, the middle of the roof ring'      # these scripts share their names
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = T['seats'], .68, 2.03
