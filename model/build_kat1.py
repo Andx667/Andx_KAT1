@@ -240,7 +240,7 @@ for s in (-1, 1):
     prism('Door_Divider_' + n, [(s * (sx(WZ[0]) - .035), WZ[0]), (s * (sx(WZ[0]) - .004), WZ[0]), (s * (sx(WZ[1]) - .004), WZ[1]), (s * (sx(WZ[1]) - .035), WZ[1])], 'y', sum(WY) / 2 - .012, sum(WY) / 2 + .012, DARK)
     tube('Door_Handle_' + n, bend([(s * 1.225, F + .37, 1.775), (s * 1.275, F + .38, 1.775), (s * 1.275, F + .52, 1.785), (s * 1.255, F + .54, 1.785)], .02), .013, BLACK, res=1)
     box('Marker_Side_' + n, (s * 1.24, s * 1.272), (F - .10, F - .04), (1.69, 1.75), ORANGE, .012); box('Marker_Foot_' + n, (s * 1.24, s * 1.252), (F - .115, F - .025), (1.675, 1.765), DARK, .003)
-    studs('Cab_Eyelets_' + n, [((s * x, CF, 1.895 if x > .06 else 1.90), (0, 1, 0)) for x in (.17, .42, .67, .92, 1.10)], .016, .010, DARK, 8); studs('Door_Eyelets_' + n, [((s * (sx(z) - .001), y, z), (s, 0, .13)) for y, z in ((F + .42, 1.90), (F + .80, 1.90), (F + 1.15, 1.90), (F + .30, 2.15), (F + .30, 2.42), (F + .45, 2.57), (F + .80, 2.57), (F + 1.15, 2.57))], .016, .010, DARK, 8)
+    studs('Cab_Eyelets_' + n, [((s * x, CF + .008, 1.895), (0, 1, 0)) for x in (.17, .42, .72, .92, 1.10)], .016, .010, DARK, 8); studs('Door_Eyelets_' + n, [((s * (sx(z) - .001), y, z), (s, 0, .13)) for y, z in ((F + .52, 1.90), (CF - .27, 1.90), (F + .52, 2.57), (CF - .27, 2.57), (F + .32, 2.06), (F + .32, 2.41), (CF - .105, 2.06), (CF - .105, 2.41))], .016, .010, DARK, 8)
     # trim around the wheel arch, bolted on
     arch = [(.86, .93), (.40, 1.635), (-.57, 1.635), (-.80, .89), (-.68, .89), (-.475, 1.495), (.325, 1.495), (.74, .93)]
     prism('Arch_' + n, [(F + y, z) for y, z in arch], 'x', s * 1.10, s * 1.268, GREEN, .006)
@@ -263,11 +263,11 @@ for s in (-1, 1):
     lathe('Headlight_' + n, [(.085, -.05), (.085, .02), (.02, .035)], (s * .81, F0 - .12, .98), LAMP, 28, 'y'); lathe('Headlight_Pot_' + n, [(.03, -.16), (.075, -.13), (.095, -.04), (.095, .015), (.088, .018)], (s * .81, F0 - .12, .98), BLACK, 28, 'y')
     front = lambda x, z: (s * x, F0 - .035 - .14 * ((1.08 - z) / .32) ** 2, z); g = bend([front(.62, 1.08), front(.62, .76), front(1.00, .76), front(1.00, 1.08)], .05)
     tube('Lamp_Cage_' + n, g, .009, DARK, res=1)
-    for i, x in enumerate((.695, .77, .85, .925)): small(tube(f'Lamp_Cage_V{i}_{n}', [front(x, z) for z in (1.08, .97, .86, .76)], .005, DARK, res=0), .3)
+    for i, x in enumerate((.745, .870)): small(tube(f'Lamp_Cage_V{i}_{n}', [front(x, z) for z in (1.08, .97, .86, .76)], .005, DARK, res=0), .3)
     for i, z in enumerate((1.0, .92, .84)): small(tube(f'Lamp_Cage_H{i}_{n}', [front(.62, z), front(1.0, z)], .005, DARK, res=0), .3)
     for e, x in enumerate((.62, 1.0)): tube(f'Lamp_Cage_Side{e}_{n}', [front(x, .80), (s * x, F0 - .36, .86), (s * x, F0 - .36, 1.06)], .009, DARK, res=1)
     # wipers: two arms and a blade
-    small(tube('Wiper_' + n, [(s * .55, CF + .03, 1.925), (s * .30, CF + .035, 2.12)], .010, BLACK, res=1), .3); small(tube('Wiper_Arm_' + n, [(s * .49, CF + .03, 1.925), (s * .24, CF + .035, 2.12)], .006, BLACK, res=0), .3); small(tube('Wiper_Blade_' + n, [(s * .33, CF + .014, 1.98), (s * .16, CF + .014, 2.42)], .009, BLACK, res=0), .3)
+    small(tube('Wiper_' + n, [(s * .640, CF + .03, 1.918), (s * .240, CF + .035, 2.25)], .010, BLACK, res=1), .3); small(tube('Wiper_Arm_' + n, [(s * .585, CF + .03, 1.918), (s * .190, CF + .035, 2.25)], .006, BLACK, res=0), .3); small(tube('Wiper_Blade_' + n, [(s * .19, CF + .014, 2.025), (s * .19, CF + .014, 2.475)], .009, BLACK, res=0), .3)
     # tow hook
     prism('Tow_Hook_' + n, [(F0 - .24, 1.10), (F0 + .02, 1.10), (F0 + .035, 1.06), (F0 - .02, 1.02), (F0 - .05, .94), (F0 - .11, .87), (F0 - .24, .87)], 'x', s * .30, s * .345, DARK, .006)
 BUMP = [(F0 - .24, 1.11), (F0 - .03, 1.11), (F0, 1.145), (F0, 1.31), (F0 - .02, 1.33), (F0 - .24, 1.33)]
@@ -372,7 +372,7 @@ for x, z in ((-.25, 1.20), (.25, 1.20), (.33, 1.12)): lathe(f'Air_Coupling_{x}',
 guide_cross(-.27, YR - .056, .82); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
 ring = RY
-for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * (SIX or EIGHT): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
+for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * (SIX or EIGHT) + ['cab_closeup'] * (TYPE in ('5t', '7t', '10t')): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
 assert RY == ring and abs(bpy.data.objects['P_mount'].matrix_basis.translation.y - ring) < 1e-6, 'a script has overwritten RY, the middle of the roof ring'      # these scripts share their names
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = T['seats'], .68, 2.03
@@ -410,6 +410,7 @@ print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh()
 if not OPEN: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, f'kat1_{TYPE}.blend'))
 if 'fast' in sys.argv: sys.exit()      # without the pictures
 # ---- pictures ----
+for o in col.objects: o.hide_render = 'coarse' in o      # as in the nearest detail level
 g = bpy.data.objects.new('Ground', bpy.data.meshes.new('g')); g.data.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)]); g.data.materials.append(mat('Ground', (.32, .31, .29))); sc.collection.objects.link(g)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (.55, .62, .7, 1)
 sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); sun.data.energy = 3.2; sun.data.angle = .05; sun.rotation_euler = (.75, .25, .6); sc.collection.objects.link(sun)

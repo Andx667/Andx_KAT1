@@ -26,6 +26,10 @@ MetaFileClass {
      SourceMaterial "Paint_Cab"
      AssignedMaterial "{478767A117AFA711}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Cab.emat"
     }
+    MaterialAssignClass "{77F78147A83FD9C2}" {
+     SourceMaterial "Paint_Front"
+     AssignedMaterial "{14A9322DD5012212}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Front.emat"
+    }
     MaterialAssignClass "{D1BA6C9247D73F6E}" {
      SourceMaterial "Paint_Truck10"
      AssignedMaterial "{806FB64A0E3B743C}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Truck10.emat"
@@ -33,6 +37,10 @@ MetaFileClass {
     MaterialAssignClass "{E2B861B992719DC3}" {
      SourceMaterial "Parts_Cab"
      AssignedMaterial "{BB61268A930F1D66}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Cab.emat"
+    }
+    MaterialAssignClass "{877D2554F91BFEA8}" {
+     SourceMaterial "Parts_Front"
+     AssignedMaterial "{D12D5C00E9F719FA}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Front.emat"
     }
     MaterialAssignClass "{35A79CB7497B3568}" {
      SourceMaterial "Parts_Truck10"

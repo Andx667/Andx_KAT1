@@ -74,7 +74,7 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Truck7", "Truck10", "Trailer", "Shelter", "Workshop", "Gear", "Gun"):
+for s in ("Truck", "Front", "Truck7", "Truck10", "Trailer", "Shelter", "Workshop", "Gear", "Gun"):
     wet, dry = ((0.04, 0.04), (0.05, 0.05)) if s == "Gun" else ((0.05, 0.12), (0.2, 0.25))      # dirt and mud, the same on plain colours: the crew keeps its gun clean
     MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Shelter_Camo_BCR" if s == "Shelter" else "KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), *wet, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), *dry, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))
@@ -127,7 +127,7 @@ class Andx_KAT1SignTable
 """ + "".join(f"\t\ts_mMaterials.Insert(\"{k}\", {ref(p)});\n" for k, p in SIGN.items()) + "\t}\n}")
 MATERIAL.update({f"Load_Class_{c}": SIGN[f"Class_{c}"] for c in CLASS.values()})
 MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2)}, Placards=emat("Placards", BCRMap=tex("KAT1_Placards_BCR")))      # tanker
-LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
+LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2, **(dict(Sort="translucent", BlendMode="AlphaBlend", AlphaMul=0.12, CastShadow=0) if n == "Lamp_White" else {})) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
 CLOTHS = {n: emat(n, BCRMap=tex(f"KAT1_{n}_BCR"), MetalnessScale=0, DetailNormalPower=0.5, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 7\n  TilingV 7\n }}') for n in ("Canvas", "Canvas_Camo")}      # sheet of 6.6 m, see model/canvas.py
 MATERIAL.update(Canvas=CLOTHS["Canvas"], Canvas_Inside=CLOTHS["Canvas"], Canvas_Metal=emat("Canvas_Metal", Color="0.024 0.025 0.024 1", RoughnessScale=0.65, MetalnessScale=0.2))
 MATERIAL["Flag_Pole"] = emat("Flag_Pole", Color="0.035 0.045 0.03 1", RoughnessScale=0.7, MetalnessScale=0)

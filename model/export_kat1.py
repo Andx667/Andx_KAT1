@@ -7,7 +7,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.dont_write_bytecode = True; import camo_pattern as CP
 OUT = os.path.join(HERE, '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1')
 TYPE = re.search(r'kat1_(\w+)\.blend', bpy.data.filepath)[1]; FIVE = TYPE == '5t'; BOX = TYPE in ('shelter', 'workshop'); MIV = TYPE == 'miv'; OWN = MIV or BOX; K = 'KAT1' if FIVE else 'KAT1_MiV' if MIV else 'KAT1_Workshop' if TYPE == 'workshop' else 'KAT1_Shelter' if BOX else f'KAT1_{TYPE}'; TAIL = '' if FIVE else '_' + TYPE; STEER = 2 if TYPE == '10t' else 1; GUN = FIVE and 'gun' in sys.argv      # steered axles; only the gun
-O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY']
+O = bpy.data.objects; sc = bpy.context.scene; SRC = [o for o in bpy.data.collections['KAT1'].objects if o.type != 'EMPTY' and 'fine' not in o]; FINE = [o for o in bpy.data.collections['KAT1'].objects if 'fine' in o]      # cab_closeup.py: only for the nearest level of the body, in place of the parts marked 'coarse'
 os.makedirs(OUT, exist_ok=True); os.makedirs(os.path.join(HERE, 'export'), exist_ok=True); bpy.context.view_layer.update()
 P = {o.name[2:]: o.matrix_world.translation.copy() for o in O if o.type == 'EMPTY' and o.name.startswith('P_')}
 AXLES = sorted({round((min(v.co.y for v in o.data.vertices) + max(v.co.y for v in o.data.vertices)) / 2, 3) for o in SRC if o.name.startswith('Tyre_R')}, reverse=True)
@@ -51,6 +51,9 @@ if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas'
 if MIV: SHEET = {K + '_Body': 'Trailer', K + '_Mine': 'Trailer', K + '_Load': 'Trailer'}
 if BOX: SHEET = {K + '_Body': 'Shelter', K + '_Antennas': 'Shelter', K + '_Ladder': 'Shelter', K + '_Ladder_Rail': 'Shelter', K + '_Door': 'Shelter', K + '_Room': 'Workshop' if TYPE == 'workshop' else 'Shelter'}
 SHEET[K + '_Tank'] = SHEET[K + '_Body']; SHEET[K + '_Tank_Wreck'] = SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
+# outside of the cab on a sheet of its own: everything ahead of the rear wall but the drive. 7 t and 10 t use the sheet of the 5 t for each part that is the same there (front_parts.json, written by the export of the 5 t)
+SAME = os.path.join(HERE, 'export', 'front_parts.json'); sign = lambda o: [o.type, len(getattr(o.data, 'vertices', ())), *(round(x, 4) for f in (min, max) for x in (f((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for i in range(3)))]; OF5 = json.load(open(SAME)) if TYPE in ('7t', '10t') else {}
+FRONT = TYPE in ('5t', '7t', '10t') and re.compile(r'(?!In_|Door_In_|Steering_|Needle_|Frame|Cross|Engine|Gearbox|Transfer|Shaft|Axle|Diff|Track_Rod|Drum|Spring|Arm_|Damper|Wheel_House|Winch|Mark_|Tyre|Tread|Rim|Hub|Spare_[LR]?\d)')
 INSIDE = re.compile(r'(In_|Door_In_|Steering_|Needle_)')      # a sheet of its own: seen from half a metre
 # painted, but never in camouflage: drive, boxes, spare wheel, inside of the bed
 GREEN = re.compile(r'(MG3_|Mount_|Hatch_|Rim|Hub|Axle|Diff|Storage|Intake|Silencer|Exhaust|Spare|Ladder|Rung|Winch|Rail_|Rail_Mid|Bed_Floor|Board_Front|Fire_Box|Bench|Gate_(?!Swage|Stiff|Hooks|Latch)|Roof_Frame|Roof_Ring|Roof_Hatch|Front_Handle|Can_|Chock|Kerb|Fuel_|Convoy|Tow_Hook_Rear|Tow_Hook_Wings|Tow_Lever|Rear_Stop|Indicator_Cage)')
@@ -68,6 +71,9 @@ def asset(o):
     if o.name.startswith(('Mount_', 'Hatch_')): return o.name.split('_')[0]
     if o.name.startswith(('Fuel_', 'Mark_Fuel_')): return 'Tank'
     return o.name.split('_')[0] if o.name.startswith(('Hook_', 'Cable_')) else 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
+
+
+if [o.name for o in FINE if asset(o) != 'Body']: raise SystemExit('close-up parts that do not belong to the body: %s' % [o.name for o in FINE if asset(o) != 'Body'])
 
 
 def bone(o):
@@ -100,6 +106,15 @@ def tag_cab(o, me):
             if AXLES[0] + .1 < c.y < P['door_l'].y + .02 and c.z > 1.355 and abs(c.x) < 1.235 - .13 * max(c.z - 1.86, 0) and p.normal.dot(mid - c) > 0 and not (c.z > 2.77): p.material_index = k
 
 
+def in_front(o): return bool(FRONT) and asset(o) == 'Body' and bool(FRONT.match(o.name)) and min((o.matrix_world @ Vector(c)).y for c in o.bound_box) >= .90 and (FIVE or OF5.get(o.name) == sign(o))
+
+
+def tag_front(o, me):
+    if not in_front(o): return
+    for i, m in enumerate(me.materials):
+        if '@' not in m.name and not PICTURE.match(m.name) and m.name != 'Glass': n = m.name + '@Front'; me.materials[i] = bpy.data.materials.get(n) or bpy.data.materials.new(n)
+
+
 def coll(n):
     c = bpy.data.collections.new(n); sc.collection.children.link(c); return c
 
@@ -119,36 +134,38 @@ def link(o, col, arm, b):
 def lod(name, objs, inv, arm, k, col):
     """one joined mesh per detail level, every part weighted 100 % to its bone"""
     if GUN and SHEET[name] != 'Gun': return
+    five = bool(FINE) and name == K + '_Body'; q = max(k - 1, 0) if five else k      # q: today's level. With close-up parts the body has one more, the levels behind it stay as they were
+    if five and not k: objs = [o for o in objs if 'coarse' not in o] + FINE
     dg = bpy.context.evaluated_depsgraph_get(); new = []; marks = []
     for o in objs:
-        for m in o.modifiers: m.show_viewport = not k
+        for m in o.modifiers: m.show_viewport = not q
     dg.update()
     for o in objs:
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=False, depsgraph=dg); me.transform(inv @ o.matrix_world)
-        if not me.polygons or o.get('size', Vector(o.dimensions).length) < (0, .12, .5, 1)[k]: continue
-        for q in [q.name for q in me.uv_layers if q.name != 'dial']: me.uv_layers.remove(me.uv_layers[q])
+        if not me.polygons or o.get('size', Vector(o.dimensions).length) < (0, .12, .5, 1)[q]: continue
+        for w in [w.name for w in me.uv_layers if w.name != 'dial']: me.uv_layers.remove(me.uv_layers[w])
         if GREEN.match(o.name):
             for i, m in enumerate(me.materials):
                 if m.name == 'Paint_Green': me.materials[i] = PLAIN      # survives the joining and thinning out
-        tag_cab(o, me); n = O.new('tmp', me); col.objects.link(n)
+        tag_cab(o, me); tag_front(o, me); n = O.new('tmp', me); col.objects.link(n)
         if arm: n.vertex_groups.new(name=bone(o)).add(range(len(me.vertices)), 1, 'REPLACE')
         (marks if o.name.startswith('Mark_') else new).append(n)      # pictures join after the thinning, which would tear them
     bpy.ops.object.select_all(action='DESELECT')
     for n in new: n.select_set(True)
     bpy.context.view_layer.objects.active = new[0]; bpy.ops.object.join(); n = bpy.context.view_layer.objects.active; n.name = f'{name}_LOD{k}'; me = n.data; me.name = n.name
     b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_degenerate(b, dist=.0002, edges=b.edges); bmesh.ops.triangulate(b, faces=b.faces, ngon_method='EAR_CLIP'); b.to_mesh(me); b.free()
-    if k: m = n.modifiers.new('d', 'DECIMATE'); m.ratio = (1, .6, .35, .2)[k]; bpy.ops.object.modifier_apply(modifier='d')
+    if q: m = n.modifiers.new('d', 'DECIMATE'); m.ratio = (1, .6, .35, .2)[q]; bpy.ops.object.modifier_apply(modifier='d')
     if marks:
         bpy.ops.object.select_all(action='DESELECT')
-        for q in [*marks, n]: q.select_set(True)
+        for w in [*marks, n]: w.select_set(True)
         bpy.context.view_layer.objects.active = n; bpy.ops.object.join(); me = n.data; b = bmesh.new(); b.from_mesh(me); bmesh.ops.triangulate(b, faces=b.faces); b.to_mesh(me); b.free()
     dial = [tuple(q.uv) for q in me.uv_layers['dial'].data] if 'dial' in me.uv_layers else None
     while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     me.uv_layers.new(name='UVMap'); me.uv_layers.new(name='UV_Metres'); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
-    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] if name in (K + '_Body', K + '_Wreck') else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
+    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] + ['Front'] * bool(FRONT) if name in (K + '_Body', K + '_Wreck') else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
     for p in me.polygons:
         ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m, _, s = used[p.material_index]; s = s or SHEET[name]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
-        camo = m == 'Paint_Green' and s.startswith(('Truck', 'Trailer', 'Shelter')) and name in (K + '_Body', K + '_Door'); q5 = on5t(p.center if camo else None); f = CP.skewed(p.center) if camo and MIV else CP.place(CP.view(q5(p.center), p.normal) if camo else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
+        camo = m == 'Paint_Green' and s.startswith(('Truck', 'Front', 'Trailer', 'Shelter')) and name in (K + '_Body', K + '_Door'); q5 = on5t(p.center if camo else None); f = CP.skewed(p.center) if camo and MIV else CP.place(CP.view(q5(p.center), p.normal) if camo else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
         new.append(final.index(m if m == 'Glass' or PICTURE.match(m) else ('Paint_' if paint else 'Parts_') + s))
         for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if PICTURE.match(m) else f(q5(c)); w[l].uv = w[l].uv if PICTURE.match(m) else (c[i], c[j])
     me.materials.clear()
@@ -225,7 +242,7 @@ if MIV: LEVELS = 4; exec(compile(open(os.path.join(HERE, 'export_miv.py'), encod
 LEVELS = 4; by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch', 'Hook', 'Cable', 'Tank')}
 F = AXLES[0]; bb = lambda n: [(min((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices), max((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices)) for i in range(3)]
 C = coll(K + '_Body'); A = armature(K + '_Body', C)
-for k in range(LEVELS): lod(K + '_Body', by['Body'], Matrix(), A, k, C)
+for k in range(LEVELS + bool(FINE)): lod(K + '_Body', by['Body'], Matrix(), A, k, C)
 # what the truck bumps into things with
 for n, y, z in (('Cab_Upper', (-9, 9), (1.55, 9)), ('Cab_Front', (F + .75, 9), (.9, 1.6)), ('Cab_Rear', (-9, F - .55), (.9, 1.6))): collider('UCX_' + n, hull(raw(['Cab']), y, z), C, A, 'v_body', 'Vehicle')
 floor, front, rear = bb('Bed_Floor'), bb('Board_Front'), bb('Board_Rear'); fr = bb('Frame_1')
@@ -369,4 +386,8 @@ if FIVE: C = wreck('KAT1_Mount_Wreck', [o for o in by['Mount'] + by['MG3'] if Ve
 MAN['wheel'] = {'radius': RADIUS, 'x': TX, 'axles': AXLES}
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', f'kat1_export{"_gun" if GUN else TAIL}.blend'))
 if GUN: OLD = json.load(open(os.path.join(HERE, 'export', 'manifest.json'))); OLD.update({n: MAN[n] for n in ('lift', 'KAT1_Mount', 'KAT1_MG3', 'KAT1_Mount_Wreck')}); MAN = OLD
-json.dump(MAN, open(os.path.join(HERE, 'export', f'manifest{TAIL}.json'), 'w'), indent=1)
+LAST = os.path.join(HERE, 'export', f'manifest{TAIL}.json')
+if FIVE and not GUN: json.dump({o.name: sign(o) for o in SRC + FINE if in_front(o)}, open(SAME, 'w'))
+elif OF5: print('FRONT not the same as on the 5 t:', sorted(o.name for o in SRC + FINE if o.name in OF5 and not in_front(o)))
+if FIVE and not GUN and os.path.exists(LAST): MAN['sheets'] = json.load(open(LAST)).get('sheets', {})      # bake_surface.py -- body renews only two of them
+json.dump(MAN, open(LAST, 'w'), indent=1)

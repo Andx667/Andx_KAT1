@@ -1,18 +1,21 @@
 """Gives every part its own place on a sheet (second UV set) and bakes edges, recesses and rounded normals. After the Fennek's script of the same name.
-Four sheets: Truck (outside of the body), Cab (inside of the cab), Gear (wheel, canvas, benches) and Gun (MG3 and its ring). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
+Five sheets: Truck (outside of the body behind the cab, frame and drive), Front (outside of the cab), Cab (inside of the cab), Gear (wheel, canvas, benches) and Gun (MG3 and its ring). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
 Run after export_kat1.py: blender -b export/kat1_export.blend -P bake_surface.py   -> export/surf_*.png, the .fbx files again, pixels per metre in manifest.json
-The same with export/kat1_export_7t.blend, after the 5 t: one sheet of its own (Truck7); the inside of the cab takes its places on the sheet Cab from the 5 t (export/cab_uv.npz). export/kat1_export_gun.blend: only the sheet Gun"""
+The same with export/kat1_export_7t.blend, after the 5 t: one sheet of its own (Truck7); the inside of the cab takes its places on the sheet Cab from the 5 t (export/cab_uv.npz). export/kat1_export_gun.blend: only the sheet Gun.
+export/kat1_export.blend with -- body: only the outside of the 5 t body (Truck, Front), enough as long as the inside of the cab is unchanged. Afterwards bake 7 t and 10 t: they take the places on the sheet Front from the 5 t (export/front_uv.npz)"""
 import bpy, bmesh, json, math, os, re, sys, time
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
-TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; GUN = TAIL == '_gun'; MANIFEST = os.path.join(OUT, f'manifest{"" if GUN else TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz')
-SHEETS = ('Truck', 'Cab', 'Gear', 'Gun') if FIVE else ('Gun',) if GUN else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
+TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; GUN = TAIL == '_gun'; MANIFEST = os.path.join(OUT, f'manifest{"" if GUN else TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz'); FRONTUV = os.path.join(OUT, 'front_uv.npz')
+SHEETS = ('Truck', 'Front', 'Cab', 'Gear', 'Gun') if FIVE else ('Gun',) if GUN else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
+ONLY = FIVE and 'body' in sys.argv      # only the outside of the 5 t body: inside of the cab, wheels and gun keep their models, places and sheets, so 7 t and 10 t need no new bake
+if ONLY: SHEETS = ('Truck', 'Front')
 for o in O:
     m = re.match(r'(KAT1_(?:\d+t_|MiV_|Shelter_|Workshop_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Hook|Cable|Tank|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room))_LOD(\d)$', o.name)
-    if o.type == 'MESH' and m: LODS.setdefault(m[1], {})[int(m[2])] = o
+    if o.type == 'MESH' and m and (not ONLY or m[1] == 'KAT1_Body'): LODS.setdefault(m[1], {})[int(m[2])] = o
 BASE = {n: LODS[n][0] for k in ('Body', 'Wheel', 'Canvas', 'Benches', 'Mount', 'MG3', 'Hatch', 'Hook', 'Cable', 'Tank', 'Mine', 'Load', 'Antennas', 'Ladder', 'Ladder_Rail', 'Door', 'Room') for n in LODS if n.endswith('_' + k)}; LIFT = json.load(open(MANIFEST))['lift']; BODY = next(iter(BASE))
 PICTURE = ('Glass', 'Dials', 'Radio', 'Load_Class', 'Placards', 'Text_Tank', 'Number_Plate', 'Plate_Digit', 'Sign_')      # not on the sheets
 for o in bpy.context.view_layer.objects: o.hide_set(False); o.select_set(False)
@@ -90,17 +93,21 @@ for s in SHEETS:
 def pattern(n, s): me = LODS[n][0].data; return *geometry(me, '_' + s), getuv(me, 'UV_Metres'), swatches(me), *ISL[n, s]
 
 
-if FIVE: np.savez(CABUV, *pattern(BODY, 'Cab'))
-elif TAIL not in ('_gun', '_miv', '_shelter', '_workshop'):      # the cab is the same: take over the places face by face, by the corners
-    q = np.load(CABUV); q = [q[f'arr_{i}'] for i in range(8)]; q[7] = int(q[7]); ISL[BODY, 'Cab'] = q; me = BASE[BODY].data; v, lv, no, sh = geometry(me, '_Cab'); uv = getuv(me, 'UV_Metres'); key = lambda p: tuple(int(x) for x in np.round(p * 5000)); there = {}
-    for i in np.nonzero(q[3])[0]: k = [key(q[0][c]) for c in q[1][i]]; there.setdefault(tuple(sorted(k)), dict(zip(k, q[4][i])))
-    miss = 0
-    for i in np.nonzero(sh)[0]:
-        k = [key(v[c]) for c in lv[i]]; g = there.get(tuple(sorted(k)))
-        if g: uv[i] = [g[c] for c in k]
-        else: miss += 1
-    setuv(me, 'UV_Metres', uv); say('cab: faces', int(sh.sum()), 'without a twin on the 5 t', miss)
-    if miss > sh.sum() * .03: raise SystemExit('the cab differs from that of the 5 t: run its export and bake first')
+if FIVE:
+    if not ONLY: np.savez(CABUV, *pattern(BODY, 'Cab'))
+    np.savez(FRONTUV, *pattern(BODY, 'Front'))
+SHARED = [('Cab', CABUV, .03)] * (ONLY or TAIL in ('_7t', '_10t')) + [('Front', FRONTUV, .002)] * (TAIL in ('_7t', '_10t'))
+if SHARED:      # the cab is the same inside and outside: take over the places face by face, by the corners. The body of the 5 t alone keeps those of its inside
+    for s, file, most in SHARED:
+        q = np.load(file); q = [q[f'arr_{i}'] for i in range(8)]; q[7] = int(q[7]); ISL[BODY, s] = q; me = BASE[BODY].data; v, lv, no, sh = geometry(me, '_' + s); uv = getuv(me, 'UV_Metres'); key = lambda p: tuple(int(x) for x in np.round(p * 5000)); there = {}
+        for i in np.nonzero(q[3])[0]: k = [key(q[0][c]) for c in q[1][i]]; there.setdefault(tuple(sorted(k)), dict(zip(k, q[4][i])))
+        miss = 0; first = {}
+        for i in np.nonzero(sh)[0]:
+            k = [key(v[c]) for c in lv[i]]; g = there.get(tuple(sorted(k)))
+            if g: uv[i] = [g[c] for c in k]
+            else: miss += 1; first.setdefault(tuple(np.round(v[lv[i]].mean(0), 1)), 0); first[tuple(np.round(v[lv[i]].mean(0), 1))] += 1
+        setuv(me, 'UV_Metres', uv); say(s + ': faces', int(sh.sum()), 'without a twin on the 5 t', miss, sorted(first.items(), key=lambda x: -x[1])[:4])
+        if miss > sh.sum() * most: raise SystemExit('the cab differs from that of the 5 t: run its export and bake first')
 for (n, s) in ISL:
     d = LODS[n]; v0, lv0, no0, sh0, uv0, s0, isl, cnt = ISL[n, s] if len(ISL[n, s]) == 8 else pattern(n, s); f = np.nonzero(sh0)[0]
     A = np.zeros((cnt, 4, 2)); order = f[np.argsort(isl[f])]; cut = np.searchsorted(isl[order], np.arange(cnt + 1))
@@ -189,4 +196,4 @@ for n in LODS:
     f = os.path.join(FBX, n + '.fbx'); bpy.context.view_layer.update()
     bpy.ops.export_scene.fbx(filepath=f, collection=n, global_scale=1.0, check_existing=False, use_selection=False, object_types={'MESH', 'OTHER', 'EMPTY', 'ARMATURE'}, use_custom_props=True, add_leaf_bones=False, bake_anim=False)
     u = os.path.basename(os.path.expanduser('~')).encode(); d = open(f, 'rb').read(); open(f, 'wb').write(d.replace(b'Users\\' + u, b'Users\\' + b'x' * len(u)).replace(b'Users/' + u, b'Users/' + b'x' * len(u)))
-f = MANIFEST; M = json.load(open(f)); M['sheets'] = {**M.get('sheets', {}), **METRES} if GUN else METRES; json.dump(M, open(f, 'w'), indent=1); say('done', METRES)
+f = MANIFEST; M = json.load(open(f)); M['sheets'] = {**M.get('sheets', {}), **METRES} if GUN or ONLY else METRES; json.dump(M, open(f, 'w'), indent=1); say('done', METRES)
