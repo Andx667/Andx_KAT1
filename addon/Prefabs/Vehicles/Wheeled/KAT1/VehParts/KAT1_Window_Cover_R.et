@@ -1,0 +1,10 @@
+GenericEntity {
+ ID "5B9FD8A52E359392"
+ components {
+  MeshObject "{ED9780E372D9C37F}" {
+   Object "{76B0A06D962ADA5E}Assets/Vehicles/Wheeled/KAT1/KAT1_Window_Cover_R.xob"
+  }
+  Hierarchy "{7E9AF61B39A4BB77}" {
+  }
+ }
+}

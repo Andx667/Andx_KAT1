@@ -133,3 +133,34 @@ class Andx_KAT1CommandPostComponentSerializer : ScriptedComponentSerializer
 		return true;
 	}
 }
+
+//! Saved games: covers on windows and headlamps
+class Andx_KAT1WindowCoversComponentSerializer : ScriptedComponentSerializer
+{
+	//------------------------------------------------------------------------------------------------
+	override static typename GetTargetType()
+	{
+		return Andx_KAT1WindowCoversComponent;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected ESerializeResult Serialize(notnull IEntity owner, notnull GenericComponent component, notnull SaveContext context)
+	{
+		bool fitted = Andx_KAT1WindowCoversComponent.Cast(component).IsFitted();
+		context.WriteValue("version", 1);
+		context.WriteValue("fitted", fitted);
+		return ESerializeResult.OK;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	override protected bool Deserialize(notnull IEntity owner, notnull GenericComponent component, notnull LoadContext context)
+	{
+		int version;
+		context.ReadValue("version", version);
+		bool fitted;
+		if (context.ReadValue("fitted", fitted))
+			Andx_KAT1WindowCoversComponent.Cast(component).SetFitted(fitted);
+
+		return true;
+	}
+}

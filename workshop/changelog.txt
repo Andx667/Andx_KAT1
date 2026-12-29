@@ -1,4 +1,5 @@
 1.4.0
+- New: covers against reflections for windscreen, door windows and headlamps of a parked truck. Attach them at the corner of the windscreen, remove them there or from the seats
 - Fewer versions to choose from: the 5 t and 7 t with seats are now one truck each, with or without MG3. It starts with its canvas up, take it down in the game whenever you like
 - The canvas of the 7 t with mines comes off too
 - New names in the lists: 5 t (troops), 7 t (troops), 7 t (mines)

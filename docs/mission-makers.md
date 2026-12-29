@@ -48,6 +48,7 @@ Select the truck in the **World Editor** and open the component in its object pr
 | **Andx_KAT1CommandPostComponent** | **Set Up** | Command post or workshop set up |
 | | **Door Open** | Cabin door open, only while set up |
 | **Andx_KAT1FlagComponent** | **Flag** | Blue or green convoy flag |
+| **Andx_KAT1WindowCoversComponent** | **Fitted** | Covers on windows and headlamps |
 | **Andx_KAT1MarkingsComponent** | see below | Number plate and signs |
 
 ## Number plate and signs

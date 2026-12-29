@@ -1,4 +1,4 @@
-# Number plates and convoy flags
+# Plates, flags and window covers
 
 ## Tape over the number plates
 
@@ -25,3 +25,15 @@ In a Bundeswehr convoy every vehicle carries a **blue flag** on the driver's sid
 </div>
 
 Go on foot to the **left end of the front bumper** and choose **Put up blue flag (convoy)**, **Put up green flag (last vehicle)** or **Take convoy flag down**. The truck must stand still.
+
+## Window covers
+
+![Parked truck with olive covers on windscreen, door window and headlamps](images/window-covers.jpg)
+
+Glass flashes in the sun and gives a parked truck away. The covers go over the windscreen, both door windows and both headlamps.
+
+1. Stop the truck and get out.
+2. Go to a front corner of the cab, look at the **lower corner of the windscreen** and choose **Attach window covers**. Hold the action key for six seconds.
+3. **Remove window covers** removes them all, at the same place or from the seats in the cab.
+
+Nobody can look out while the covers are on, and headlights and high beam stay off. Blackout lights, indicators and hazard lights still work. The doors open as usual.

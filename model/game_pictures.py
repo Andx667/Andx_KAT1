@@ -155,6 +155,11 @@ def flags():
         guide(f"flag-{colour}", shot(f"flag-{colour}", "-5.2 2.3 7.6 -0.5 1.65 2.4 30"))
 
 
+def covers():
+    truck("KAT1_5t_canvas"); t("covers", "1", 6)      # time for the fine textures
+    guide("window-covers", shot("window-covers", "-5.4 2.3 8.4 -0.5 1.6 2.0 28"))
+
+
 def cab():
     truck("KAT1_5t_canvas")
     first_person(0)
@@ -267,6 +272,6 @@ def thumbnail():
     a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
 
 
-for scene in (types, bed, details, gun, flags, cab, night, specials, supplies, command, repair, previews, thumbnail):
+for scene in (types, bed, details, gun, flags, covers, cab, night, specials, supplies, command, repair, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()

@@ -1,0 +1,14 @@
+MatPBRBasic {
+ Color 0.6 0.6 0.6 1
+ DielectricReflectance 0.01
+ DisableInteriorProbes 0
+ DisablePriorityProbes 0
+ BCRMap "{A3BC4E276DA189E0}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Window_Cover_BCR.edds"
+ NMOMap "{D45915DF469E51BE}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Window_Cover_NMO.edds"
+ DetailNormalPower 0.3
+ DetailNormalMap "{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"
+ DetailNormalMapUVTransform MatUVTransform "{FAF98EEADF5FEF99}" {
+  TilingU 3
+  TilingV 3
+ }
+}
