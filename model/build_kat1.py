@@ -372,7 +372,7 @@ for x, z in ((-.25, 1.20), (.25, 1.20), (.33, 1.12)): lathe(f'Air_Coupling_{x}',
 guide_cross(-.27, YR - .056, .82); box('Convoy_Holder', (-.29, -.25), (YR - .055, YR - .03), (.80, 1.0), DARK, 0)
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
 ring = RY
-for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * (SIX or EIGHT): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
+for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * (SIX or EIGHT) + ['cab_closeup'] * (TYPE == '5t'): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
 assert RY == ring and abs(bpy.data.objects['P_mount'].matrix_basis.translation.y - ring) < 1e-6, 'a script has overwritten RY, the middle of the roof ring'      # these scripts share their names
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = T['seats'], .68, 2.03
@@ -410,6 +410,7 @@ print('TRIS', sum(sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh()
 if not OPEN: bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, f'kat1_{TYPE}.blend'))
 if 'fast' in sys.argv: sys.exit()      # without the pictures
 # ---- pictures ----
+for o in col.objects: o.hide_render = 'coarse' in o      # as in the nearest detail level
 g = bpy.data.objects.new('Ground', bpy.data.meshes.new('g')); g.data.from_pydata([(-60, -60, 0), (60, -60, 0), (60, 60, 0), (-60, 60, 0)], [], [(0, 1, 2, 3)]); g.data.materials.append(mat('Ground', (.32, .31, .29))); sc.collection.objects.link(g)
 w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (.55, .62, .7, 1)
 sun = bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')); sun.data.energy = 3.2; sun.data.angle = .05; sun.rotation_euler = (.75, .25, .6); sc.collection.objects.link(sun)

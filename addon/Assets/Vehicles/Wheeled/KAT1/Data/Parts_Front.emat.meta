@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{D12D5C00E9F719FA}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Front.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}
