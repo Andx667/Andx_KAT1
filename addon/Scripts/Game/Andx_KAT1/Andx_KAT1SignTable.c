@@ -119,6 +119,8 @@ class Andx_KAT1SignTable
 		s_mMaterials.Insert("Symbol_Artillery_Dark", "{FA20303322A02476}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Artillery_Dark.emat");
 		s_mMaterials.Insert("Symbol_Engineers", "{5A0C7E1628057A39}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Engineers.emat");
 		s_mMaterials.Insert("Symbol_Engineers_Dark", "{37FD7D9266563748}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Engineers_Dark.emat");
+		s_mMaterials.Insert("Symbol_FDGOUltras", "{ED8032ADA30E11E7}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_FDGOUltras.emat");
+		s_mMaterials.Insert("Symbol_FDGOUltras_Dark", "{87F6212B9E70EC8C}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_FDGOUltras_Dark.emat");
 		s_mMaterials.Insert("Symbol_Frame", "{51D26B394E2E8BEF}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Frame.emat");
 		s_mMaterials.Insert("Symbol_Frame_Dark", "{81ABD88D4DD075E9}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Frame_Dark.emat");
 		s_mMaterials.Insert("Symbol_Headquarters", "{1CD8551C1A552223}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Symbol_Headquarters.emat");

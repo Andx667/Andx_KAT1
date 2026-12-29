@@ -14,7 +14,8 @@ enum Andx_EKAT1Symbol
 	AirDefence,
 	Medical,
 	Headquarters,
-	Maintenance
+	Maintenance,
+	FDGOUltras
 }
 
 enum Andx_EKAT1Echelon

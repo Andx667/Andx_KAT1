@@ -69,7 +69,9 @@ All of it is in **Andx_KAT1MarkingsComponent**. The truck updates front and rear
 
 Letters A-Z and digits work. Any other character leaves an empty space.
 
-**Symbols:** air defence, armour, artillery, engineers, headquarters, infantry, maintenance, mechanised infantry, medical, reconnaissance, signals, supply, transport, an empty frame, or none.
+**Symbols:** air defence, armour, artillery, engineers, headquarters, infantry, maintenance, mechanised infantry, medical, reconnaissance, signals, supply, transport, FDGO Ultras, an empty frame, or none.
+
+`FDGOUltras` is the sign of the FDGO Ultras. The mark on top of it is the unit size `Company`. With both texts empty it looks like the original.
 
 !!! tip "One prefab per unit"
 
