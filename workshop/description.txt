@@ -34,6 +34,7 @@ A CAB THAT WORKS
 - Live picture in the mirrors
 - Speedometer, fuel gauge and warning lamps that follow the truck
 - Blackout lights with a lit cross at the rear for night convoys
+- Covers for windows and headlamps, so that a parked truck does not flash in the sun
 - Roof hatch to open and close
 
 VERSIONS

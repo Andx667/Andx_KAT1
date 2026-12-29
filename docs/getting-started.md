@@ -33,4 +33,5 @@ All special functions work like doors: look at the part and use the action that 
 | Roof hatch, from inside or outside | Open and close it (versions without MG3) |
 | Number plates | Tape them over, remove the tape |
 | Left end of the front bumper | Put up a [convoy flag](customise.md#convoy-flags), take it down |
+| Lower corners of the windscreen, from outside | Attach [window covers](customise.md#window-covers), remove them |
 | Dashboard | Lights, blackout lights, high beam, hazard lights |

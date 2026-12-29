@@ -97,6 +97,7 @@ No source was found for these.
 - **Canvas:** camouflage in the middle of the roof and at the front, look of the rolled up flap
 - **MG3 mount:** stand under the gunner, how the lid opens, order and times of the reload, recoil (`KICK` in `tools/build_addon.py`, between the game's mounted M60 and its M2)
 - **Signs and flag:** size and place of the tactical sign on the tailgate, place and size of the flag holder
+- **Window covers:** windscreen cover in one part, straps at the pillars, colours, caps on the headlamps in one size. The brackets around windscreen and door windows are on the photos (`refs/commons/front_left`)
 - **Winch:** winding speed, places where the rope leaves on 5 t and 7 t
 - **Tank units:** width of the tanks, weight (10 t 1.2 t empty, 7 t 1.6 t with fuel), places of gauges, valve and pressure vessel
 - **MiV 85:** weight 2.9 t, centre of mass, springs, weight of a mine (7.5 kg), spacing, size of the cages, arms of the wheels, underside, inside of the chute

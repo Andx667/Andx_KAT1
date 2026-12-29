@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{C47F612425D69A26}Assets/Vehicles/Wheeled/KAT1/Data/Window_Cover_Inside.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}

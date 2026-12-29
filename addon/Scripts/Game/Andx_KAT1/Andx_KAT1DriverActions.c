@@ -22,6 +22,17 @@ class Andx_KAT1Driver
 class Andx_KAT1LightsAction : SCR_LightsPresenceUserAction
 {
 	//------------------------------------------------------------------------------------------------
+	//! The headlamps are under their caps while the window covers are fitted
+	override bool CanBePerformedScript(IEntity user)
+	{
+		if (!Andx_KAT1WindowCoversComponent.AreFitted(GetOwner()))
+			return super.CanBePerformedScript(user);
+
+		SetCannotPerformReason("Remove the window covers first");
+		return false;
+	}
+
+	//------------------------------------------------------------------------------------------------
 	//! The switch has one position for blackout and one for normal lights
 	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
 	{
@@ -41,6 +52,17 @@ class Andx_KAT1LightsAction : SCR_LightsPresenceUserAction
 
 class Andx_KAT1HighBeamAction : SCR_LightsHiBeamsUserAction
 {
+	//------------------------------------------------------------------------------------------------
+	//! The headlamps are under their caps while the window covers are fitted
+	override bool CanBePerformedScript(IEntity user)
+	{
+		if (!Andx_KAT1WindowCoversComponent.AreFitted(GetOwner()))
+			return super.CanBePerformedScript(user);
+
+		SetCannotPerformReason("Remove the window covers first");
+		return false;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{

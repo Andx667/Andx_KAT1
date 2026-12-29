@@ -28,6 +28,7 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 | `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |
 | `Andx_KAT1CanvasComponent` | Canvas up or down, its colour, rear flap |
 | `Andx_KAT1FlagComponent` | Convoy flag |
+| `Andx_KAT1WindowCoversComponent` | Covers on windows and headlamps, keeps the headlamps off |
 | `Andx_KAT1CommandPostComponent` | Command post and workshop: tailgate, ladder, door, light; only on the command post antennas and spawn point |
 | `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
 | `Andx_KAT1GunComponent` | Moving parts, belt and reload of the MG3 with the gunner's hands |
@@ -84,6 +85,7 @@ No reliable public figures were available for these, so they may change:
 - Steering angle of the second axle of the 10 t
 - Position of the right mirror, direction and field of view of all mirrors
 - Winding speed of the winch, place and size of the convoy flag
+- Cut, colour and straps of the window covers
 - Antennas and equipment of the command post, the whole inside of the workshop
 - Weight of the tank unit, centre of mass of the trailer, distance between the mines
 - Prices in Conflict: steps between 5 t, 7 t and 10 t, 100 more for the MG3, 100 for the trailer

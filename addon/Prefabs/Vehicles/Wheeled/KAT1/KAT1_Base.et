@@ -808,6 +808,11 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    m_vCloth -1.31 1.880 3.6
    m_fScale 0.28
   }
+  Andx_KAT1WindowCoversComponent "{2BB295F3DAE3534D}" {
+   m_sFront "{280F5F6B4660063B}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_Front.et"
+   m_sLeft "{202BC2CBAFBFBE2F}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_L.et"
+   m_sRight "{5B9FD8A52E359392}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_R.et"
+  }
   Andx_KAT1HatchComponent "{8888495272A115BE}" {
   }
   Andx_KAT1WinchComponent "{82D4533ED121894B}" {
@@ -1084,6 +1089,33 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Radius 0.1
      Omnidirectional 1
     }
+    UserActionContext "{82BA76989483B061}" {
+     ContextName "covers_l"
+     Position PointInfo "{8119F8993832D4AF}" {
+      PivotID "v_root"
+      Offset -0.95 1.8 3.75
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
+    UserActionContext "{00A33732E6BFE648}" {
+     ContextName "covers_r"
+     Position PointInfo "{F421CCF819502812}" {
+      PivotID "v_root"
+      Offset 0.95 1.8 3.75
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
+    UserActionContext "{32F59D04940C77AA}" {
+     ContextName "covers_cab"
+     Position PointInfo "{8A8D00E3AB33C71B}" {
+      PivotID "v_root"
+      Offset 0 2.25 3.6
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
     UserActionContext "{F777927466D13770}" {
      ContextName "flag"
      Position PointInfo "{0D641B70982AB736}" {
@@ -1197,6 +1229,20 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      }
      Duration 2
      m_eFlag None
+    }
+    Andx_KAT1WindowCoversAction "{5086E1B5C9E91218}" {
+     ParentContextList {
+      "covers_l" "covers_r"
+     }
+     Duration 6
+     m_bFit 1
+    }
+    Andx_KAT1WindowCoversAction "{AFD4C0040E87BD80}" {
+     ParentContextList {
+      "covers_l" "covers_r" "covers_cab"
+     }
+     Duration 4
+     m_bFit 0
     }
     Andx_KAT1WinchHookAction "{6FB9FA02B5CFA713}" {
      ParentContextList {

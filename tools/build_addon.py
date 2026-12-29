@@ -130,8 +130,10 @@ MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2)}, Placar
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2, **(dict(Sort="translucent", BlendMode="AlphaBlend", AlphaMul=0.12, CastShadow=0) if n == "Lamp_White" else {})) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
 CLOTHS = {n: emat(n, BCRMap=tex(f"KAT1_{n}_BCR"), MetalnessScale=0, DetailNormalPower=0.5, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 7\n  TilingV 7\n }}') for n in ("Canvas", "Canvas_Camo")}      # sheet of 6.6 m, see model/canvas.py
 MATERIAL.update(Canvas=CLOTHS["Canvas"], Canvas_Inside=CLOTHS["Canvas"], Canvas_Metal=emat("Canvas_Metal", Color="0.024 0.025 0.024 1", RoughnessScale=0.65, MetalnessScale=0.2))
+for n, c in (("Window_Cover", {}), ("Window_Cover_Inside", dict(Color="0.6 0.6 0.6 1", DielectricReflectance=0.01, **CABIN))):      # sheet of 2.5 m, see model/window_covers.py. The inside lies on the panes and is lit by the cab
+    MATERIAL[n] = emat(n, **c, BCRMap=tex("KAT1_Window_Cover_BCR"), NMOMap=tex("KAT1_Window_Cover_NMO"), DetailNormalPower=0.3, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 3\n  TilingV 3\n }}')
 MATERIAL["Flag_Pole"] = emat("Flag_Pole", Color="0.035 0.045 0.03 1", RoughnessScale=0.7, MetalnessScale=0)
-XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_|Shelter_|Workshop_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room|Flag_Pole|Flap|Flap_Up)", n)}
+XOB = {n[len("KAT1_"):]: model(n) for n in MAN if re.fullmatch(r"KAT1_(\d+t_|MiV_|Shelter_|Workshop_)?(Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Wreck|Mount_Wreck|Hook|Cable|Tank|Tank_Wreck|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room|Flag_Pole|Flap|Flap_Up|Window_Cover_Front|Window_Cover_L|Window_Cover_R)", n)}
 MATERIAL.update({n: emat(n, folder="Lights/Data", Color=c, Emissive=e + " 0", EmissiveLV=lv, EmissiveAbsoluteLV=0, RoughnessScale=0.6) for n, c, e, lv in (("Glow_Cross", "0.58 0.58 0.56 1", "1 1 1", 0.5), ("Glow_Convoy", "0.42 0.012 0.01 1", "1 0.05 0.04", 2.5))})      # blackout lights
 MATERIAL.update(Lamp=LAMP["Lamp_White"], Light_Orange=LAMP["Lamp_Amber"], Light_Red=LAMP["Lamp_Red"])      # the glowing shells
 LIGHTS = {n: model(n, "Lights") for n in MAN if "_Light_" in n}
@@ -431,6 +433,25 @@ CLOTH = {c: prefab(f"KAT1_Flag_{c}", "VehParts", f'''GenericEntity : "{{{g}}}Pre
  }}
 }}''') for c, g in (("Blue", "9A8AE4E1D90840AC"), ("Green", "0CA57DAC081DF11A"))}
 
+# ---------------------------------------------------------------- covers on windows and headlamps of a parked truck (model/window_covers.py). They exist only while they are fitted
+COVERS = {c: prefab(f"KAT1_Window_Cover_{c}", "VehParts", f'''GenericEntity {{
+ ID "@ID@"
+ components {{
+  MeshObject {I("covermesh")} {{
+   Object {ref(XOB["Window_Cover_" + c])}
+  }}
+  Hierarchy {I("coverhierarchy")} {{
+  }}
+ }}
+}}''') for c in ("Front", "L", "R")}
+COVER_ACTIONS = [f'''Andx_KAT1WindowCoversAction {I(f"actcovers{fit}")} {{
+ ParentContextList {{
+  "covers_l" "covers_r"{'' if fit else ' "covers_cab"'}
+ }}
+ Duration {6 if fit else 4}
+ m_bFit {fit}
+}}''' for fit in (1, 0)]
+
 
 def contexts():
     return [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.55", 0.7, "0 90 0"),
@@ -439,6 +460,7 @@ def contexts():
                 context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12),
                 context("hatch", "v_body", f"0 {HATCH_AT[2] - 1:.3f} {HATCH_AT[1]}", 0.4), context("hatch_out", "v_body", f"0 {HATCH_AT[2] - 0.75:.3f} {HATCH_AT[1]}", 0.5),
                 *(context("winch_" + e, "v_body", winch_end(e, -1), 0.35) for e in ("front", "rear")), context("winch_cab", "v_body", "0.1 0.9 3.33", 0.1),
+                context("covers_l", "v_root", "-0.95 1.8 3.75", 0.35), context("covers_r", "v_root", "0.95 1.8 3.75", 0.35), context("covers_cab", "v_root", "0 2.25 3.6", 0.35),
                 context("flag", "v_root", f"{FLAG_AT[0]} 1.45 {FLAG_AT[1]}", 0.4), context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", f"-0.98 -0.175 {TRUCK.plate}", 0.35, "0 180 0"),
                 *(context("tailgate_" + s, "v_body", f"{x} 0.62 {TRUCK.body['bones']['v_tailgate'][1]}", 0.35) for s, x in (("l", -1.1), ("r", 1.1)))]
 
@@ -474,7 +496,7 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  }}
  Duration 2
  m_eFlag {f}
-}}''' for i, f in enumerate(("Blue", "Green", "None"))), *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
+}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
  ParentContextList {{
   "winch_{e}"
  }}
@@ -907,6 +929,11 @@ def base():
    m_vPole {FLAG_AT[0]} 0 {FLAG_AT[1]}
    m_vCloth {FLAG_AT[0]} {FLAG["top"] - 0.14:.3f} {FLAG_AT[1]}
    m_fScale {FLAG_SIZE}
+  }}
+  Andx_KAT1WindowCoversComponent {I("covers")} {{
+   m_sFront {ref(COVERS["Front"])}
+   m_sLeft {ref(COVERS["L"])}
+   m_sRight {ref(COVERS["R"])}
   }}
   Andx_KAT1HatchComponent {I("hatchmoves")} {{
   }}
@@ -2175,6 +2202,8 @@ write(SAVE, f'''EntityPersistenceConfig : "{{C676762C801B4B31}}Configs/Systems/P
   }}
   Andx_KAT1CanvasComponentSerializer {I("savecanvas")} {{
   }}
+  Andx_KAT1WindowCoversComponentSerializer {I("savecovers")} {{
+  }}
   Andx_KAT1CommandPostComponentSerializer {I("savepost")} {{
   }}
  }}
@@ -2198,6 +2227,14 @@ write(LIST, f'''SCR_EditorAttributeList {{
    m_UIInfo SCR_EditorAttributeUIInfo {I("gmfittedinfo")} {{
     Name "Canvas up"
     Description "Puts the canvas up or takes it down. Open side boards close when it goes up."
+   }}
+   m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
+   m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"
+  }}
+  Andx_KAT1WindowCoversEditorAttribute {I("gmcovers")} {{
+   m_UIInfo SCR_EditorAttributeUIInfo {I("gmcoversinfo")} {{
+    Name "Window covers"
+    Description "Cloth covers against reflections on the windows and headlamps of a parked truck. The headlamps stay off while they are fitted."
    }}
    m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
    m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"
