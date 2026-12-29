@@ -101,7 +101,8 @@ Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek
 - The game's check of a parking slot fails with a script error, half a second each, for every entity without physics: `Andx_KAT1DepotSlot.c` lets it pass them. `CTI_Campaign_Arland.ent` as world of the test server is Conflict.
 
 ## Server
-- Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. Start files and test helper: `../kat1_testserver` (never publish the helper `KAT1_NetTest`). Pack first (`-packAddon`), Workbench closed.
+- Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. `pwsh -File ../kat1_testserver/run.ps1` does it in about two minutes, with the imported addon, no packing needed, Workbench closed: getting in and out of three trucks, doors compared on both sides, one opened before the client joins. Not covered: driving, right door, several players. Never publish its helper `KAT1_NetTest`.
+- The game as `-server` listens on all addresses, `-bindIP` has no effect. The script therefore runs a copy of the game that the firewall does not let anybody reach: answer its question with Cancel. Without `-noBackend` the server throws the client out, because both use the same Steam account.
 - Clients never get `EOnFrame` or `EOnFixedFrame` for vehicles they do not simulate, `EntityFlags.ACTIVE` does not help. Move visible things with `CallLater(Tick, 0, true, owner)` and remove it in `OnDelete`.
 - The server keeps simulating a vehicle that a client drives and corrects the client. Joints, forces and brakes must work on both: `IsOwner() || Replication.IsServer()`.
 - The game brakes a car that stands still, also with a driver. `GetPersistentHandBrake` is what the driver has set.
