@@ -6,13 +6,13 @@ MetaFileClass {
    MergeMeshes 0
    ExportSceneHierarchy 1
    MaterialAssigns {
-    MaterialAssignClass "{C025D23ED42280E8}" {
-     SourceMaterial "Paint_Truck10"
-     AssignedMaterial "{806FB64A0E3B743C}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Truck10.emat"
+    MaterialAssignClass "{F26E98EFA73CDB41}" {
+     SourceMaterial "Paint_Bed10"
+     AssignedMaterial "{4B25F412CE9E5AA8}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Bed10.emat"
     }
-    MaterialAssignClass "{60F2FB18F1492B82}" {
-     SourceMaterial "Parts_Truck10"
-     AssignedMaterial "{EBD40B908140C7CE}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Truck10.emat"
+    MaterialAssignClass "{E01776C001287A70}" {
+     SourceMaterial "Parts_Bed10"
+     AssignedMaterial "{6BD218E66E0EEAA4}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Bed10.emat"
     }
     MaterialAssignClass "{6C5BAF6F7B8F2A40}" {
      SourceMaterial "Placards"

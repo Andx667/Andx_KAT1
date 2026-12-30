@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{6E5880A22E9084CB}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Bed.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}
