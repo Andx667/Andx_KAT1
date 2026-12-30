@@ -1064,7 +1064,7 @@ KICK, KICK_BIAS = "0.1 0.22 0", "0 0.17 0"
 
 
 def hand(side, angles):
-    """the hands follow bones of the gun (HINGES in model/roof_gun.py): at grip and stock while aiming, Andx_KAT1GunComponent moves them for the reload. Angles measured on the UAZ-469"""
+    """the hands follow bones of the gun (HINGES in model/roof_gun.py): at grip and stock while aiming, Andx_CoreMG3Component moves them for the reload. Angles measured on the UAZ-469"""
     return f'''AnimationIKTargetInfo {I("ik" + side)} {{
  BindingName "{side}HandIKTarget"
  PositionInfo PointInfo {I("ikpos" + side)} {{
@@ -1077,7 +1077,7 @@ def hand(side, angles):
 MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Prefabs/Weapons/MachineGuns/M240/MG_M240_coax_base.et" {{
  ID "@ID@"
  components {{
-{part()}  Andx_KAT1GunComponent {I("gunparts")} {{
+{part()}  Andx_CoreMG3Component {I("gunparts")} {{
    m_sBeltPath "{BELT_PATH}"
    m_fRoundPitch {ROUND_PITCH}
    m_vTiltAxis {TILT}

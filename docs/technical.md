@@ -33,7 +33,7 @@ Whatever is called `Andx_Core...` comes from **Andx Core**, the shared base of o
 | `Andx_CoreWindowCoversComponent` | Covers on windows and headlamps, keeps the headlamps off |
 | `Andx_KAT1CommandPostComponent` | Command post and workshop: tailgate, ladder, door, light; only on the command post antennas and spawn point |
 | `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
-| `Andx_KAT1GunComponent` | Moving parts, belt and reload of the MG3 with the gunner's hands |
+| `Andx_CoreMG3Component` | Moving parts, belt and reload of the MG3 with the gunner's hands |
 | `Andx_CorePartComponent` | Parts that disappear or burn out on a wreck |
 
 ## Movement on every machine
