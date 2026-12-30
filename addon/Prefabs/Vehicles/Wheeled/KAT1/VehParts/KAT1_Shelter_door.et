@@ -6,6 +6,11 @@ GenericEntity {
   }
   Hierarchy "{218A7DBECAD3CF8A}" {
   }
+  RigidBody "{C5D98D4232C14B24}" {
+   SimState Collision
+   ModelGeometry 1
+   Kinematic 1
+  }
   Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
   }
  }

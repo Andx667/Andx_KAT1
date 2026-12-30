@@ -115,6 +115,15 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      Radius 0.55
      Omnidirectional 1
     }
+    UserActionContext "{1AC100A01562AE18}" {
+     ContextName "cabindoor_int"
+     Position PointInfo "{3CA277BB554B8660}" {
+      PivotID "v_root"
+      Offset -0.15 2.75 -4.40
+     }
+     Radius 0.6
+     Omnidirectional 1
+    }
     UserActionContext "{6A78E20337822951}" {
      ContextName "post"
      Position PointInfo "{F8886D8E61D125D7}" {
@@ -187,13 +196,13 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
     }
     Andx_KAT1CommandPostAction "{48AF165FB43C8FEE}" {
      ParentContextList {
-      "post"
+      "post" "cabindoor_int"
      }
      Duration 3
     }
     Andx_KAT1CabinDoorAction "{4EE66AC14807F529}" {
      ParentContextList {
-      "cabindoor"
+      "cabindoor" "cabindoor_int"
      }
      Duration 0.5
     }
@@ -278,6 +287,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
     EntitySlotInfo CabinDoor {
      PivotID "v_root"
      Offset 0.500 1.580 -4.596
+     MergePhysics 1
      Prefab "{F222A996A86E360F}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Shelter_door.et"
     }
     EntitySlotInfo Antennas {

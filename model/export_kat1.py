@@ -214,7 +214,8 @@ plain = lambda n: re.sub(r'(_used)?(\.\d{3})?$', '', n)
 MAN = {}
 
 
-def save(col, folder=''):
+def save(col, folder='', lift=0):
+    """lift: height of the model's origin above the ground"""
     if GUN and col.name not in ('KAT1_Mount', 'KAT1_MG3', 'KAT1_Mount_Wreck'): MAN[col.name] = {}; return
     for o in list(col.all_objects):                                    # free the plain name for this file
         b = re.sub(r'\.\d{3}$', '', o.name)
@@ -232,7 +233,7 @@ def save(col, folder=''):
         elif o.name.startswith('BOXVOL_'): pass
         elif re.match(r'(UCX|UTM)_', o.name): m['colliders'][o.name] = {'usage': o['usage'], 'materials': [s.material.name for s in o.material_slots]}
         else: m['meshes'][o.name] = len(o.data.polygons); m['materials'] = sorted(set(m['materials']) | {s.material.name for s in o.material_slots})
-    low = [o.name for o in col.all_objects if o.name.startswith('UCX_') and o.get('usage') == 'Vehicle' and min((o.matrix_world @ v.co).z for v in o.data.vertices) < .8 and not re.search('Wreck|Load', col.name)]
+    low = [o.name for o in col.all_objects if o.name.startswith('UCX_') and o.get('usage') == 'Vehicle' and min((o.matrix_world @ v.co).z for v in o.data.vertices) + lift < .8 and not re.search('Wreck|Load', col.name)]
     if low: raise SystemExit(f'colliders too close to the ground: {low}')
     print('FBX', col.name, round(os.path.getsize(f) / 1e6, 2), 'MB', len(m['colliders']), 'colliders')
 
