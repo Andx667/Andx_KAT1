@@ -1,5 +1,5 @@
 """Close-up parts of the mine laying trailer, only for the nearest detail level (issue 16). Run by miv.py at its end, with a copy of the variables. Helpers from cab_closeup.py and chassis_closeup.py.
-As there: 'fine' takes the place of 'coarse', which stays in the farther levels. Every place and size is that of the coarse part, nothing new is added: the photos of the trailer are needed for that.
+As there: 'fine' takes the place of 'coarse', which stays in the farther levels. Every place and size is that of the coarse part. What the photos show beyond that is in miv_details.py, run at the end.
 Turned parts, thin bars and loops are made again with more sides from the calls miv.py has noted in CALLS, everything else is a copy with rounder edges. The stand-in mine and its cages stay as they are.
 Not from a photo: heads and washers of the bolts, how round the edges are (PLAN.md, Estimates)."""
 def borrow(file, *names_):      # not that of miv.py: it would put the functions into the variables there
@@ -42,3 +42,4 @@ for n, o in list(PARTS.items()):
     smooth(q, 35)
 bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); count = lambda o: sum(len(p.vertices) - 2 for p in o.evaluated_get(dg).to_mesh().polygons)
 NEW = [o for o in col.objects if 'fine' in o]; print('TRAILER new', sum(map(count, NEW)), 'in place of', sum(count(o) for o in PARTS.values() if 'coarse' in o), sorted(((count(o), o.name) for o in NEW), reverse=True)[:16])
+exec(compile(open(os.path.join(HERE, 'miv_details.py'), encoding='utf8').read(), 'miv_details.py', 'exec'), dict(globals()))
