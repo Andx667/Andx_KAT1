@@ -48,7 +48,7 @@ for tif in sorted((ROOT / A / "Data").rglob("*.tif")):
     meta(tif.with_suffix(".edds").relative_to(ROOT).as_posix(), "TIFFResourceClass", f'   SourceFile "{tif.name}"', {p: f' : "{{{g}}}Configs/System/ResourceTypes/{p}/{conf}.conf"' for p, g in table.items()})
 
 
-# ---------------------------------------------------------------- materials. Every part has its own place on a sheet, the second UV set (model/bake_surface.py): Truck = body, Gear = wheels, canvas, benches; Gun = MG3 and its ring
+# ---------------------------------------------------------------- materials. Every part has its own place on a sheet, the second UV set (model/bake_surface.py): Truck = frame and drive, Bed = bed and tank, Gear = wheels, canvas, benches; Gun = MG3 and its ring
 def tex(name):
     return ref(f"{A}/Data/{name}.edds")
 
@@ -74,7 +74,7 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Front", "Truck7", "Truck10", "Trailer", "Shelter", "Post", "Workshop", "Gear", "Gun"):
+for s in ("Truck", "Bed", "Front", "Truck7", "Bed7", "Truck10", "Bed10", "Trailer", "Shelter", "Post", "Workshop", "Gear", "Gun"):
     wet, dry = ((0.04, 0.04), (0.05, 0.05)) if s == "Gun" else ((0.05, 0.12), (0.2, 0.25))      # dirt and mud, the same on plain colours: the crew keeps its gun clean
     MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Shelter_Camo_BCR" if s == "Shelter" else "KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), *wet, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), *dry, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))

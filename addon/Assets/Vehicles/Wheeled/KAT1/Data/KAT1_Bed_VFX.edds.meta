@@ -1,0 +1,18 @@
+MetaFileClass {
+ Name "{7399E24F4B1D9465}Assets/Vehicles/Wheeled/KAT1/Data/KAT1_Bed_VFX.edds"
+ Configurations {
+  TIFFResourceClass PC {
+   SourceFile "KAT1_Bed_VFX.tif"
+  }
+  TIFFResourceClass XBOX_ONE : PC {
+  }
+  TIFFResourceClass XBOX_SERIES : PC {
+  }
+  TIFFResourceClass PS4 : PC {
+  }
+  TIFFResourceClass PS5 : PC {
+  }
+  TIFFResourceClass HEADLESS : PC {
+  }
+ }
+}

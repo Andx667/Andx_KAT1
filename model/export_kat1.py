@@ -50,7 +50,10 @@ SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red',
 if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas', 'Benches')}      # one sheet of its own; the inside of the cab stays on that of the 5 t
 if MIV: SHEET = {K + '_Body': 'Trailer', K + '_Mine': 'Trailer', K + '_Load': 'Trailer'}
 if BOX: SHEET = {K + '_Body': 'Shelter', K + '_Antennas': 'Shelter', K + '_Ladder': 'Shelter', K + '_Ladder_Rail': 'Shelter', K + '_Door': 'Shelter', K + '_Room': 'Workshop' if TYPE == 'workshop' else 'Post'}
-SHEET[K + '_Tank'] = SHEET[K + '_Body']; SHEET[K + '_Tank_Wreck'] = SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
+# the bed with its boards, and the tank on it: a second sheet per type, so that both get sharper. Canvas and benches of 7 t and 10 t lie on it too
+BEDS = None if OWN else 'Bed' + ('' if FIVE else TYPE[:-1]); BED_PART = re.compile(r'(Bed_|Board|Post_|Rail|Gate_|Step_[LR]_)')
+if BEDS and not FIVE: SHEET[K + '_Canvas'] = SHEET[K + '_Benches'] = BEDS
+SHEET[K + '_Tank'] = BEDS or SHEET[K + '_Body']; SHEET[K + '_Tank_Wreck'] = SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
 # outside of the cab on a sheet of its own: everything ahead of the rear wall but the drive. 7 t and 10 t use the sheet of the 5 t for each part that is the same there (front_parts.json, written by the export of the 5 t)
 SAME = os.path.join(HERE, 'export', 'front_parts.json'); sign = lambda o: [o.type, len(getattr(o.data, 'vertices', ())), *(round(x, 4) for f in (min, max) for x in (f((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for i in range(3)))]; OF5 = json.load(open(SAME)) if TYPE in ('7t', '10t') else {}
 FRONT = TYPE in ('5t', '7t', '10t') and re.compile(r'(?!In_|Door_In_|Steering_|Needle_|Frame|Cross|Engine|Gearbox|Transfer|Shaft|Axle|Diff|Track_Rod|Drum|Spring|Arm_|Damper|Wheel_House|Winch|Mark_|Tyre|Tread|Rim|Hub|Spare_[LR]?\d)')
@@ -116,6 +119,12 @@ def tag_front(o, me):
         if '@' not in m.name and not PICTURE.match(m.name) and m.name != 'Glass': n = m.name + '@Front'; me.materials[i] = bpy.data.materials.get(n) or bpy.data.materials.new(n)
 
 
+def tag_bed(o, me, name):
+    if not BEDS or name != K + '_Body' or not BED_PART.match(o.name): return      # not the wreck: it has a material of its own
+    for i, m in enumerate(me.materials):
+        if '@' not in m.name and not PICTURE.match(m.name) and m.name != 'Glass': n = m.name + '@' + BEDS; me.materials[i] = bpy.data.materials.get(n) or bpy.data.materials.new(n)
+
+
 def coll(n):
     c = bpy.data.collections.new(n); sc.collection.children.link(c); return c
 
@@ -148,7 +157,7 @@ def lod(name, objs, inv, arm, k, col):
         if GREEN.match(o.name):
             for i, m in enumerate(me.materials):
                 if m.name == 'Paint_Green': me.materials[i] = PLAIN      # survives the joining and thinning out
-        tag_cab(o, me); tag_front(o, me); n = O.new('tmp', me); col.objects.link(n)
+        tag_cab(o, me); tag_front(o, me); tag_bed(o, me, name); n = O.new('tmp', me); col.objects.link(n)
         if arm: n.vertex_groups.new(name=bone(o)).add(range(len(me.vertices)), 1, 'REPLACE')
         (marks if o.name.startswith('Mark_') else new).append(n)      # pictures join after the thinning, which would tear them
     bpy.ops.object.select_all(action='DESELECT')
@@ -163,10 +172,10 @@ def lod(name, objs, inv, arm, k, col):
     dial = [tuple(q.uv) for q in me.uv_layers['dial'].data] if 'dial' in me.uv_layers else None
     while me.uv_layers: me.uv_layers.remove(me.uv_layers[0])
     me.uv_layers.new(name='UVMap'); me.uv_layers.new(name='UV_Metres'); u, w = me.uv_layers['UVMap'].data, me.uv_layers['UV_Metres'].data
-    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] + ['Front'] * bool(FRONT) if name in (K + '_Body', K + '_Wreck') else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
+    sw = me.attributes.new('swatch', 'INT', 'FACE').data; used = [m.name.partition('@') for m in me.materials]; final = [k + s for s in ([SHEET[name], 'Cab'] + ['Front'] * bool(FRONT) + [BEDS] * bool(BEDS) if name in (K + '_Body', K + '_Wreck') else [SHEET[name]]) for k in ('Paint_', 'Parts_')] + ['Dials', 'Glass'] + sorted({m[0] for m in used if PICTURE.match(m[0])}); new = []
     for p in me.polygons:
         ax = max(range(3), key=lambda q: abs(p.normal[q])); i, j = ((1, 2), (0, 2), (0, 1))[ax]; m, _, s = used[p.material_index]; s = s or SHEET[name]; paint = m.startswith('Paint'); at = [me.vertices[k].co for k in p.vertices]
-        camo = m == 'Paint_Green' and s.startswith(('Truck', 'Front', 'Trailer', 'Shelter')) and name in (K + '_Body', K + '_Door'); q5 = on5t(p.center if camo else None); f = CP.skewed(p.center) if camo and MIV else CP.place(CP.view(q5(p.center), p.normal) if camo else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
+        camo = m == 'Paint_Green' and s.startswith(('Truck', 'Bed', 'Front', 'Trailer', 'Shelter')) and name in (K + '_Body', K + '_Door'); q5 = on5t(p.center if camo else None); f = CP.skewed(p.center) if camo and MIV else CP.place(CP.view(q5(p.center), p.normal) if camo else 'P', p.normal); sw[p.index].value = PAINT if paint else SWATCH.index(m) if m in SWATCH else 0
         new.append(final.index(m if m == 'Glass' or PICTURE.match(m) else ('Paint_' if paint else 'Parts_') + s))
         for l, c in zip(p.loop_indices, at): u[l].uv = w[l].uv = dial[l] if PICTURE.match(m) else f(q5(c)); w[l].uv = w[l].uv if PICTURE.match(m) else (c[i], c[j])
     me.materials.clear()

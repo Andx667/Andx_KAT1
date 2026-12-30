@@ -1,18 +1,18 @@
 """Gives every part its own place on a sheet (second UV set) and bakes edges, recesses and rounded normals. After the Fennek's script of the same name.
-Five sheets: Truck (outside of the body behind the cab, frame and drive), Front (outside of the cab), Cab (inside of the cab), Gear (wheel, canvas, benches) and Gun (MG3 and its ring). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
+Six sheets: Truck (frame, drive and what hangs on them), Bed (bed with its boards, tank), Front (outside of the cab), Cab (inside of the cab), Gear (wheel, canvas, benches) and Gun (MG3 and its ring). Painted parts keep the camouflage in the first UV set, plain-colour parts take their colour from the sheet.
 Run after export_kat1.py: blender -b export/kat1_export.blend -P bake_surface.py   -> export/surf_*.png, the .fbx files again, pixels per metre in manifest.json
-The same with export/kat1_export_7t.blend, after the 5 t: one sheet of its own (Truck7); the inside of the cab takes its places on the sheet Cab from the 5 t (export/cab_uv.npz). export/kat1_export_gun.blend: only the sheet Gun.
-export/kat1_export.blend with -- body: only the outside of the 5 t body (Truck, Front), enough as long as the inside of the cab is unchanged. Afterwards bake 7 t and 10 t: they take the places on the sheet Front from the 5 t (export/front_uv.npz)"""
+The same with export/kat1_export_7t.blend, after the 5 t: two sheets of its own (Truck7, Bed7); the inside of the cab takes its places on the sheet Cab from the 5 t (export/cab_uv.npz). export/kat1_export_gun.blend: only the sheet Gun.
+export/kat1_export.blend with -- body: only the outside of the 5 t body (Truck, Bed, Front), enough as long as the inside of the cab is unchanged. Afterwards bake 7 t and 10 t: they take the places on the sheet Front from the 5 t (export/front_uv.npz)"""
 import bpy, bmesh, json, math, os, re, sys, time
 import numpy as np
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+from mathutils.bvhtree import BVHTree; from mathutils.kdtree import KDTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
 TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; GUN = TAIL == '_gun'; MANIFEST = os.path.join(OUT, f'manifest{"" if GUN else TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz'); FRONTUV = os.path.join(OUT, 'front_uv.npz')
-SHEETS = ('Truck', 'Front', 'Cab', 'Gear', 'Gun') if FIVE else ('Gun',) if GUN else ('Trailer',) if TAIL == '_miv' else ('Shelter', 'Post') if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
+SHEETS = ('Truck', 'Bed', 'Front', 'Cab', 'Gear', 'Gun') if FIVE else ('Gun',) if GUN else ('Trailer',) if TAIL == '_miv' else ('Shelter', 'Post') if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1], 'Bed' + TAIL[1:-1]); LODS = {}
 ONLY = FIVE and 'body' in sys.argv      # only the outside of the 5 t body: inside of the cab, wheels and gun keep their models, places and sheets, so 7 t and 10 t need no new bake
-if ONLY: SHEETS = ('Truck', 'Front')
+if ONLY: SHEETS = ('Truck', 'Bed', 'Front')
 for o in O:
     m = re.match(r'(KAT1_(?:\d+t_|MiV_|Shelter_|Workshop_)?(?:Body|Wheel|Canvas|Benches|Mount|MG3|Hatch|Hook|Cable|Tank|Mine|Load|Antennas|Ladder|Ladder_Rail|Door|Room))_LOD(\d)$', o.name)
     if o.type == 'MESH' and m and (not ONLY or m[1] == 'KAT1_Body'): LODS.setdefault(m[1], {})[int(m[2])] = o
@@ -68,7 +68,48 @@ area3 = lambda v, lv: np.linalg.norm(np.cross(v[lv[:, 1]] - v[lv[:, 0]], v[lv[:,
 def area2(uv): a, b = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; return np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
 
 
-ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 1.5, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6, 'KAT1_Shelter_Room': 1.3, 'KAT1_Workshop_Room': 1.3}; LARGE = {20: .32, 21: .32, 6: .25}      # everybody looks at the wheels, and four of them share one place
+# ---- twins: parts that repeat (boards left and right, planks, axles, bolts, chains) take the place of the first of their kind, so everything on the sheet gets sharper
+def twins(n, s):
+    """per face: the face of the other part whose place it takes (-1: none), and how the part is turned"""
+    v, lv, no, sel = geometry(BASE[n].data, '_' + s); sw = swatches(BASE[n].data); ar = area3(v, lv); like = np.full(len(lv), -1); turn = np.ones((len(lv), 2)); mid = np.zeros((len(lv), 2, 3))
+    w = np.unique(np.round(v * 20000).astype('i8'), axis=0, return_inverse=True)[1].ravel()[lv]; lab = np.arange(w.max() + 1)
+    while True:                                                # parts: faces that hang together
+        new = lab.copy(); np.minimum.at(new, w.ravel(), np.repeat(lab[w].min(1), 3)); new = new[new]
+        if (new == lab).all(): break
+        lab = new
+    f = np.nonzero(sel)[0]; part = lab[w[f, 0]]; f = f[np.argsort(part, kind='stable')]; part = np.sort(part); kinds = {}
+    for q in np.split(f, np.nonzero(np.diff(part))[0] + 1):
+        X = v[lv[q]].reshape(-1, 3); a, b = X.min(0), X.max(0); kinds.setdefault((len(q), *np.round(b - a, 2), *np.unique(sw[q])), []).append((q, (a + b) / 2, ar[q].sum(), (ar * VIS[n])[q].sum()))
+    count = [0, 0]
+    for group in kinds.values():
+        first = []                                             # those with a place of their own; the one in full view comes first
+        for q, c, size, seen_ in sorted(group, key=lambda g: -g[3]):
+            for one in first:
+                r, c0, size0, tree, points, used = one; across = c[0] * c0[0] < 0 and not used or max(abs(c[0]), abs(c0[0])) < .06
+                if abs(size - size0) > .01 * size0 or abs(c[2] - c0[2]) > .15 or size > .4 and not across: continue      # dust depends on the height; large ones share only across the truck, where nobody sees both
+                for t in ((1, 1), (-1, -1), (-1, 1), (1, -1)):      # turned before mirrored
+                    k = np.array((*t, 1)); X = (v[np.unique(lv[q])] - c) * k + c0
+                    if any(points.find(Vector(p))[2] > .0006 for p in X): continue
+                    m = [next((r[j] for _, _, j, _ in sorted(tree.find_nearest_range(Vector(p), .002), key=lambda h: h[3]) if no[r[j]] @ g > .985 and sw[r[j]] == z), -1) for p, g, z in zip((v[lv[q]].mean(1) - c) * k + c0, no[q] * k, sw[q])]
+                    if min(m) < 0: continue
+                    like[q] = m; turn[q] = t; mid[q] = c, c0; one[5] += 1; count[t[0] * t[1] < 0] += 1; break
+                else: continue
+                break
+            else:
+                pts = np.unique(lv[q]); points = KDTree(len(pts)); [points.insert(Vector(v[i]), j) for j, i in enumerate(pts)]; points.balance()
+                at = np.searchsorted(pts, lv[q]); first.append([q, c, size, BVHTree.FromPolygons([tuple(x) for x in v[pts]], [tuple(int(k) for k in t) for t in at]), points, 0])
+    say(s, n, 'twins', count[0], 'mirrored', count[1], 'of', sum(map(len, kinds.values())), 'parts, %.0f of %.0f m2' % (ar[like >= 0].sum(), ar[sel].sum())); return like, turn, mid
+
+
+def planes(v, lv, uv, isl, cnt, f):
+    """every piece of the sheet as a projection: corner -> place"""
+    A = np.zeros((cnt, 4, 2)); order = f[np.argsort(isl[f])]; cut = np.searchsorted(isl[order], np.arange(cnt + 1))
+    for i in range(cnt):
+        q = order[cut[i]:cut[i + 1]]; X = v[lv[q]].reshape(-1, 3).astype('f8'); m = X.mean(0); Y = uv[q].reshape(-1, 2).astype('f8'); my = Y.mean(0); B = np.linalg.lstsq(X - m, Y - my, rcond=1e-5)[0]; A[i, :3] = B; A[i, 3] = my - m @ B
+    return A
+
+
+TWIN = {n: np.zeros(len(o.data.polygons), bool) for n, o in BASE.items()}; ISL, METRES = {}, {}; BOOST = {'KAT1_Wheel': 1.5, 'KAT1_Canvas': .8, 'KAT1_7t_Canvas': .8, 'KAT1_MG3': 1.5, 'KAT1_MiV_Mine': 1.6, 'KAT1_MiV_Load': .6, 'KAT1_Shelter_Room': 1.3, 'KAT1_Workshop_Room': 1.3}; LARGE = {20: .32, 21: .32, 6: .25}      # everybody looks at the wheels, and four of them share one place
 for s in SHEETS:
     G = [(n, o) for n, o in BASE.items() if geometry(o.data, '_' + s)[3].any()]; bpy.ops.object.select_all(action='DESELECT')
     for n, o in G:
@@ -78,12 +119,19 @@ for s in SHEETS:
     for n, o in G:                                             # rescale every piece around its corner
         v, lv, no, sel = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres'); isl, cnt = islands(lv, uv, sel); f = isl >= 0; ar = area3(v, lv)
         vis = np.bincount(isl[f], (ar * VIS[n])[f], cnt) / np.maximum(np.bincount(isl[f], ar[f], cnt), 1e-12); k = np.where(vis > .02, 1., .2) * BOOST.get(n, 1)
+        if s.startswith(('Truck', 'Bed')): k *= np.where(np.bincount(isl[f], (ar * no[:, 2])[f], cnt) < -.7 * np.bincount(isl[f], ar[f], cnt), .5, 1)      # undersides: only seen from below
         if n.endswith('_Room'): one = np.zeros(cnt, int); one[isl[f]] = swatches(o.data)[f]; k *= [LARGE.get(int(i), 1) for i in one]      # inside of the cabin: plain walls, floor and board leave their room on the sheet to everything else
         lo = np.full((cnt, 2), 1e9); np.minimum.at(lo, np.repeat(isl[f], 3), uv[f].reshape(-1, 2)); uv[f] = lo[isl[f]][:, None] + (uv[f] - lo[isl[f]][:, None]) * k[isl[f]][:, None, None]; setuv(o.data, 'UV_Metres', uv)
+    LIKE = {n: twins(n, s) for n, o in G if s.startswith(('Truck', 'Bed'))}
+    for n, t in LIKE.items(): TWIN[n] |= t[0] >= 0; BASE[n].data.polygons.foreach_set('hide', ~geometry(BASE[n].data, '_' + s)[3] | (t[0] >= 0))
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=True, rotate_method='AXIS_ALIGNED', shape_method='CONCAVE', scale=True, margin_method='FRACTION', margin=.0006); bpy.ops.object.mode_set(mode='OBJECT'); fill = 0
     for n, o in G:
-        v, lv, no, f = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres'); ISL[n, s] = islands(lv, uv, f); a, b = area3(v, lv), area2(uv); fill += b[f].sum(); w = f & VIS[n] & (a > np.median(a[f])); px = float(np.median(np.sqrt(b[w] / a[w])) * SIZE)
+        v, lv, no, f = geometry(o.data, '_' + s); uv = getuv(o.data, 'UV_Metres')
+        if n in LIKE:
+            like, turn, mid = LIKE[n]; q = np.nonzero(like >= 0)[0]; own = f & (like < 0); isl, cnt = islands(lv, uv, own); A = planes(v, lv, uv, isl, cnt, np.nonzero(own)[0]); X = (v[lv[q]] - mid[q, 0][:, None]) * np.append(turn[q], np.ones((len(q), 1)), 1)[:, None] + mid[q, 1][:, None]; B = A[isl[like[q]]]
+            uv[q] = np.einsum('nij,njk->nik', X, B[:, :3]) + B[:, 3][:, None]; setuv(o.data, 'UV_Metres', uv)
+        ISL[n, s] = islands(lv, uv, f); a, b = area3(v, lv), area2(uv); fill += b[f & ~TWIN[n]].sum(); w = f & VIS[n] & (a > np.median(a[f])); px = float(np.median(np.sqrt(b[w] / a[w])) * SIZE)
         say(s, n, 'pieces', ISL[n, s][1], 'pixels per metre %.0f' % px); METRES.setdefault(s, round(SIZE / px, 1)); o.data.polygons.foreach_set('hide', np.zeros(len(o.data.polygons), bool))
     say(s, 'sheet used %.0f %%' % (fill * 100))
 
@@ -110,9 +158,7 @@ if SHARED:      # the cab is the same inside and outside: take over the places f
         if miss > sh.sum() * most: raise SystemExit('the cab differs from that of the 5 t: run its export and bake first')
 for (n, s) in ISL:
     d = LODS[n]; v0, lv0, no0, sh0, uv0, s0, isl, cnt = ISL[n, s] if len(ISL[n, s]) == 8 else pattern(n, s); f = np.nonzero(sh0)[0]
-    A = np.zeros((cnt, 4, 2)); order = f[np.argsort(isl[f])]; cut = np.searchsorted(isl[order], np.arange(cnt + 1))
-    for i in range(cnt):
-        q = order[cut[i]:cut[i + 1]]; X = v0[lv0[q]].reshape(-1, 3).astype('f8'); m = X.mean(0); Y = uv0[q].reshape(-1, 2).astype('f8'); my = Y.mean(0); B = np.linalg.lstsq(X - m, Y - my, rcond=1e-5)[0]; A[i, :3] = B; A[i, 3] = my - m @ B
+    A = planes(v0, lv0, uv0, isl, cnt, f)
     tree = BVHTree.FromPolygons([tuple(x) for x in v0], [tuple(int(k) for k in lv0[i]) for i in f])
     for k, o in d.items():
         if not k: continue
@@ -136,6 +182,8 @@ for o in O: o.hide_render = True
 B = []
 for i, (n, o) in enumerate(BASE.items()):
     q = O.new('bake_' + n, o.data.copy()); sc.collection.objects.link(q); q.location = (60 * i, 0, LIFT.get(n, 0)); q.data.uv_layers.active = q.data.uv_layers['UV_Metres']; q.data.uv_layers['UV_Metres'].active_render = True; B.append(q)
+    if TWIN[n].any():                                          # twins only shade the others, their place is baked once
+        mi = np.empty(len(q.data.polygons), 'i4'); q.data.polygons.foreach_get('material_index', mi); mi[TWIN[n]] = len(q.data.materials); q.data.materials.append(bpy.data.materials.get('Parts_Twin') or bpy.data.materials.new('Parts_Twin')); q.data.polygons.foreach_set('material_index', mi)
     k = [i for i, m in enumerate(q.data.materials) if m.name.startswith(('Dials', 'Radio') + PICTURE[3:])]; b = bmesh.new(); b.from_mesh(q.data); bmesh.ops.delete(b, geom=[p for p in b.faces if p.material_index in k], context='FACES'); b.to_mesh(q.data); b.free()      # pictures would darken the paint behind them
     q.data.attributes.new('turns', 'FLOAT', 'FACE').data.foreach_set('value', np.full(len(q.data.polygons), float(n == 'KAT1_Wheel'), 'f4'))      # a wheel turns: no dust from below
 img = {(s, k): bpy.data.images.new(f'surf_{s}_{k}', SIZE, SIZE, alpha=False, float_buffer=False) for s in SHEETS for k in 'ABN'}

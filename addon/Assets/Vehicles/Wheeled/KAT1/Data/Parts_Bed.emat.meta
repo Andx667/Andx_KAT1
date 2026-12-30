@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{7897E3D4AC57D0C4}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Bed.emat"
+ Configurations {
+  EMATResourceClass PC {
+  }
+  EMATResourceClass XBOX_ONE : PC {
+  }
+  EMATResourceClass XBOX_SERIES : PC {
+  }
+  EMATResourceClass PS4 : PC {
+  }
+  EMATResourceClass PS5 : PC {
+  }
+  EMATResourceClass HEADLESS : PC {
+  }
+ }
+}
