@@ -34,13 +34,13 @@ class Andx_KAT1HookComponent : Andx_KAT1CarriedComponent
 	//! Vehicle the hook is attached to, null for terrain and buildings
 	IEntity GetTarget()
 	{
-		return FromId(m_TargetId);
+		return Andx_CoreVehicle.FromId(m_TargetId);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	protected Andx_KAT1WinchComponent GetWinch()
 	{
-		IEntity vehicle = FromId(m_VehicleId);
+		IEntity vehicle = Andx_CoreVehicle.FromId(m_VehicleId);
 		if (!vehicle)
 			return null;
 
@@ -97,7 +97,7 @@ class Andx_KAT1HookComponent : Andx_KAT1CarriedComponent
 		if (target)
 			target = target.GetRootParent();
 
-		if (target && ToId(target) == m_VehicleId)
+		if (target && Andx_CoreVehicle.ToId(target) == m_VehicleId)
 			return false;
 
 		// what can be pushed away does not hold the cable, only vehicles are followed
@@ -112,7 +112,7 @@ class Andx_KAT1HookComponent : Andx_KAT1CarriedComponent
 		m_TargetId = RplId.Invalid();
 		if (isVehicle)
 		{
-			m_TargetId = ToId(target);
+			m_TargetId = Andx_CoreVehicle.ToId(target);
 			m_vTargetOffset = target.CoordToLocal(position);
 		}
 

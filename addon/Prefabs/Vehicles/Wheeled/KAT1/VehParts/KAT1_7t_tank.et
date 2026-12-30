@@ -4,7 +4,7 @@ GenericEntity : "{6B0F3D4B5193FD07}Prefabs/Vehicles/Core/Vehicle_Fuel_Tank_Base.
   MeshObject "{4B42E716914465B9}" {
    Object "{BE6DCAF75980D51B}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Tank.xob"
   }
-  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  Andx_CorePartComponent "{5FE0CB8857CE3F7C}" {
    m_sWreckModel "{4D9A340BE00CA46F}Assets/Vehicles/Wheeled/KAT1/KAT1_7t_Tank_Wreck.xob"
   }
   SCR_DamageManagerComponent "{3EBB276D48AFFF41}" {

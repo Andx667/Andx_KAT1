@@ -40,7 +40,7 @@ class Andx_KAT1TrailerComponent : ScriptComponent
 	//! Trailer behind this truck, if it has one
 	static Andx_KAT1TrailerComponent FindBehind(notnull IEntity truck)
 	{
-		RplId id = Andx_KAT1CarriedComponent.ToId(truck);
+		RplId id = Andx_CoreVehicle.ToId(truck);
 		foreach (Andx_KAT1TrailerComponent trailer : s_aAll)
 		{
 			if (trailer && trailer.IsCoupled() && trailer.m_TruckId == id)
@@ -59,7 +59,7 @@ class Andx_KAT1TrailerComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	IEntity GetTruck()
 	{
-		return Andx_KAT1CarriedComponent.FromId(m_TruckId);
+		return Andx_CoreVehicle.FromId(m_TruckId);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ class Andx_KAT1TrailerComponent : ScriptComponent
 	//! Server
 	void Couple(notnull IEntity truck)
 	{
-		m_TruckId = Andx_KAT1CarriedComponent.ToId(truck);
+		m_TruckId = Andx_CoreVehicle.ToId(truck);
 		m_fTimer = 0;
 		OnCoupledChanged();
 		Replication.BumpMe();
@@ -270,7 +270,7 @@ class Andx_KAT1TrailerComponent : ScriptComponent
 			return;
 
 		IEntity truck = GetTruck();
-		if (!truck || Andx_KAT1PartComponent.IsWreck(truck) || Andx_KAT1PartComponent.IsWreck(owner))
+		if (!truck || Andx_CoreVehicle.IsWreck(truck) || Andx_CoreVehicle.IsWreck(owner))
 		{
 			Uncouple();
 			SetLights(null);
@@ -397,7 +397,7 @@ class Andx_KAT1CoupleAction : ScriptedUserAction
 	override bool CanBeShownScript(IEntity user)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(user);
-		return m_Trailer && character && !character.IsInVehicle() && !Andx_KAT1PartComponent.IsWreck(GetOwner());
+		return m_Trailer && character && !character.IsInVehicle() && !Andx_CoreVehicle.IsWreck(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------

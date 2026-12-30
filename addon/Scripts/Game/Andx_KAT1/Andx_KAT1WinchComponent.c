@@ -41,7 +41,7 @@ class Andx_KAT1WinchComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	Andx_KAT1HookComponent GetHook()
 	{
-		IEntity hook = Andx_KAT1CarriedComponent.FromId(m_HookId);
+		IEntity hook = Andx_CoreVehicle.FromId(m_HookId);
 		if (!hook)
 			return null;
 
@@ -101,7 +101,7 @@ class Andx_KAT1WinchComponent : ScriptComponent
 		Andx_KAT1HookComponent component = Andx_KAT1HookComponent.Cast(hook.FindComponent(Andx_KAT1HookComponent));
 		component.Setup(rpl.Id(), GetCableStart(), 0);
 		component.PickUp(user);
-		m_HookId = Andx_KAT1CarriedComponent.ToId(hook);
+		m_HookId = Andx_CoreVehicle.ToId(hook);
 		Replication.BumpMe();
 	}
 
@@ -157,7 +157,7 @@ class Andx_KAT1WinchComponent : ScriptComponent
 		}
 
 		Andx_KAT1HookComponent hook = GetHook();
-		if (!hook || !hook.IsAttached() || Andx_KAT1PartComponent.IsWreck(owner))
+		if (!hook || !hook.IsAttached() || Andx_CoreVehicle.IsWreck(owner))
 		{
 			if (Replication.IsServer())
 				SetPulling(false);
@@ -307,7 +307,7 @@ class Andx_KAT1WinchHookAction : ScriptedUserAction
 		if (!m_Winch || !character || character.IsInVehicle())
 			return false;
 
-		return (!m_Winch.GetHook() || m_Winch.IsRear() == m_bRear) && !Andx_KAT1PartComponent.IsWreck(GetOwner());
+		return (!m_Winch.GetHook() || m_Winch.IsRear() == m_bRear) && !Andx_CoreVehicle.IsWreck(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -348,7 +348,7 @@ class Andx_KAT1WinchPullAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
-		return m_Winch && m_Winch.GetHook() && m_Winch.GetHook().IsAttached() && !Andx_KAT1PartComponent.IsWreck(GetOwner());
+		return m_Winch && m_Winch.GetHook() && m_Winch.GetHook().IsAttached() && !Andx_CoreVehicle.IsWreck(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------

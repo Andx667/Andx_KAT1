@@ -131,10 +131,10 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 		if (!ladderSlot || !doorSlot || !ladderSlot.GetAttachedEntity() || !doorSlot.GetAttachedEntity() || (antennas && !antennas.GetAttachedEntity()))
 			return false;
 
-		// stowed inside while packed up. The wreck has none: Andx_KAT1PartComponent hides them
+		// stowed inside while packed up. The wreck has none: Andx_CorePartComponent hides them
 		if (antennas)
 		{
-			if (m_fLadder >= 1 && !Andx_KAT1PartComponent.IsWreck(GetOwner()))
+			if (m_fLadder >= 1 && !Andx_CoreVehicle.IsWreck(GetOwner()))
 				antennas.GetAttachedEntity().SetFlags(EntityFlags.VISIBLE | EntityFlags.TRACEABLE, true);
 			else
 				antennas.GetAttachedEntity().ClearFlags(EntityFlags.VISIBLE | EntityFlags.TRACEABLE, true);
@@ -205,7 +205,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 			return;
 
 		m_bPlaced = true;
-		SetLamps(m_fLadder > 0 && !Andx_KAT1PartComponent.IsWreck(owner));
+		SetLamps(m_fLadder > 0 && !Andx_CoreVehicle.IsWreck(owner));
 		if (Replication.IsServer())
 			SetTailgate(m_bSetUp || m_fLadder > TAILGATE_SHARE);
 		if (m_fLadder == ladder && m_fDoor == door)
@@ -290,7 +290,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 		if (!owner)
 			return;
 
-		bool wreck = Andx_KAT1PartComponent.IsWreck(owner);
+		bool wreck = Andx_CoreVehicle.IsWreck(owner);
 		if (wreck && !m_aLights.IsEmpty())
 			SetLamps(false);
 
@@ -396,7 +396,7 @@ class Andx_KAT1CommandPostAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
-		return m_Post && ChimeraCharacter.Cast(user) && !Andx_KAT1PartComponent.IsWreck(GetOwner());
+		return m_Post && ChimeraCharacter.Cast(user) && !Andx_CoreVehicle.IsWreck(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -454,7 +454,7 @@ class Andx_KAT1CommandPostEditorAttribute : SCR_BaseEditorAttribute
 	protected Andx_KAT1CommandPostComponent Get(Managed item)
 	{
 		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.Cast(item);
-		if (!editable || !editable.GetOwner() || Andx_KAT1PartComponent.IsWreck(editable.GetOwner()))
+		if (!editable || !editable.GetOwner() || Andx_CoreVehicle.IsWreck(editable.GetOwner()))
 			return null;
 
 		return Andx_KAT1CommandPostComponent.Cast(editable.GetOwner().FindComponent(Andx_KAT1CommandPostComponent));

@@ -33,35 +33,9 @@ class Andx_KAT1CarriedComponent : ScriptComponent
 	}
 
 	//------------------------------------------------------------------------------------------------
-	static IEntity FromId(RplId id)
-	{
-		if (!id.IsValid())
-			return null;
-
-		RplComponent rpl = RplComponent.Cast(Replication.FindItem(id));
-		if (!rpl)
-			return null;
-
-		return rpl.GetEntity();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	static RplId ToId(IEntity entity)
-	{
-		if (!entity)
-			return RplId.Invalid();
-
-		RplComponent rpl = RplComponent.Cast(entity.FindComponent(RplComponent));
-		if (!rpl)
-			return RplId.Invalid();
-
-		return rpl.Id();
-	}
-
-	//------------------------------------------------------------------------------------------------
 	IEntity GetCarrier()
 	{
-		return FromId(m_CarrierId);
+		return Andx_CoreVehicle.FromId(m_CarrierId);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -90,7 +64,7 @@ class Andx_KAT1CarriedComponent : ScriptComponent
 		if (!CanPickUp(user))
 			return;
 
-		m_CarrierId = ToId(user);
+		m_CarrierId = Andx_CoreVehicle.ToId(user);
 		Replication.BumpMe();
 	}
 

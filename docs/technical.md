@@ -19,7 +19,7 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 | `Andx_CoreDoorComponent` | Cab doors |
 | `Andx_KAT1HatchComponent` | Roof hatch |
 | `Andx_KAT1WarningLampsComponent` | Warning lamps on the dashboard |
-| `Andx_KAT1MirrorsComponent` | Live pictures in the mirrors |
+| `Andx_CoreMirrorsComponent` | Live pictures in the mirrors |
 | `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
 | `Andx_KAT1WinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
 | `Andx_KAT1HookComponent` | Hook that is carried and attached, draws the cable |
@@ -32,7 +32,7 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 | `Andx_KAT1CommandPostComponent` | Command post and workshop: tailgate, ladder, door, light; only on the command post antennas and spawn point |
 | `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
 | `Andx_KAT1GunComponent` | Moving parts, belt and reload of the MG3 with the gunner's hands |
-| `Andx_KAT1PartComponent` | Parts that disappear or burn out on a wreck |
+| `Andx_CorePartComponent` | Parts that disappear or burn out on a wreck |
 
 ## Movement on every machine
 

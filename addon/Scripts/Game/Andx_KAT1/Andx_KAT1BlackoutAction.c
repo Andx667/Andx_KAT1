@@ -13,7 +13,7 @@ class Andx_KAT1BlackoutAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
-		return m_Lights && Andx_KAT1Driver.IsDriver(user, GetOwner());
+		return m_Lights && Andx_CoreVehicle.IsDriver(user, GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------

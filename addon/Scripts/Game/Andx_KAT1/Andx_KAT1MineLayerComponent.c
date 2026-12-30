@@ -194,7 +194,7 @@ class Andx_KAT1MineLayerComponent : ScriptComponent
 		{
 			m_fTimer = INTERVAL;
 			Count();
-			if (m_bLaying && (!IsTowed() || !GetOperator() || m_iMines == 0 || Andx_KAT1PartComponent.IsWreck(owner)))
+			if (m_bLaying && (!IsTowed() || !GetOperator() || m_iMines == 0 || Andx_CoreVehicle.IsWreck(owner)))
 				SetLaying(false);
 		}
 
@@ -333,7 +333,7 @@ class Andx_KAT1MineLayerAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
-		return m_Layer && m_Layer.GetOperator() == user && !Andx_KAT1PartComponent.IsWreck(GetOwner());
+		return m_Layer && m_Layer.GetOperator() == user && !Andx_CoreVehicle.IsWreck(GetOwner());
 	}
 }
 

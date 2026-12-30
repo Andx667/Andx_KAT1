@@ -1326,7 +1326,7 @@ class Andx_KAT1Tool : NetApiHandler
 	{
 		if (!s_Vehicle)
 			return "no vehicle";
-		Andx_KAT1MirrorsComponent mirrors = Andx_KAT1MirrorsComponent.Cast(s_Vehicle.FindComponent(Andx_KAT1MirrorsComponent));
+		Andx_CoreMirrorsComponent mirrors = Andx_CoreMirrorsComponent.Cast(s_Vehicle.FindComponent(Andx_CoreMirrorsComponent));
 		if (!mirrors)
 			return "no mirrors";
 		vector camera[4];

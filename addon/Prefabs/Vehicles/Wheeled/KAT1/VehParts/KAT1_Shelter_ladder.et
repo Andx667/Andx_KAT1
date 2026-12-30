@@ -6,7 +6,7 @@ GenericEntity {
   }
   Hierarchy "{CBF3182BF2DC4BAF}" {
   }
-  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  Andx_CorePartComponent "{5FE0CB8857CE3F7C}" {
   }
  }
  {
@@ -18,7 +18,7 @@ GenericEntity {
     }
     Hierarchy "{D6EBF72FA5CE5EBB}" {
     }
-    Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+    Andx_CorePartComponent "{5FE0CB8857CE3F7C}" {
     }
    }
    coords 0.272 0.000 -0.200

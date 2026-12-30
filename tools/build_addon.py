@@ -85,7 +85,7 @@ MATERIAL["Dials"] = emat("Dials", **CABIN, BCRMap=tex("KAT1_Dials_BCR"))
 MATERIAL["Dials_Glow"] = emat("Dials_Glow", **CABIN, BCRMap=tex("KAT1_Dials_BCR"), EmissiveMap=tex("KAT1_Dials_EM"), Emissive="1 1 1 0", EmissiveLV=0.5, EmissiveAbsoluteLV=0)
 MATERIAL["Radio"] = emat("Radio", BCRMap=tex("KAT1_Radio_BCR"), EmissiveMap=tex("KAT1_Radio_EM"), Emissive="1 1 1 0", EmissiveLV=2, EmissiveAbsoluteLV=0)      # fronts of the sets in the cabin: displays, screen and lamps glow
 MATERIAL["Screen_LOST"] = emat("Screen_Off", Color="0.004 0.004 0.004 1", RoughnessScale=0.2, MetalnessScale=0)      # the prefab puts the live picture of the Bundeswehr Mod on it
-MATERIAL["Mirror"] = emat("Mirror", "MatCommon", Color="0.9 0.9 0.9 1", CastShadow=0, ReceiveShadow=0, NoDecals=1, CrossFade=0, AlbedoMap='"$rendertarget"', DisablePrexposure=0, DisableEmptyRTRender=1)      # live picture, see Andx_KAT1MirrorsComponent
+MATERIAL["Mirror"] = emat("Mirror", "MatCommon", Color="0.9 0.9 0.9 1", CastShadow=0, ReceiveShadow=0, NoDecals=1, CrossFade=0, AlbedoMap='"$rendertarget"', DisablePrexposure=0, DisableEmptyRTRender=1)      # live picture, see Andx_CoreMirrorsComponent
 MIRROR_VIEW = emat("Mirror_View", "HDREffect", TargetBrightness=0.18, SpeedDarkToBright=20, SpeedBrightToDark=20, ToneMapping="Linear", HDR=0, BloomIntensity=0, Vignette=0)      # leaves the picture unexposed: the eye behind the wheel exposes it together with everything else
 MATERIAL["Wreck_Burnt"] = emat("Wreck_Burnt", BCRMap=tex("KAT1_Wreck_BCR"), NMOMap=tex("KAT1_Paint_NMO"))
 MATERIAL["Glass"] = emat("Glass", "MatPBRBasicGlass", Color="0.13 0.17 0.165 1", ZWrite=0, Sort="translucent", CastShadow=0, Cull="none", AlphaMul=0.3, BlendMode="AlphaBlend", RoughnessScale=0.12, DielectricReflectance=0.05, FresnelPower=1.7, FresnelBias=0.1)
@@ -187,7 +187,7 @@ WHEEL = prefab("KAT1_wheel", "VehParts", f'''GenericEntity : "{{8DB4EEC64B2C8A08
 }}''')
 def part(burnt=""):
     """gone on the wreck, or replaced by a burnt model"""
-    return f"  Andx_KAT1PartComponent {I('part')} {{\n" + (f"   m_sWreckModel {ref(burnt)}\n" if burnt else "") + "  }\n"
+    return f"  Andx_CorePartComponent {I('part')} {{\n" + (f"   m_sWreckModel {ref(burnt)}\n" if burnt else "") + "  }\n"
 
 
 FLAP7, FLAP, CANVAS7, CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
@@ -218,7 +218,7 @@ def mirror(n):
   }}
  }}
 }}''')
-    return f'''Andx_KAT1Mirror {I("mirror" + n)} {{
+    return f'''Andx_CoreMirror {I("mirror" + n)} {{
  m_sPane {ref(pane)}
  m_vPosition {xyz(m["centre"])}
  m_vFace {xyz(m["face"])}
@@ -948,7 +948,7 @@ def base():
   Andx_KAT1WarningLampsComponent {I("warninglamps")} {{
    m_iBrightness {WARNING}
   }}
-  Andx_KAT1MirrorsComponent {I("mirrors")} {{
+  Andx_CoreMirrorsComponent {I("mirrors")} {{
    m_sExposure {ref(MIRROR_VIEW)}
    m_aMirrors {{
 {indent(MIRROR_SLOTS, 4)}

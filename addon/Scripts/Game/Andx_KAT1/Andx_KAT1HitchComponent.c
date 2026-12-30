@@ -35,7 +35,7 @@ class Andx_KAT1HitchComponent : ScriptComponent
 
 			vector position = hitch.GetWorldPosition();
 			float distance = vector.Distance(eye, position);
-			if (distance > reach || Andx_KAT1PartComponent.IsWreck(hitch.GetOwner()) || Andx_KAT1TrailerComponent.FindBehind(hitch.GetOwner()))
+			if (distance > reach || Andx_CoreVehicle.IsWreck(hitch.GetOwner()) || Andx_KAT1TrailerComponent.FindBehind(hitch.GetOwner()))
 				continue;
 
 			// the trailer has to stand behind the truck, not beside or under it

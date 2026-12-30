@@ -14,7 +14,7 @@ GenericEntity : "{059484D1484C4F3F}Prefabs/Vehicles/Core/Vehicle_Command_Base.et
     }
    }
   }
-  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  Andx_CorePartComponent "{5FE0CB8857CE3F7C}" {
    m_sWreckModel "{F3BF61944C559920}Assets/Vehicles/Wheeled/KAT1/KAT1_Shelter_Wreck.xob"
   }
  }
