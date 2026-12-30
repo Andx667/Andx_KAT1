@@ -74,7 +74,7 @@ def surface(sheet, seed, base, dirt, mud, rough, over, tint, **more):
     return out
 
 
-for s in ("Truck", "Front", "Truck7", "Truck10", "Trailer", "Shelter", "Workshop", "Gear", "Gun"):
+for s in ("Truck", "Front", "Truck7", "Truck10", "Trailer", "Shelter", "Post", "Workshop", "Gear", "Gun"):
     wet, dry = ((0.04, 0.04), (0.05, 0.05)) if s == "Gun" else ((0.05, 0.12), (0.2, 0.25))      # dirt and mud, the same on plain colours: the crew keeps its gun clean
     MATERIAL["Paint_" + s] = emat("Paint_" + s, "MatPBRMulti", **surface(s, "paint", ("KAT1_Shelter_Camo_BCR" if s == "Shelter" else "KAT1_Paint_Flecktarn_BCR", "KAT1_Paint_NMO"), *wet, 1.3, (2, "steel", "0.16 0.155 0.145", 4, 1.2, 0.4, 0.5), True))
     MATERIAL["Parts_" + s] = emat("Parts_" + s, "MatPBRMulti", **surface(s, "parts", (f"KAT1_{s}_BCR", f"KAT1_{s}_Metal_NMO"), *dry, 1.1, (4, "rubber", "0.045 0.045 0.045", 2 * MAN["sheets"][s], 1.2, 0, 0.25), False))

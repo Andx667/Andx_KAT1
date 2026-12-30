@@ -49,7 +49,7 @@ SHEET = {'KAT1_Body': 'Truck', 'KAT1_Wheel': 'Gear', 'KAT1_Canvas': 'Gear', 'KAT
 SWATCH = ('Rubber', 'Dark_Steel', 'Canvas', 'Lamp', 'Light_Orange', 'Light_Red', 'Plate_White', 'Wood', 'Seat', 'Pad', 'Panel', 'Poly', 'Chrome', 'Kit', 'Signal_Red', 'Mat', 'Gun_Black', 'Gun_Steel', 'Gun_Brass', 'Gun_Copper', 'Mint', 'Floor', 'Blue', 'Lit_Green', 'Seat_Brown'); PAINT = 40
 if not FIVE: SHEET = {f'{K}_{n}': 'Truck' + TYPE[:-1] for n in ('Body', 'Canvas', 'Benches')}      # one sheet of its own; the inside of the cab stays on that of the 5 t
 if MIV: SHEET = {K + '_Body': 'Trailer', K + '_Mine': 'Trailer', K + '_Load': 'Trailer'}
-if BOX: SHEET = {K + '_Body': 'Shelter', K + '_Antennas': 'Shelter', K + '_Ladder': 'Shelter', K + '_Ladder_Rail': 'Shelter', K + '_Door': 'Shelter', K + '_Room': 'Workshop' if TYPE == 'workshop' else 'Shelter'}
+if BOX: SHEET = {K + '_Body': 'Shelter', K + '_Antennas': 'Shelter', K + '_Ladder': 'Shelter', K + '_Ladder_Rail': 'Shelter', K + '_Door': 'Shelter', K + '_Room': 'Workshop' if TYPE == 'workshop' else 'Post'}
 SHEET[K + '_Tank'] = SHEET[K + '_Body']; SHEET[K + '_Tank_Wreck'] = SHEET[K + '_Wreck'] = 'Truck'      # wrecks get a material of their own
 # outside of the cab on a sheet of its own: everything ahead of the rear wall but the drive. 7 t and 10 t use the sheet of the 5 t for each part that is the same there (front_parts.json, written by the export of the 5 t)
 SAME = os.path.join(HERE, 'export', 'front_parts.json'); sign = lambda o: [o.type, len(getattr(o.data, 'vertices', ())), *(round(x, 4) for f in (min, max) for x in (f((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for i in range(3)))]; OF5 = json.load(open(SAME)) if TYPE in ('7t', '10t') else {}
@@ -65,7 +65,7 @@ PICTURE = re.compile(r'(Dials|Radio|Placards|Text_Tank\d|Load_Class_\d+|Number_P
 
 def asset(o):
     if re.match(r'(Tyre|Tread|Rim|Hub)(_\w+)?_[LR]\d$', o.name): return 'Wheel' if o.name.endswith('R1') and not OWN else None
-    if BOX: return 'Antennas' if o.name.startswith('Antenna_') else 'Ladder_Rail' if o.name == 'Rail_Ladder' else 'Ladder' if o.name.startswith('Ladder_') else 'Door' if o.name.startswith('Door_') else 'Room' if o.name.startswith(('Room_', 'Mark_Room_')) else 'Body'
+    if BOX: return 'Antennas' if o.name.startswith('Antenna_') else 'Ladder_Rail' if o.name.startswith('Rail_Ladder') else 'Ladder' if o.name.startswith('Ladder_') else 'Door' if o.name.startswith('Door_') else 'Room' if o.name.startswith(('Room_', 'Mark_Room_')) else 'Body'
     if MIV: return {'Mine': 'Mine', 'Load': 'Load'}.get(o.name.split('_')[0], 'Body')
     if o.name.startswith(('MG3_', 'Mount_Jaw_')): return 'MG3'
     if o.name.startswith(('Mount_', 'Hatch_')): return o.name.split('_')[0]
@@ -73,7 +73,8 @@ def asset(o):
     return o.name.split('_')[0] if o.name.startswith(('Hook_', 'Cable_')) else 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
-if [o.name for o in FINE if asset(o) not in ('Body', 'Wheel', None)]: raise SystemExit('close-up parts that belong neither to the body nor to the wheel: %s' % [o.name for o in FINE if asset(o) not in ('Body', 'Wheel', None)])
+CLOSE = ('Body', 'Door', 'Ladder', 'Ladder_Rail', None) if BOX else ('Body', 'Wheel', None)      # models that get one more level in front
+if [o.name for o in FINE if asset(o) not in CLOSE]: raise SystemExit('close-up parts of a model without a level for them: %s' % [(o.name, asset(o)) for o in FINE if asset(o) not in CLOSE])
 
 
 def bone(o):

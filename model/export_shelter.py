@@ -6,6 +6,9 @@ TH, FF = .05, ((-W, W), (A_, B_)); SOLID = {'Floor': (*FF, (FL + .02, FL + .06))
          'Units': ((-.80, .80), (B_, .745), (FL + .02, 3.04)), 'Top': ((-.55, .55), (B_, B_ + .50), (3.04, 3.54))}
 y0, y1, f0 = A_ + TH, B_ - TH, FL + .06      # racks and desks collide with the cabin, not with the room: colliders of two attached units push each other away and the truck jumps
 FURNITURE = {'Rack_L': ((-W + TH, -.60), (y0 + .16, y0 + 1.46), (f0, f0 + 1.80)), 'Rack_R': ((.60, W - TH), (y0 + .16, y0 + 2.08), (f0, f0 + 1.80)), 'Desk_Front': ((-W + TH, .44), (y1 - .58, y1), (f0 + .70, f0 + .74)), 'Desk_Right': ((.49, W - TH), (y0 + 2.14, y1), (f0 + .70, f0 + .74))}
+levels = lambda n: LEVELS + any(asset(o) == n for o in FINE)      # one more in front with the close-up parts of cabin_closeup.py
+
+
 def room():
     """a unit of its own, with the seats"""
     global C
@@ -22,7 +25,7 @@ def room():
 if TYPE == 'workshop':      # the repair truck: only the inside is its own, cabin, door, ladder and wreck are those of the command post
     room(); MAN['lift'] = {}; json.dump(MAN, open(os.path.join(HERE, 'export', f'manifest{TAIL}.json'), 'w'), indent=1); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', f'kat1_export{TAIL}.blend')); print('EXPORT DONE'); sys.exit()
 C = coll(K + '_Body')
-for k in range(LEVELS): lod(K + '_Body', by['Body'], Matrix(), None, k, C)
+for k in range(levels('Body')): lod(K + '_Body', by['Body'], Matrix(), None, k, C)
 for n, r in SOLID.items(): cube('UCX_' + n, *r, C, None, None, 'Vehicle'); cube('UCX_FG_' + n, *r, C, None, None, 'FireGeo')
 for n, r in FURNITURE.items(): cube('UCX_' + n, *r, C, None, None, 'Vehicle')
 for n in ('door', 'com'): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = T(P[n]); C.objects.link(e)
@@ -31,7 +34,7 @@ for k in range(LEVELS): lod(K + '_Antennas', by['Antennas'], Matrix(), None, k, 
 save(C); MAN['lift'] = {}
 for n, p in (('Ladder', 'ladder'), ('Ladder_Rail', 'rail'), ('Door', 'hinge')):      # each around its hinge. No colliders on the ladder: one that reaches the ground would lift the truck
     C = coll(f'{K}_{n}')
-    for k in range(LEVELS): lod(f'{K}_{n}', by[n], T(-P[p]), None, k, C)
+    for k in range(levels(n)): lod(f'{K}_{n}', by[n], T(-P[p]), None, k, C)
     if n == 'Door': cube('UCX_FG_Door', (-1.025, -.095), (.0, .05), (.06, 1.965), C, None, None, 'FireGeo'); cube('UCX_Door', (-1.0, -.12), (.0, .05), (.085, 1.94), C, None, None, 'Vehicle')      # stops bullets, and people: 2.5 cm clear of floor and frame, a door that touches the truck throws it about
     save(C, lift=P[p].z)
 # burnt: shell, castings, units, door; as lopsided as the wreck of the 7 t (DN of export_kat1.py)
