@@ -96,7 +96,7 @@ class Andx_KAT1CanvasComponent : ScriptComponent
 		{
 			foreach (string board : BOARDS)
 			{
-				Andx_KAT1SignalsComponent.Set(GetOwner(), board, 0);
+				Andx_CoreSignalsComponent.Set(GetOwner(), board, 0);
 			}
 		}
 

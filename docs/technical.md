@@ -16,7 +16,7 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 
 | Component | Task |
 | --- | --- |
-| `Andx_KAT1DoorComponent` | Cab doors |
+| `Andx_CoreDoorComponent` | Cab doors |
 | `Andx_KAT1HatchComponent` | Roof hatch |
 | `Andx_KAT1WarningLampsComponent` | Warning lamps on the dashboard |
 | `Andx_KAT1MirrorsComponent` | Live pictures in the mirrors |

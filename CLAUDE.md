@@ -118,7 +118,7 @@ Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek
 - Clients never get `EOnFrame` or `EOnFixedFrame` for vehicles they do not simulate, `EntityFlags.ACTIVE` does not help. Move visible things with `CallLater(Tick, 0, true, owner)` and remove it in `OnDelete`.
 - The server keeps simulating a vehicle that a client drives and corrects the client. Joints, forces and brakes must work on both: `IsOwner() || Replication.IsServer()`.
 - The game brakes a car that stands still, also with a driver. `GetPersistentHandBrake` is what the driver has set.
-- Do not use replicated signals (`AddOrFindMPSignal`). They take their value from the owner of the vehicle: while a player sits at the wheel (turret: at the gun), the server's changes are lost, without an error message. A signal registered only at its first use also loses the first change. Keep values in `Andx_KAT1SignalsComponent.Set(vehicle, signal, value, pace)`, server only.
+- Do not use replicated signals (`AddOrFindMPSignal`). They take their value from the owner of the vehicle: while a player sits at the wheel (turret: at the gun), the server's changes are lost, without an error message. A signal registered only at its first use also loses the first change. Keep values in `Andx_CoreSignalsComponent.Set(vehicle, signal, value, pace)`, server only.
 - `animation(..., secs)`: for a part whose signal changes in every frame use 0. The smoother starts again with every change, the part stands still and jumps at the end. Measure the bone, not the signal: both looked right at the end.
 - A new spawn is refused with `NOT_ALLOWED_TIMER` until the respawn timer has run out.
 

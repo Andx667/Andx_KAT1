@@ -1004,9 +1004,9 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
    }
   }
-  Andx_KAT1SignalsComponent "{FE1F9A2D85577196}" {
+  Andx_CoreSignalsComponent "{FE1F9A2D85577196}" {
   }
-  Andx_KAT1DoorComponent "{8F02A6702DCA11CC}" {
+  Andx_CoreDoorComponent "{8F02A6702DCA11CC}" {
    m_aSignals {
     "KAT1_Door_L" "KAT1_Door_R"
    }

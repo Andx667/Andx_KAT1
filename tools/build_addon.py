@@ -954,9 +954,9 @@ def base():
 {indent(MIRROR_SLOTS, 4)}
    }}
   }}
-  Andx_KAT1SignalsComponent {I("signalvalues")} {{
+  Andx_CoreSignalsComponent {I("signalvalues")} {{
   }}
-  Andx_KAT1DoorComponent {I("doors")} {{
+  Andx_CoreDoorComponent {I("doors")} {{
    m_aSignals {{
     "KAT1_Door_L" "KAT1_Door_R"
    }}

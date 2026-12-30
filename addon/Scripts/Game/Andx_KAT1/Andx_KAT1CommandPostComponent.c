@@ -280,7 +280,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	{
 		SignalsManagerComponent signals;
 		if (FindTailgate(signals) && signals.GetSignalValue(m_iTailgate) != open)
-			Andx_KAT1SignalsComponent.Set(GetOwner(), TAILGATE, open);
+			Andx_CoreSignalsComponent.Set(GetOwner(), TAILGATE, open);
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -306,7 +306,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 			if (drives || closed)
 			{
 				if (closed)
-					Andx_KAT1SignalsComponent.Set(owner, TAILGATE, 1); // it closes last
+					Andx_CoreSignalsComponent.Set(owner, TAILGATE, 1); // it closes last
 				Set(false, false);
 			}
 		}
