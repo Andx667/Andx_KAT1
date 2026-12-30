@@ -399,14 +399,14 @@ HOOK = prefab("KAT1_hook", "VehParts", f'''GenericEntity {{
     }}
    }}
    additionalActions {{
-    Andx_KAT1HookAction {I("hookaction")} {{
+    Andx_CoreHookAction {I("hookaction")} {{
      ParentContextList {{
       "hook"
      }}
     }}
    }}
   }}
-  Andx_KAT1HookComponent {I("hookscript")} {{
+  Andx_CoreHookComponent {I("hookscript")} {{
    m_sCablePrefab {ref(CABLE)}
   }}
  }}
@@ -497,12 +497,12 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  }}
  Duration 2
  m_eFlag {f}
-}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
+}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_CoreWinchHookAction {I("actwinch" + e)} {{
  ParentContextList {{
   "winch_{e}"
  }}
  m_bRear {int(e == "rear")}
-}}''' for e in ("front", "rear")), f'''Andx_KAT1WinchPullAction {I("actpull")} {{
+}}''' for e in ("front", "rear")), f'''Andx_CoreWinchPullAction {I("actpull")} {{
  ParentContextList {{
   "winch_front" "winch_rear" "winch_cab"
  }}
@@ -938,10 +938,14 @@ def base():
   }}
   Andx_KAT1HatchComponent {I("hatchmoves")} {{
   }}
-  Andx_KAT1WinchComponent {I("winch")} {{
+  Andx_CoreWinchComponent {I("winch")} {{
    m_sHookPrefab {ref(HOOK)}
    m_vFrontEnd {winch_end("front")}
    m_vRearEnd {winch_end("rear")}
+   m_fCableLength 40
+   m_fForceWound 49000
+   m_fForceUnwound 61000
+   m_fSpeed 0.4
   }}
   Andx_CoreHitchComponent {I("hitch")} {{
    m_vPosition 0 1.08 {HITCH[TRUCK.key]}

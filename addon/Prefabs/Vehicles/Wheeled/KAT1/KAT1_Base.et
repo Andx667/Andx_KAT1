@@ -815,10 +815,14 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
   }
   Andx_KAT1HatchComponent "{8888495272A115BE}" {
   }
-  Andx_KAT1WinchComponent "{82D4533ED121894B}" {
+  Andx_CoreWinchComponent "{82D4533ED121894B}" {
    m_sHookPrefab "{EB5EB27F5678ECBC}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_hook.et"
    m_vFrontEnd 0.550 0.885 3.585
    m_vRearEnd 0.560 1.170 -4.210
+   m_fCableLength 40
+   m_fForceWound 49000
+   m_fForceUnwound 61000
+   m_fSpeed 0.4
   }
   Andx_CoreHitchComponent "{92D7D9FE02162CC1}" {
    m_vPosition 0 1.08 -4.28
@@ -1245,19 +1249,19 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Duration 4
      m_bFit 0
     }
-    Andx_KAT1WinchHookAction "{6FB9FA02B5CFA713}" {
+    Andx_CoreWinchHookAction "{6FB9FA02B5CFA713}" {
      ParentContextList {
       "winch_front"
      }
      m_bRear 0
     }
-    Andx_KAT1WinchHookAction "{9AB760C59F63B9D8}" {
+    Andx_CoreWinchHookAction "{9AB760C59F63B9D8}" {
      ParentContextList {
       "winch_rear"
      }
      m_bRear 1
     }
-    Andx_KAT1WinchPullAction "{54672A55F6863458}" {
+    Andx_CoreWinchPullAction "{54672A55F6863458}" {
      ParentContextList {
       "winch_front" "winch_rear" "winch_cab"
      }

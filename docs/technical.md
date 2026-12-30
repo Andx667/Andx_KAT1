@@ -23,8 +23,8 @@ Whatever is called `Andx_Core...` comes from **Andx Core**, the shared base of o
 | `Andx_KAT1WarningLampsComponent` | Warning lamps on the dashboard |
 | `Andx_CoreMirrorsComponent` | Live pictures in the mirrors |
 | `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
-| `Andx_KAT1WinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
-| `Andx_KAT1HookComponent` | Hook that is carried and attached, draws the cable |
+| `Andx_CoreWinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
+| `Andx_CoreHookComponent` | Hook that is carried and attached, draws the cable |
 | `Andx_CoreHitchComponent` | Coupling at the rear of every truck: where it is, which trailers fit and how heavy they may be |
 | `Andx_CoreTrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
 | `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |

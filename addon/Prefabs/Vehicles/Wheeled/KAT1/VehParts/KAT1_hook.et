@@ -20,14 +20,14 @@ GenericEntity {
     }
    }
    additionalActions {
-    Andx_KAT1HookAction "{793770D8B45F724B}" {
+    Andx_CoreHookAction "{793770D8B45F724B}" {
      ParentContextList {
       "hook"
      }
     }
    }
   }
-  Andx_KAT1HookComponent "{F75D32998ADB8116}" {
+  Andx_CoreHookComponent "{F75D32998ADB8116}" {
    m_sCablePrefab "{57951F5E3ABF6713}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_cable.et"
   }
  }
