@@ -13,6 +13,15 @@ def borrow(file, *names):
 
 
 borrow('outside_details.py', 'plates', 'wires', 'eyes'); borrow('markings.py', 'mark'); borrow('build_kat1.py', 'point'); slot = lambda n: bpy.data.materials.get(n) or mat(n, (.6, .6, .55))
+CALLS = {}      # for miv_closeup.py, which makes turned parts, bolts and thin bars again with more sides
+
+
+def noted(f):
+    def g(name, *a, **k): CALLS[name] = (f, a, k); return f(name, *a, **k)
+    return g
+
+
+lathe, studs, wires = noted(lathe), noted(studs), noted(wires)
 CHROME, SRED = mat('Chrome', (.45, .45, .43), .35), mat('Signal_Red', (.55, .02, .015), .5); HZ = 1.08; EYE = 3.05      # coupling of the truck
 V = Vector; rod = lambda n, a, b, r, m=GREEN: tube(n, [a, b], r, m, res=1)
 
@@ -203,3 +212,4 @@ for i, (cx, cy) in enumerate(((-.58, -.38), (.58, -.38), (-.58, -1.16), (.58, -1
 for o in list(col.objects):
     if o.name.startswith('Load_'): o.data.transform(Matrix.Translation((6, 0, 0)))
 for n, p in {'P_load': (6, 0, 0), 'P_eye': (0, EYE - .07, HZ), 'P_operator': (1.0, .02, 1.59), 'P_support': (SX_, SY_, .5), 'P_opener': (0, .86, .74), 'P_plough': (0, HY, HZ_), 'P_drop': (0, -1.25, 0), 'P_com': (0, .12, .85), 'P_desk': tuple(D @ V((0, 0, .02))), 'P_exhaust': (-1.03, .82, .55), 'P_mine': (3, 0, 0), 'P_getin': (1.95, -.35, 0), 'P_walk': (.45, .05, .96), 'P_jack': (SX_, SY_, 1.2)}.items(): point(n, p)
+exec(compile(open(os.path.join(HERE, 'miv_closeup.py'), encoding='utf8').read(), 'miv_closeup.py', 'exec'), dict(globals()))

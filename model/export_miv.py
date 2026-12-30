@@ -7,7 +7,7 @@ for i, y, r in ((1, 0, RADIUS), (2, P['support'].y, SKID)):
 by = {k: [o for o in SRC if asset(o) == k] for k in ('Body', 'Mine', 'Load')}
 bb = lambda n: [(min((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices), max((O[n].matrix_world @ v.co)[i] for v in O[n].data.vertices)) for i in range(3)]
 C = coll(K + '_Body'); A = armature(K + '_Body', C, BONES)
-for k in range(LEVELS): lod(K + '_Body', by['Body'], Matrix(), A, k, C)
+for k in range(LEVELS + bool(FINE)): lod(K + '_Body', by['Body'], Matrix(), A, k, C)      # the first with the close-up parts of miv_closeup.py
 SOLID = {'Frame': ((-.67, .67), (-1.38, 1.12), (.81, .95)), 'Rear': ((-1.05, 1.05), (-1.46, -1.28), (.82, 1.13)), 'Neck': ((-.24, .24), (1.12, 1.95), (.81, .95)), 'Box_Left': bb('Box_Left_Lid')[:2] + [(.95, 1.30)], 'Box_Right': bb('Box_Right_Lid')[:2] + [(.95, 1.226)], 'Tank': bb('Hydraulic_Tank'), 'Engine': ((-1.0, -.42), (.90, 1.44), (.93, 1.60)), 'Posts': ((-.38, .38), (1.12, 1.36), (.95, 1.30))}
 for n, r in SOLID.items(): cube('UCX_' + n, *r, C, A, 'v_body', 'Vehicle'); cube('UCX_FG_' + n, *r, C, A, 'v_body', 'FireGeo')
 for s in 'LR':
