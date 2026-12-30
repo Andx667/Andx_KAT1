@@ -196,18 +196,23 @@ def mines():
     print(t("seat", "in 1 0", 6))
     act("Lay on the surface")
     act("Start laying")
-    # the driver last: actions belong to the soldier who came last
+    # drive with an empty seat: a seated driver shifts to neutral against "drive", and the truck rolls back into the trailer
     t("pick", "2965.1 1654.1")
-    t("crew", "0", 1.5)
     trailer = lambda: [float(v) for v in re.search(r"at <([-\d.]+), [-\d.]+, ([-\d.]+)>", t("trailer")).groups()]
     start, end = trailer(), time.time() + 20
     t("drive", "2 .5 0 0")
     while math.dist(start, trailer()) < 9 and time.time() < end:      # m: some more and it stands in the bushes or at the stone wall
         time.sleep(.2)
     t("drive", "2 0 0 1", 3)
+    t("rest", "park", 1)
+    t("crew", "0", 1.5)
+    angles = [float(re.search(r"angles <([-\d.]+)", t(what)).group(1)) for what in ("report", "trailer")]
+    bend = abs((angles[0] - angles[1] + 180) % 360 - 180)
+    if bend > 2:
+        sys.exit(f"mine layer: the trailer stands {bend:.1f} degrees off the line of the truck")
     x, z = trailer()
     t("pick", f"{x} {z}")
-    a = shot("mine-layer", "9.5 3 3.5 0 1.4 4 46"); guide("mine-layer", a); shop("11_mine_layer", a)
+    a = shot("mine-layer", "13 3.6 0.5 0 1.9 4.7 36"); guide("mine-layer", a); shop("11_mine_layer", a)
     guide("mine-layer-seat", shot("mine-layer-seat", "-1.4 3.1 -2.6 0.7 1.5 0.2 48"))
 
 
