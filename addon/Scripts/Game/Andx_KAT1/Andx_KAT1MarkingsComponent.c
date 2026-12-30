@@ -77,22 +77,6 @@ class Andx_KAT1MarkingsComponent : ScriptComponent
 
 	protected ref array<string> m_aSlots = {};
 
-	protected static const float MAX_SPEED = 0.5; // m/s
-
-	//------------------------------------------------------------------------------------------------
-	static bool IsWreck(notnull IEntity vehicle)
-	{
-		SCR_DamageManagerComponent damage = SCR_DamageManagerComponent.Cast(vehicle.FindComponent(SCR_DamageManagerComponent));
-		return damage && damage.IsDestroyed();
-	}
-
-	//------------------------------------------------------------------------------------------------
-	static bool IsStanding(notnull IEntity vehicle)
-	{
-		Physics physics = vehicle.GetPhysics();
-		return !physics || physics.GetVelocity().Length() < MAX_SPEED;
-	}
-
 	//------------------------------------------------------------------------------------------------
 	//! Digits of the plate are black, the sign is white or black
 	protected string Remap(string slot, string key)
@@ -274,7 +258,7 @@ class Andx_KAT1PlateTapeAction : ScriptedUserAction
 	override bool CanBeShownScript(IEntity user)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(user);
-		if (!m_Markings || !character || character.IsInVehicle() || Andx_KAT1MarkingsComponent.IsWreck(GetOwner()))
+		if (!m_Markings || !character || character.IsInVehicle() || Andx_CoreVehicle.IsWreck(GetOwner()))
 			return false;
 
 		return m_Markings.IsPlateTaped() != m_bTape;
@@ -283,7 +267,7 @@ class Andx_KAT1PlateTapeAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBePerformedScript(IEntity user)
 	{
-		if (Andx_KAT1MarkingsComponent.IsStanding(GetOwner()))
+		if (Andx_CoreVehicle.IsStanding(GetOwner()))
 			return true;
 
 		SetCannotPerformReason("The vehicle must stand still");

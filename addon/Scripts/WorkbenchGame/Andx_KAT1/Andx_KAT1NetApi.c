@@ -149,7 +149,7 @@ class Andx_KAT1Tool : NetApiHandler
 		if (cmd == "fitted")
 			return Setting(Andx_KAT1CanvasFittedEditorAttribute, arg);
 		if (cmd == "covers")
-			return Setting(Andx_KAT1WindowCoversEditorAttribute, arg);
+			return Setting(Andx_CoreWindowCoversEditorAttribute, arg);
 		if (cmd == "post")
 			return Setting(Andx_KAT1CommandPostEditorAttribute, arg);
 		if (cmd == "trailer")

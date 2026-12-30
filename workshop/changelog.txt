@@ -1,5 +1,6 @@
-1.5.0
+2.0.0
 - Needs the new small mod Andx Core, which the game downloads by itself
+- Many parts have new names: saved games of older versions do not fit, and missions that changed settings on a placed vehicle have to set them again
 - The mine laying trailer says why it cannot be coupled
 
 1.4.0

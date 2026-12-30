@@ -219,17 +219,17 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
    }
    LightAction {
-    Andx_KAT1LightsAction "{B26D0484D19D6B2C}" : "{543FB4FCD60B1B36}Prefabs/Vehicles/Core/Lights/UA_Lights.conf" {
+    Andx_CoreLightsAction "{B26D0484D19D6B2C}" : "{543FB4FCD60B1B36}Prefabs/Vehicles/Core/Lights/UA_Lights.conf" {
      ParentContextList {
       "light_switch"
      }
     }
-    Andx_KAT1HighBeamAction "{C8FFE1757A38DA34}" : "{0B4038621E89171C}Prefabs/Vehicles/Core/Lights/UA_HiBeam.conf" {
+    Andx_CoreHighBeamAction "{C8FFE1757A38DA34}" : "{0B4038621E89171C}Prefabs/Vehicles/Core/Lights/UA_HiBeam.conf" {
      ParentContextList {
       "light_switch"
      }
     }
-    Andx_KAT1HazardAction "{6B16E231494F005B}" : "{89078886B54A5AED}Prefabs/Vehicles/Core/Lights/UA_Hazard.conf" {
+    Andx_CoreHazardAction "{6B16E231494F005B}" : "{89078886B54A5AED}Prefabs/Vehicles/Core/Lights/UA_Hazard.conf" {
      ParentContextList {
       "light_hazard"
      }
@@ -861,7 +861,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    m_eLoadClass 20
    m_sLoadClassSlot "Load_Class_20"
   }
-  Andx_KAT1FlagComponent "{894FF6F2DF8421FA}" {
+  Andx_CoreFlagComponent "{894FF6F2DF8421FA}" {
    m_sPole "{FE797A8967C54129}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Pole.et"
    m_sBlue "{E1D6CB7201F69008}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Blue.et"
    m_sGreen "{61BE41585497C3E5}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Green.et"
@@ -869,7 +869,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    m_vCloth -1.31 1.880 3.6
    m_fScale 0.28
   }
-  Andx_KAT1WindowCoversComponent "{2BB295F3DAE3534D}" {
+  Andx_CoreWindowCoversComponent "{2BB295F3DAE3534D}" {
    m_sFront "{280F5F6B4660063B}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_Front.et"
    m_sLeft "{202BC2CBAFBFBE2F}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_L.et"
    m_sRight "{5B9FD8A52E359392}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_R.et"
@@ -889,7 +889,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    m_vPosition 0 1.08 -4.88
    m_fMaxMass 20000
   }
-  Andx_KAT1WarningLampsComponent "{14BD8EDB277E2305}" {
+  Andx_CoreWarningLampsComponent "{14BD8EDB277E2305}" {
    m_iBrightness 1
   }
   Andx_CoreMirrorsComponent "{DA698E424201E0C8}" {
@@ -1273,7 +1273,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      m_sTextOn "Open roof hatch"
      m_sTextOff "Close roof hatch"
     }
-    Andx_KAT1BlackoutAction "{9EF2F52C896827CE}" {
+    Andx_CoreBlackoutAction "{9EF2F52C896827CE}" {
      ParentContextList {
       "light_switch"
      }
@@ -1292,35 +1292,35 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      Duration 5
      m_bTape 0
     }
-    Andx_KAT1FlagAction "{8B26C9454A465268}" {
+    Andx_CoreFlagAction "{8B26C9454A465268}" {
      ParentContextList {
       "flag"
      }
      Duration 2
      m_eFlag Blue
     }
-    Andx_KAT1FlagAction "{DA2A1B8892A24D6D}" {
+    Andx_CoreFlagAction "{DA2A1B8892A24D6D}" {
      ParentContextList {
       "flag"
      }
      Duration 2
      m_eFlag Green
     }
-    Andx_KAT1FlagAction "{6587406EC924FD34}" {
+    Andx_CoreFlagAction "{6587406EC924FD34}" {
      ParentContextList {
       "flag"
      }
      Duration 2
      m_eFlag None
     }
-    Andx_KAT1WindowCoversAction "{5086E1B5C9E91218}" {
+    Andx_CoreWindowCoversAction "{5086E1B5C9E91218}" {
      ParentContextList {
       "covers_l" "covers_r"
      }
      Duration 6
      m_bFit 1
     }
-    Andx_KAT1WindowCoversAction "{AFD4C0040E87BD80}" {
+    Andx_CoreWindowCoversAction "{AFD4C0040E87BD80}" {
      ParentContextList {
       "covers_l" "covers_r" "covers_cab"
      }

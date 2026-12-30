@@ -20,7 +20,7 @@ Whatever is called `Andx_Core...` comes from **Andx Core**, the shared base of o
 | --- | --- |
 | `Andx_CoreDoorComponent` | Cab doors |
 | `Andx_KAT1HatchComponent` | Roof hatch |
-| `Andx_KAT1WarningLampsComponent` | Warning lamps on the dashboard |
+| `Andx_CoreWarningLampsComponent` | Warning lamps on the dashboard |
 | `Andx_CoreMirrorsComponent` | Live pictures in the mirrors |
 | `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
 | `Andx_CoreWinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
@@ -29,8 +29,8 @@ Whatever is called `Andx_Core...` comes from **Andx Core**, the shared base of o
 | `Andx_CoreTrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
 | `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |
 | `Andx_KAT1CanvasComponent` | Canvas up or down, its colour, rear flap |
-| `Andx_KAT1FlagComponent` | Convoy flag |
-| `Andx_KAT1WindowCoversComponent` | Covers on windows and headlamps, keeps the headlamps off |
+| `Andx_CoreFlagComponent` | Convoy flag |
+| `Andx_CoreWindowCoversComponent` | Covers on windows and headlamps, keeps the headlamps off |
 | `Andx_KAT1CommandPostComponent` | Command post and workshop: tailgate, ladder, door, light; only on the command post antennas and spawn point |
 | `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
 | `Andx_KAT1GunComponent` | Moving parts, belt and reload of the MG3 with the gunner's hands |

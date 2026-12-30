@@ -29,37 +29,6 @@ class Andx_KAT1MarkingsComponentSerializer : ScriptedComponentSerializer
 	}
 }
 
-//! Saved games: convoy flag
-class Andx_KAT1FlagComponentSerializer : ScriptedComponentSerializer
-{
-	//------------------------------------------------------------------------------------------------
-	override static typename GetTargetType()
-	{
-		return Andx_KAT1FlagComponent;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override protected ESerializeResult Serialize(notnull IEntity owner, notnull GenericComponent component, notnull SaveContext context)
-	{
-		int flag = Andx_KAT1FlagComponent.Cast(component).GetFlag();
-		context.WriteValue("version", 1);
-		context.WriteValue("flag", flag);
-		return ESerializeResult.OK;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override protected bool Deserialize(notnull IEntity owner, notnull GenericComponent component, notnull LoadContext context)
-	{
-		int version;
-		context.ReadValue("version", version);
-		int flag;
-		if (context.ReadValue("flag", flag))
-			Andx_KAT1FlagComponent.Cast(component).SetFlag(flag);
-
-		return true;
-	}
-}
-
 //! Saved games: canvas up or down, its colour, rear flap
 class Andx_KAT1CanvasComponentSerializer : ScriptedComponentSerializer
 {
@@ -129,37 +98,6 @@ class Andx_KAT1CommandPostComponentSerializer : ScriptedComponentSerializer
 		bool setUp, open;
 		if (context.ReadValue("setUp", setUp) && context.ReadValue("doorOpen", open))
 			Andx_KAT1CommandPostComponent.Cast(component).Set(setUp, open);
-
-		return true;
-	}
-}
-
-//! Saved games: covers on windows and headlamps
-class Andx_KAT1WindowCoversComponentSerializer : ScriptedComponentSerializer
-{
-	//------------------------------------------------------------------------------------------------
-	override static typename GetTargetType()
-	{
-		return Andx_KAT1WindowCoversComponent;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override protected ESerializeResult Serialize(notnull IEntity owner, notnull GenericComponent component, notnull SaveContext context)
-	{
-		bool fitted = Andx_KAT1WindowCoversComponent.Cast(component).IsFitted();
-		context.WriteValue("version", 1);
-		context.WriteValue("fitted", fitted);
-		return ESerializeResult.OK;
-	}
-
-	//------------------------------------------------------------------------------------------------
-	override protected bool Deserialize(notnull IEntity owner, notnull GenericComponent component, notnull LoadContext context)
-	{
-		int version;
-		context.ReadValue("version", version);
-		bool fitted;
-		if (context.ReadValue("fitted", fitted))
-			Andx_KAT1WindowCoversComponent.Cast(component).SetFitted(fitted);
 
 		return true;
 	}

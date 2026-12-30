@@ -303,8 +303,8 @@ def lamps():
 
 
 LIGHT_ACTIONS = [      # own classes: the game offers them to the whole crew
-    game_action("Andx_KAT1LightsAction", "lights", f'"{{543FB4FCD60B1B36}}{CORE}Lights/UA_Lights.conf"', ["light_switch"]), game_action("Andx_KAT1HighBeamAction", "highbeam", f'"{{0B4038621E89171C}}{CORE}Lights/UA_HiBeam.conf"', ["light_switch"]),
-    game_action("Andx_KAT1HazardAction", "hazard", f'"{{89078886B54A5AED}}{CORE}Lights/UA_Hazard.conf"', ["light_hazard"], "\n m_eLightType Hazard"),
+    game_action("Andx_CoreLightsAction", "lights", f'"{{543FB4FCD60B1B36}}{CORE}Lights/UA_Lights.conf"', ["light_switch"]), game_action("Andx_CoreHighBeamAction", "highbeam", f'"{{0B4038621E89171C}}{CORE}Lights/UA_HiBeam.conf"', ["light_switch"]),
+    game_action("Andx_CoreHazardAction", "hazard", f'"{{89078886B54A5AED}}{CORE}Lights/UA_Hazard.conf"', ["light_hazard"], "\n m_eLightType Hazard"),
     game_action("SCR_LightsTurnLeftUserAction", "turnleft", f'"{{C451F5D275621FB9}}{CORE}Lights/UA_TurnLeft.conf"'), game_action("SCR_LightsTurnRightUserAction", "turnright", f'"{{875343A307E854B4}}{CORE}Lights/UA_TurnRight.conf"')]
 
 # ---------------------------------------------------------------- doors, seats, action points
@@ -445,7 +445,7 @@ COVERS = {c: prefab(f"KAT1_Window_Cover_{c}", "VehParts", f'''GenericEntity {{
   }}
  }}
 }}''') for c in ("Front", "L", "R")}
-COVER_ACTIONS = [f'''Andx_KAT1WindowCoversAction {I(f"actcovers{fit}")} {{
+COVER_ACTIONS = [f'''Andx_CoreWindowCoversAction {I(f"actcovers{fit}")} {{
  ParentContextList {{
   "covers_l" "covers_r"{'' if fit else ' "covers_cab"'}
  }}
@@ -481,7 +481,7 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  m_sSignalName "KAT1_Hatch"
  m_sTextOn "Open roof hatch"
  m_sTextOff "Close roof hatch"
-}}''', f'''Andx_KAT1BlackoutAction {I("actblackout")} {{
+}}''', f'''Andx_CoreBlackoutAction {I("actblackout")} {{
  ParentContextList {{
   "light_switch"
  }}
@@ -491,7 +491,7 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  }}
  Duration 5
  m_bTape {on}
-}}''' for on in (1, 0)), *(f'''Andx_KAT1FlagAction {I(f"actflag{i}")} {{
+}}''' for on in (1, 0)), *(f'''Andx_CoreFlagAction {I(f"actflag{i}")} {{
  ParentContextList {{
   "flag"
  }}
@@ -923,7 +923,7 @@ def base():
    m_eLoadClass {CLASS[TRUCK.key]}
    m_sLoadClassSlot "Load_Class_{CLASS[TRUCK.key]}"
   }}
-  Andx_KAT1FlagComponent {I("flag")} {{
+  Andx_CoreFlagComponent {I("flag")} {{
    m_sPole {ref(POLE)}
    m_sBlue {ref(CLOTH["Blue"])}
    m_sGreen {ref(CLOTH["Green"])}
@@ -931,7 +931,7 @@ def base():
    m_vCloth {FLAG_AT[0]} {FLAG["top"] - 0.14:.3f} {FLAG_AT[1]}
    m_fScale {FLAG_SIZE}
   }}
-  Andx_KAT1WindowCoversComponent {I("covers")} {{
+  Andx_CoreWindowCoversComponent {I("covers")} {{
    m_sFront {ref(COVERS["Front"])}
    m_sLeft {ref(COVERS["L"])}
    m_sRight {ref(COVERS["R"])}
@@ -951,7 +951,7 @@ def base():
    m_vPosition 0 1.08 {HITCH[TRUCK.key]}
    m_fMaxMass {MAX_TRAILER}
   }}
-  Andx_KAT1WarningLampsComponent {I("warninglamps")} {{
+  Andx_CoreWarningLampsComponent {I("warninglamps")} {{
    m_iBrightness {WARNING}
   }}
   Andx_CoreMirrorsComponent {I("mirrors")} {{
@@ -2210,11 +2210,7 @@ write(SAVE, f'''EntityPersistenceConfig : "{{C676762C801B4B31}}Configs/Systems/P
  ComponentSerializers {{
   Andx_KAT1MarkingsComponentSerializer {I("savemarkings")} {{
   }}
-  Andx_KAT1FlagComponentSerializer {I("saveflag")} {{
-  }}
   Andx_KAT1CanvasComponentSerializer {I("savecanvas")} {{
-  }}
-  Andx_KAT1WindowCoversComponentSerializer {I("savecovers")} {{
   }}
   Andx_KAT1CommandPostComponentSerializer {I("savepost")} {{
   }}
@@ -2239,14 +2235,6 @@ write(LIST, f'''SCR_EditorAttributeList {{
    m_UIInfo SCR_EditorAttributeUIInfo {I("gmfittedinfo")} {{
     Name "Canvas up"
     Description "Puts the canvas up or takes it down. Open side boards close when it goes up."
-   }}
-   m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
-   m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"
-  }}
-  Andx_KAT1WindowCoversEditorAttribute {I("gmcovers")} {{
-   m_UIInfo SCR_EditorAttributeUIInfo {I("gmcoversinfo")} {{
-    Name "Window covers"
-    Description "Cloth covers against reflections on the windows and headlamps of a parked truck. The headlamps stay off while they are fitted."
    }}
    m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
    m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"

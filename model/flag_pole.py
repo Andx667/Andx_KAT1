@@ -1,4 +1,4 @@
-"""Pole of the convoy flag with its holder on the left end of the bumper. Its origin lies on the ground below the pole; Andx_KAT1FlagComponent puts it up together with the flag of the game.
+"""Pole of the convoy flag with its holder on the left end of the bumper. Its origin lies on the ground below the pole; Andx_CoreFlagComponent puts it up together with the flag of the game.
 Place and size are guesses: no photo shows a flag on a KAT1.
 Run: blender -b --factory-startup -P model/flag_pole.py      independent of everything else"""
 import bpy, json, os
