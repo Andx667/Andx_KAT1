@@ -35,7 +35,7 @@ class Andx_KAT1MineLayerComponent : ScriptComponent
 
 	protected static const float INTERVAL = 0.5;
 
-	protected Andx_KAT1TrailerComponent m_Trailer;
+	protected Andx_CoreTrailerComponent m_Trailer;
 	protected SignalsManagerComponent m_Signals;
 	protected int m_iOpenerSignal = -1;
 	protected int m_iPloughSignal = -1;
@@ -152,7 +152,7 @@ class Andx_KAT1MineLayerComponent : ScriptComponent
 	//------------------------------------------------------------------------------------------------
 	override void EOnInit(IEntity owner)
 	{
-		m_Trailer = Andx_KAT1TrailerComponent.Cast(owner.FindComponent(Andx_KAT1TrailerComponent));
+		m_Trailer = Andx_CoreTrailerComponent.Cast(owner.FindComponent(Andx_CoreTrailerComponent));
 		m_Signals = SignalsManagerComponent.Cast(owner.FindComponent(SignalsManagerComponent));
 		if (m_Signals)
 		{

@@ -11,6 +11,8 @@
 - The fuel tankers look better up close: round tanks with weld seams, lifting hooks, chains with spring tensioners, valve box, hose reels, pumps and counters
 - Sharper paint and textures on chassis, bed and fuel tank, close to twice as sharp as before
 - The mudguards are green like on the real trucks
+- Needs the new small mod Andx Core, which the game downloads by itself
+- The mine laying trailer says why it cannot be coupled
 - Fixed: people could walk through the closed cabin door of the command post and the repair truck
 - Up close the 10 t and the fuel tankers need a little more graphics power, the other 5 t and 7 t do not
 

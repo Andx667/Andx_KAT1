@@ -942,7 +942,7 @@ def base():
    m_vFrontEnd {winch_end("front")}
    m_vRearEnd {winch_end("rear")}
   }}
-  Andx_KAT1HitchComponent {I("hitch")} {{
+  Andx_CoreHitchComponent {I("hitch")} {{
    m_vPosition 0 1.08 {HITCH[TRUCK.key]}
   }}
   Andx_KAT1WarningLampsComponent {I("warninglamps")} {{
@@ -1315,7 +1315,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
 }}''')
 
 
-# ---------------------------------------------------------------- mine laying trailer MiV 85 (model/miv.py). The game's truck base crashes without a driver's seat, so it is there but has no way in, and Andx_KAT1TrailerComponent locks it
+# ---------------------------------------------------------------- mine laying trailer MiV 85 (model/miv.py). The game's truck base crashes without a driver's seat, so it is there but has no way in, and Andx_CoreTrailerComponent locks it
 MIV = Truck("KAT1_MiV", "MiV 85", [0]); TRUCK = MIV; MIV_LAMPS = ("Indicator_RL", "Indicator_RR", "Rear_L", "Rear_R")
 MINE = prefab("KAT1_mine_AT", "Weapons", f'''GenericEntity : "{{3BF82FD68BBC845C}}Prefabs/Weapons/Explosives/Mine_M15AT/Mine_M15AT_base.et" {{
  ID "@ID@"
@@ -1577,8 +1577,9 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
   Andx_KAT1MarkingsComponent {I("markings")} {{
    m_sTape {ref(TAPED)}
   }}
-  Andx_KAT1TrailerComponent {I("trailer")} {{
+  Andx_CoreTrailerComponent {I("trailer")} {{
    m_vEye {eye[0]} {eye[2]} {eye[1]}
+   m_sSupportSignal "KAT1_Support"
   }}
   Andx_KAT1MineLayerComponent {I("minelayer")} {{
    m_vDrop {drop[0]} {drop[2]} {drop[1]}
@@ -1596,7 +1597,7 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
 {indent(nl.join([context("drawbar", "eye", "0 0.1 -0.7", 0.9), context("operator", "operator_idle", "0 0.05 0", 0.5), context("operator_out", "operator_idle", "0 0 0.3", 0.3), context("desk", "desk", "0 0 0", 0.35)]), 4)}
    }}
    additionalActions {{
-    Andx_KAT1CoupleAction {I("actcouple")} {{
+    Andx_CoreCoupleAction {I("actcouple")} {{
      ParentContextList {{
       "drawbar"
      }}

@@ -960,7 +960,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    m_vFrontEnd 0.550 0.885 3.585
    m_vRearEnd 0.530 1.170 -6.310
   }
-  Andx_KAT1HitchComponent "{92D7D9FE02162CC1}" {
+  Andx_CoreHitchComponent "{92D7D9FE02162CC1}" {
    m_vPosition 0 1.08 -6.38
   }
   Andx_KAT1WarningLampsComponent "{14BD8EDB277E2305}" {

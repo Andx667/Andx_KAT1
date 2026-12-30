@@ -4,6 +4,7 @@ Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek
 
 - **Prefix** `Andx_KAT1`, seed for resource IDs `Andx_KAT1:`. Never change either after the first release
 - **Hard dependency**: Bundeswehr Mod (`59673B087BFF710C`). Refer to its files, never copy them
+- **Andx Core** (`FF96AC6B3F21D326`, `../Andx_Core`): scripts shared with the other vehicle mods, called `Andx_Core...`. Change them there, and test the other mods as well. It has to be on the Workshop before a version of this mod that uses it is published
 - **Read first**: `model/PLAN.md` (open points, decisions, sizes, estimates), `docs/technical.md` (how it works) and the lessons in `../Andx_Fennek/CLAUDE.md`
 - **Two working copies**: `../Andx_KAT1` stays on `main`, releases are uploaded from there. Work happens in `../kat1_dev`, a git worktree of the same repository
 
@@ -110,10 +111,10 @@ Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek
 
 ## Conflict
 - Vehicle depots: entries in `BWAR_Vehicles_EntityCatalog.conf` with spawner data only (`DEPOT`), price and rank by `price()` under the game's ID `{5EDC86E4AF8908B6}`. A new ID without a type counts as props. Light depots take cars and trucks, heavy ones `TRAIT_ARMOR`; each has 20 places for all mods.
-- The game's check of a parking slot fails with a script error, half a second each, for every entity without physics: `Andx_KAT1DepotSlot.c` lets it pass them. `CTI_Campaign_Arland.ent` as world of the test server is Conflict.
+- The game's check of a parking slot fails with a script error, half a second each, for every entity without physics: `Andx_CoreDepotSlot.c` in Andx Core lets it pass them. `CTI_Campaign_Arland.ent` as world of the test server is Conflict.
 
 ## Server
-- Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. `pwsh -File ../kat1_testserver/run.ps1` does it in about four minutes, with the imported addon, no packing needed, Workbench closed: getting in and out of three trucks, doors compared on both sides, one opened before the client joins. Driving and the right door are written but were never run. Not covered: several players. Never publish its helper `KAT1_NetTest`.
+- Test everything that moves or acts on a server with a client: Workbench is both at once and hides the faults. `pwsh -File ../kat1_testserver/run.ps1` does it in about four minutes, with `-Quick` (tailgate, winch hook, trailer) in one, with the imported addon, no packing needed, Workbench closed: getting in and out of three trucks, doors compared on both sides, one opened before the client joins. Driving and the right door are written but were never run. Not covered: several players. Never publish its helper `KAT1_NetTest`.
 - The game as `-server` listens on all addresses, `-bindIP` has no effect. The script therefore runs a copy of the game that the firewall does not let anybody reach: answer its question with Cancel. Without `-noBackend` the server throws the client out, because both use the same Steam account.
 - Clients never get `EOnFrame` or `EOnFixedFrame` for vehicles they do not simulate, `EntityFlags.ACTIVE` does not help. Move visible things with `CallLater(Tick, 0, true, owner)` and remove it in `OnDelete`.
 - The server keeps simulating a vehicle that a client drives and corrects the client. Joints, forces and brakes must work on both: `IsOwner() || Replication.IsServer()`.

@@ -14,6 +14,8 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 
 ## Components
 
+Whatever is called `Andx_Core...` comes from **Andx Core**, the shared base of our vehicle mods.
+
 | Component | Task |
 | --- | --- |
 | `Andx_CoreDoorComponent` | Cab doors |
@@ -23,8 +25,8 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 | `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
 | `Andx_KAT1WinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
 | `Andx_KAT1HookComponent` | Hook that is carried and attached, draws the cable |
-| `Andx_KAT1HitchComponent` | Coupling at the rear of every truck: where it is |
-| `Andx_KAT1TrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
+| `Andx_CoreHitchComponent` | Coupling at the rear of every truck: where it is, which trailers fit and how heavy they may be |
+| `Andx_CoreTrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
 | `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |
 | `Andx_KAT1CanvasComponent` | Canvas up or down, its colour, rear flap |
 | `Andx_KAT1FlagComponent` | Convoy flag |
@@ -58,7 +60,16 @@ The player's view exposes the picture once more. `Mirror_View.emat` therefore le
 
 The game has no trailers. The server stores which truck the trailer hangs on and gives the trailer to the driver of this truck. The server repeats the drive with the driver's inputs and corrects what differs, so both of them need the coupling. On each a ball joint (`PhysicsJoint`) holds the eye of the drawbar on the coupling. Its points count from the centre of mass, not from the origin.
 
-A trailer of your own needs `Andx_KAT1TrailerComponent` with the position of its eye. A truck of another mod can tow with `Andx_KAT1HitchComponent`.
+Coupling and trailer belong to Andx Core, so trucks and trailers of different mods fit together without needing each other. A truck needs `Andx_CoreHitchComponent`, a trailer `Andx_CoreTrailerComponent` and the action `Andx_CoreCoupleAction` at its drawbar.
+
+| Type | For | Joint |
+| --- | --- | --- |
+| `JAW` | Drawbar eye in a jaw with a pin. All KAT1 and the MiV 85 | Turns in every direction |
+| `PINTLE` | Ring on a hook (NATO) | Turns in every direction |
+| `BALL` | Light trailers | Turns in every direction |
+| `FIFTH_WHEEL` | Semitrailers | Turns to the sides, nods up to 15 degrees, leans up to 4 degrees |
+
+`m_eTypes` of the truck may hold several types, `m_eType` of the trailer is one. `m_fMaxMass` is the heaviest trailer in kilograms, 0 means any. `m_fMaxAngle` of the trailer says how far it may fold in reverse. If something does not fit, the action tells the player why.
 
 The support wheel is a pair of small invisible rollers without grip. The game crashes when a car has no driver's seat, so the trailer has one that is locked.
 

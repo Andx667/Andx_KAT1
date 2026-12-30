@@ -583,7 +583,7 @@ class Andx_KAT1Tool : NetApiHandler
 		string text;
 		foreach (IEntity entity : s_aNear)
 		{
-			Andx_KAT1TrailerComponent trailer = Andx_KAT1TrailerComponent.Cast(entity.FindComponent(Andx_KAT1TrailerComponent));
+			Andx_CoreTrailerComponent trailer = Andx_CoreTrailerComponent.Cast(entity.FindComponent(Andx_CoreTrailerComponent));
 			if (!trailer)
 				continue;
 			Andx_KAT1MineLayerComponent layer = Andx_KAT1MineLayerComponent.Cast(entity.FindComponent(Andx_KAT1MineLayerComponent));
