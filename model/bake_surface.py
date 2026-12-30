@@ -10,7 +10,7 @@ from mathutils.bvhtree import BVHTree
 OUT = os.path.dirname(bpy.data.filepath); FBX = os.path.join(OUT, '..', '..', 'addon', 'Assets', 'Vehicles', 'Wheeled', 'KAT1'); SIZE = 4096; O = bpy.data.objects; sc = bpy.context.scene; t0 = time.time()
 say = lambda *a: print('SURF %5.1f s' % (time.time() - t0), *a, flush=True)
 TAIL = re.search(r'kat1_export(\w*)\.blend', bpy.data.filepath)[1]; FIVE = not TAIL; GUN = TAIL == '_gun'; MANIFEST = os.path.join(OUT, f'manifest{"" if GUN else TAIL}.json'); CABUV = os.path.join(OUT, 'cab_uv.npz'); FRONTUV = os.path.join(OUT, 'front_uv.npz')
-SHEETS = ('Truck', 'Front', 'Cab', 'Gear', 'Gun') if FIVE else ('Gun',) if GUN else ('Trailer',) if TAIL == '_miv' else ('Shelter',) if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
+SHEETS = ('Truck', 'Front', 'Cab', 'Gear', 'Gun') if FIVE else ('Gun',) if GUN else ('Trailer',) if TAIL == '_miv' else ('Shelter', 'Post') if TAIL == '_shelter' else ('Workshop',) if TAIL == '_workshop' else ('Truck' + TAIL[1:-1],); LODS = {}
 ONLY = FIVE and 'body' in sys.argv      # only the outside of the 5 t body: inside of the cab, wheels and gun keep their models, places and sheets, so 7 t and 10 t need no new bake
 if ONLY: SHEETS = ('Truck', 'Front')
 for o in O:

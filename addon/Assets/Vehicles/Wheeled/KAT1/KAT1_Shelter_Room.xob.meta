@@ -6,13 +6,13 @@ MetaFileClass {
    MergeMeshes 0
    ExportSceneHierarchy 1
    MaterialAssigns {
-    MaterialAssignClass "{41A6C0E9CE1D4E41}" {
-     SourceMaterial "Paint_Shelter"
-     AssignedMaterial "{E474853CDF2DFFC7}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Shelter.emat"
+    MaterialAssignClass "{B4443A63D6DD6A9E}" {
+     SourceMaterial "Paint_Post"
+     AssignedMaterial "{A22762E7AD60BD16}Assets/Vehicles/Wheeled/KAT1/Data/Paint_Post.emat"
     }
-    MaterialAssignClass "{8BC4D2A9B367531D}" {
-     SourceMaterial "Parts_Shelter"
-     AssignedMaterial "{F826EC979F56D079}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Shelter.emat"
+    MaterialAssignClass "{F8BE2537A1334BFC}" {
+     SourceMaterial "Parts_Post"
+     AssignedMaterial "{A3078CC08E7D9615}Assets/Vehicles/Wheeled/KAT1/Data/Parts_Post.emat"
     }
     MaterialAssignClass "{5A46E9FFD0682E07}" {
      SourceMaterial "Radio"

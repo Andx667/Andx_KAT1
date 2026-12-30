@@ -6,6 +6,7 @@
 - Missions and saved games with the former open versions keep working
 - New tactical sign to choose in the World Editor: FDGO Ultras
 - Wheels, chassis and bed look better up close on the 5 t, 7 t and 10 t: tyre profile with size lettering, rims with bolts, air tanks, brake lines, silencer, winch, pressed boards with latches and hinges, rear lamps, reflectors and mud flaps
+- The cabin of command post and repair truck looks better up close: castings with their openings, chains, bent steps, rivets, door fittings, and sharper paint
 - The mudguards are green like on the real trucks
 - Fixed: people could walk through the closed cabin door of the command post and the repair truck
 - Up close the 10 t needs a little more graphics power, the 5 t and 7 t do not
