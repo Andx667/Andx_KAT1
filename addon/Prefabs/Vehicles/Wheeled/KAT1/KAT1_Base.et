@@ -822,6 +822,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
   }
   Andx_CoreHitchComponent "{92D7D9FE02162CC1}" {
    m_vPosition 0 1.08 -4.28
+   m_fMaxMass 20000
   }
   Andx_KAT1WarningLampsComponent "{14BD8EDB277E2305}" {
    m_iBrightness 1

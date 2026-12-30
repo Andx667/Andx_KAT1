@@ -30,6 +30,7 @@ TRUCKS = [Truck("KAT1", "KAT1 5 t", MAN["wheel"]["axles"], base="KAT1_Base", fil
           Truck("KAT1_10t", "KAT1 10 t", MAN["10t"]["axles"], base="KAT1_10t_Base", file="KAT1_10t", mass=14200, kw=235, torque=1080, inertia=2.2, clutch=2400, spring=(144, 144, 115, 115), damper=((7150, 10500), (7150, 10500), (5700, 8400), (5700, 8400)), sway=(7000, 7000, 6000, 6000), share=(0.25,) * 4, plate=-5.718, length=10.7, fuel=72)]
 CLASS = {"KAT1": 15, "KAT1_7t": 20, "KAT1_10t": 25}      # load class for bridges, read from the photos
 HITCH = {"KAT1": -4.28, "KAT1_7t": -4.88, "KAT1_10t": -6.38}      # behind the pin of the coupling (Tow_Hook_Rear), where the eye of a trailer lies
+MAX_TRAILER = 20000      # kg with brakes, source for the 5 t in model/PLAN.md; 7 t and 10 t taken as the same
 STEER = {"KAT1_10t": (33, 24)}      # degrees of the steered axles. 10 t: the second one turns less, so that both roll around the same point: its distance to the middle of the rear axles is 4.37 m against 6.30 m
 
 
@@ -944,6 +945,7 @@ def base():
   }}
   Andx_CoreHitchComponent {I("hitch")} {{
    m_vPosition 0 1.08 {HITCH[TRUCK.key]}
+   m_fMaxMass {MAX_TRAILER}
   }}
   Andx_KAT1WarningLampsComponent {I("warninglamps")} {{
    m_iBrightness {WARNING}

@@ -1,3 +1,7 @@
+1.5.0
+- Needs the new small mod Andx Core, which the game downloads by itself
+- The mine laying trailer says why it cannot be coupled
+
 1.4.0
 - New: covers against reflections for windscreen, door windows and headlamps of a parked truck. Attach them at the corner of the windscreen, remove them there or from the seats
 - Fewer versions to choose from: the 5 t and 7 t with seats are now one truck each, with or without MG3. It starts with its canvas up, take it down in the game whenever you like
@@ -11,8 +15,6 @@
 - The fuel tankers look better up close: round tanks with weld seams, lifting hooks, chains with spring tensioners, valve box, hose reels, pumps and counters
 - Sharper paint and textures on chassis, bed and fuel tank, close to twice as sharp as before
 - The mudguards are green like on the real trucks
-- Needs the new small mod Andx Core, which the game downloads by itself
-- The mine laying trailer says why it cannot be coupled
 - Fixed: people could walk through the closed cabin door of the command post and the repair truck
 - Up close the 10 t and the fuel tankers need a little more graphics power, the other 5 t and 7 t do not
 

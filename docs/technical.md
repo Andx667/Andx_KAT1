@@ -69,7 +69,7 @@ Coupling and trailer belong to Andx Core, so trucks and trailers of different mo
 | `BALL` | Light trailers | Turns in every direction |
 | `FIFTH_WHEEL` | Semitrailers | Turns to the sides, nods up to 15 degrees, leans up to 4 degrees |
 
-`m_eTypes` of the truck may hold several types, `m_eType` of the trailer is one. `m_fMaxMass` is the heaviest trailer in kilograms, 0 means any. `m_fMaxAngle` of the trailer says how far it may fold in reverse. If something does not fit, the action tells the player why.
+`m_eTypes` of the truck may hold several types, `m_eType` of the trailer is one. `m_fMaxMass` is the heaviest trailer in kilograms, 0 means any. The KAT1 pulls up to 20,000 kg. `m_fMaxAngle` of the trailer says how far it may fold in reverse. If something does not fit, the action tells the player why.
 
 The support wheel is a pair of small invisible rollers without grip. The game crashes when a car has no driver's seat, so the trailer has one that is locked.
 

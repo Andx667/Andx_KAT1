@@ -88,6 +88,8 @@ Workbench, one player, flat ground. Compare with these after changes to mass, en
 ## Estimates
 No source was found for these.
 
+- **Heaviest trailer of 7 t and 10 t:** 20 t with brakes, taken from the 5 t. For the 5 t with winch an owner lists 20,000 kg braked and 3,000 kg unbraked ([kat-1.de](http://kat-1.de/kat.html)). A former Patriot radar carrier on the 8x8 is registered with only 9,000 kg, but weighs 28 t empty ([KAT-Forum](https://kat-forum.de/viewtopic.php?f=12&t=2579)). In the game trailers brake with the truck, so the braked figure counts
+
 - **Driving:** torque (5 t 820 Nm, 7 t and 10 t 1080 Nm) and its share per axle, rated speed 2500 rpm, gear ratios, final drive 7.0, springs, dampers, centre of mass, track width, fuel consumption 45, steering angle of the 10 t's second axle (24 against 33 degrees)
 - **Underside:** springs, arms, dampers, drive shafts, air tanks, gearbox, battery and tank position, course of the exhaust pipes, carrier of the spare wheel, coupling
 - **Cab:** sizes by eye; floor and seats up to 10 cm off, because the crew sits in the pose of the Ural; underside of the hatch, its handle, layout and wording of unreadable warning lights
