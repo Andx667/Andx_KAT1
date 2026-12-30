@@ -73,7 +73,7 @@ def asset(o):
     return o.name.split('_')[0] if o.name.startswith(('Hook_', 'Cable_')) else 'Canvas' if o.name.startswith('Canvas') else 'Benches' if o.name.startswith('Bench_') else 'Body'
 
 
-CLOSE = ('Body', 'Door', 'Ladder', 'Ladder_Rail', None) if BOX else ('Body', 'Wheel', None)      # models that get one more level in front
+CLOSE = ('Body', 'Door', 'Ladder', 'Ladder_Rail', None) if BOX else ('Body', 'Wheel', 'Tank', None)      # models that get one more level in front
 if [o.name for o in FINE if asset(o) not in CLOSE]: raise SystemExit('close-up parts of a model without a level for them: %s' % [(o.name, asset(o)) for o in FINE if asset(o) not in CLOSE])
 
 
@@ -272,7 +272,7 @@ if FIVE:
     save(C)
 if by['Tank']:      # tank unit of the tanker, on the bed
     C = coll(K + '_Tank')
-    for k in range(LEVELS): lod(K + '_Tank', by['Tank'], Matrix(), None, k, C)
+    for k in range(LEVELS + bool(FINE)): lod(K + '_Tank', by['Tank'], Matrix(), None, k, C)
     SHELLS = [i for i in (1, 2) if f'Fuel_Shell_{i}' in O]
     PUMP = ((-1.03, 1.03), bb('Fuel_Tray')[1], (1.58, 2.60))
     for i in SHELLS:
