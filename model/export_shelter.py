@@ -29,11 +29,11 @@ for n in ('door', 'com'): e = O.new(n, None); e.empty_display_size = .1; e.matri
 save(C); room(); C = coll(K + '_Antennas')
 for k in range(LEVELS): lod(K + '_Antennas', by['Antennas'], Matrix(), None, k, C)
 save(C); MAN['lift'] = {}
-for n, p in (('Ladder', 'ladder'), ('Ladder_Rail', 'rail'), ('Door', 'hinge')):      # each around its hinge. No colliders: one that reaches the ground would lift the truck
+for n, p in (('Ladder', 'ladder'), ('Ladder_Rail', 'rail'), ('Door', 'hinge')):      # each around its hinge. No colliders on the ladder: one that reaches the ground would lift the truck
     C = coll(f'{K}_{n}')
     for k in range(LEVELS): lod(f'{K}_{n}', by[n], T(-P[p]), None, k, C)
-    if n == 'Door': cube('UCX_FG_Door', (-1.025, -.095), (.0, .05), (.06, 1.965), C, None, None, 'FireGeo')      # stops bullets only
-    save(C)
+    if n == 'Door': cube('UCX_FG_Door', (-1.025, -.095), (.0, .05), (.06, 1.965), C, None, None, 'FireGeo'); cube('UCX_Door', (-1.0, -.12), (.0, .05), (.085, 1.94), C, None, None, 'Vehicle')      # stops bullets, and people: 2.5 cm clear of floor and frame, a door that touches the truck throws it about
+    save(C, lift=P[p].z)
 # burnt: shell, castings, units, door; as lopsided as the wreck of the 7 t (DN of export_kat1.py)
 rim = (bb('Rim_R1')[2][1] - bb('Rim_R1')[2][0]) / 2; DN = T((0, 0, rim - RADIUS)) @ Matrix.Rotation(math.radians(1.2), 4, 'Y'); WRECK = bpy.data.materials.new('Wreck_Burnt'); SHEET[K + '_Wreck'] = 'Shelter'
 GONE = re.compile(r'Antenna|Chain|Window_(Pane|Rubber|Bars)|_In_|Rivets|Bolts|Warning|Ladder_(Rail|Slots)|Openings|Loops|Knob|Stay'); C = coll(K + '_Wreck'); objs = [o for o in by['Body'] + by['Door'] if not GONE.search(o.name) and Vector(o.dimensions).length > .12]
@@ -43,6 +43,6 @@ for k in range(LEVELS):
         i, j = ((1, 2), (0, 2), (0, 1))[max(range(3), key=lambda q: abs(p.normal[q]))]
         for l in p.loop_indices: c = me.vertices[me.loops[l].vertex_index].co; u[l].uv = w[l].uv = (c[i] / 2, c[j] / 2)
 d = rim - RADIUS
-for n, (x, y, z) in SOLID.items(): cube('UCX_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'Vehicle'); cube('UCX_FG_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'FireGeo')
+for n, (x, y, z) in {**SOLID, 'Door': ((-.525, .405), (A_, A_ + TH), (FL + .06, FL + 1.965))}.items(): cube('UCX_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'Vehicle'); cube('UCX_FG_' + n, x, y, (z[0] + d, z[1] + d), C, None, None, 'FireGeo')
 save(C); MAN['shelter'] = {'rear': round(A_, 3), 'front': round(B_, 3), 'floor': FL, 'top': round(FL + H, 3), 'ladder': [round(v, 3) for v in P['ladder']], 'hinge': [round(v, 3) for v in P['hinge']], 'rail': [round(v, 3) for v in P['rail'] - P['ladder']]}
 json.dump(MAN, open(os.path.join(HERE, 'export', f'manifest{TAIL}.json'), 'w'), indent=1); bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'export', f'kat1_export{TAIL}.blend')); print('EXPORT DONE')

@@ -1819,8 +1819,13 @@ CABIN_DOOR, ANTENNAS, LADDER = (prefab("KAT1_Shelter_" + n.lower(), "VehParts", 
   }}
   Hierarchy {I("shelter" + n + "hierarchy")} {{
   }}
-{part()} }}{child}
-}}''') for n, child in (("Door", ""), ("Antennas", ""), ("Ladder", f'''
+{solid}{part()} }}{child}
+}}''') for n, solid, child in (("Door", f'''  RigidBody {I("shelterDoorbody")} {{
+   SimState Collision
+   ModelGeometry 1
+   Kinematic 1
+  }}
+''', ""), ("Antennas", "", ""), ("Ladder", "", f'''
  {{
   GenericEntity {{
    ID "{guid("shelterrail")}"
@@ -1994,7 +1999,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 }}'''
     slots = [slot("EntitySlotInfo", "Canvas", CANVAS if truck.key == "KAT1" else CANVAS7), slot("EntitySlotInfo", "Flap", FLAP if truck.key == "KAT1" else FLAP7)] * canvas + [slot("EntitySlotInfo", "Hatch", None), slot("RegisteringComponentSlotInfo", "Turret", MOUNT)] * gun + [slot("RegisteringComponentSlotInfo", "Cargo", BENCHES[truck.key])] * troops + [slot("RegisteringComponentSlotInfo", "Cargo", TANK_UNIT.get(truck.key))] * tanker + [slot("RegisteringComponentSlotInfo", "Cargo", None)] * flatbed + [slot("RegisteringComponentSlotInfo", "Cargo", WORKSHOP if repair else COMMAND_POST), slot("RegisteringComponentSlotInfo", "Crew", WORKSHOP_ROOM if repair else COMMAND_ROOM), *(f'''EntitySlotInfo {n} {{
  PivotID "v_root"
- Offset {game(SH.get(p, (0, 0, 0)))}
+ Offset {game(SH.get(p, (0, 0, 0)))}{nl + " MergePhysics 1" if n == "CabinDoor" else ""}
  Prefab {ref(f)}
 }}''' for n, p, f in (("Ladder", "ladder", LADDER), ("CabinDoor", "hinge", CABIN_DOOR), ("Antennas", "", ANTENNAS))[:3 - repair])] * cabin + [LOST_SLOT] * command + [f'''RegisteringComponentSlotInfo Arsenal {{
  Prefab "{KIT_SLOT}"
@@ -2035,11 +2040,11 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  Duration 2
 }}''')
     if cabin:
-        edge = truck.body["bones"]["v_tailgate"][1]
+        edge = truck.body["bones"]["v_tailgate"][1]; places.append(context("cabindoor_int", "v_root", f"-0.15 2.75 {SH['rear'] + 0.16:.2f}", 0.6))      # from inside: nobody may be shut in, not even after the cabin was packed up
         for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 0.8, 0.5)):
             places.append(context(ctx, "v_root", off, r)); acts.append(f'''Andx_KAT1{cls} {I("act" + ctx)} {{
  ParentContextList {{
-  "{ctx}"
+  "{ctx}" "cabindoor_int"
  }}
  Duration {t}
 }}''')
