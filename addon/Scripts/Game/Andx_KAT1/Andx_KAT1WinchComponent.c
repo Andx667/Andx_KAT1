@@ -82,7 +82,7 @@ class Andx_KAT1WinchComponent : ScriptComponent
 	//! Server: give the hook to a soldier
 	void TakeHook(IEntity user, bool rear)
 	{
-		if (GetHook() || m_sHookPrefab.IsEmpty() || Andx_KAT1CarriedComponent.IsCarrying(user))
+		if (GetHook() || m_sHookPrefab.IsEmpty() || Andx_CoreCarriedComponent.IsCarrying(user))
 			return;
 
 		Resource prefab = Resource.Load(m_sHookPrefab);
@@ -290,9 +290,9 @@ class Andx_KAT1WinchHookAction : ScriptedUserAction
 		if (!m_Winch || m_Winch.IsPulling())
 			return false;
 
-		if (!m_Winch.GetHook() && Andx_KAT1CarriedComponent.IsCarrying(user))
+		if (!m_Winch.GetHook() && Andx_CoreCarriedComponent.IsCarrying(user))
 		{
-			SetCannotPerformReason(Andx_KAT1CarriedComponent.HANDS_FULL);
+			SetCannotPerformReason(Andx_CoreCarriedComponent.HANDS_FULL);
 			return false;
 		}
 

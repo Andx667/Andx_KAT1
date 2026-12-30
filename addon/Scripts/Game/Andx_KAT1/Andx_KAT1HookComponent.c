@@ -1,10 +1,10 @@
 [ComponentEditorProps(category: "Andx/KAT1", description: "Winch hook: is carried and attached to something solid")]
-class Andx_KAT1HookComponentClass : Andx_KAT1CarriedComponentClass
+class Andx_KAT1HookComponentClass : Andx_CoreCarriedComponentClass
 {
 }
 
 //! Hook on the winch cable. Attached to terrain or buildings it keeps its place, attached to a vehicle it moves along.
-class Andx_KAT1HookComponent : Andx_KAT1CarriedComponent
+class Andx_KAT1HookComponent : Andx_CoreCarriedComponent
 {
 	[Attribute(defvalue: "", uiwidget: UIWidgets.ResourceNamePicker, desc: "One metre of cable", params: "et")]
 	protected ResourceName m_sCablePrefab;
@@ -221,9 +221,9 @@ class Andx_KAT1HookAction : ScriptedUserAction
 		if (!CanBeShownScript(user))
 			return false;
 
-		if (!m_Hook.GetCarrier() && Andx_KAT1CarriedComponent.IsCarrying(user))
+		if (!m_Hook.GetCarrier() && Andx_CoreCarriedComponent.IsCarrying(user))
 		{
-			SetCannotPerformReason(Andx_KAT1CarriedComponent.HANDS_FULL);
+			SetCannotPerformReason(Andx_CoreCarriedComponent.HANDS_FULL);
 			return false;
 		}
 
