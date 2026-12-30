@@ -182,6 +182,10 @@ def specials():
     guide("tanker-7t", shot("tanker-7t", "-7.2 4.4 -8.4 -0.2 1.6 -0.9 36"))
     truck("KAT1_7t")
     guide("winch", shot("winch", "2.0 1.35 5.7 0.45 0.92 3.6 34"))
+
+
+def mines():
+    """Mine layer at work, its operator on the trailer"""
     truck("KAT1_MiV_85", place="2967.8 1661.6 200")
     guid = re.search(r"\{[0-9A-F]{16}\}", (wb.ROOT / f"{PREFABS}KAT1_7t_canvas_mines.et.meta").read_text()).group(0)
     print(t("spawn", f"{guid}{PREFABS}KAT1_7t_canvas_mines.et 2965.1 1654.1 200 keep", 2))
@@ -195,11 +199,15 @@ def specials():
     # the driver last: actions belong to the soldier who came last
     t("pick", "2965.1 1654.1")
     t("crew", "0", 1.5)
-    t("drive", "2 .5 0 0", 9)
-    t("drive", "2 0 0 1", 2)
-    x, z = re.search(r"at <([-\d.]+), [-\d.]+, ([-\d.]+)>", t("trailer")).groups()
+    trailer = lambda: [float(v) for v in re.search(r"at <([-\d.]+), [-\d.]+, ([-\d.]+)>", t("trailer")).groups()]
+    start, end = trailer(), time.time() + 20
+    t("drive", "2 .5 0 0")
+    while math.dist(start, trailer()) < 9 and time.time() < end:      # m: some more and it stands in the bushes or at the stone wall
+        time.sleep(.2)
+    t("drive", "2 0 0 1", 3)
+    x, z = trailer()
     t("pick", f"{x} {z}")
-    a = shot("mine-layer", "7.5 3 -2 0 1.4 3.2 48"); guide("mine-layer", a); shop("11_mine_layer", a)
+    a = shot("mine-layer", "9.5 3 3.5 0 1.4 4 46"); guide("mine-layer", a); shop("11_mine_layer", a)
     guide("mine-layer-seat", shot("mine-layer-seat", "-1.4 3.1 -2.6 0.7 1.5 0.2 48"))
 
 
@@ -272,6 +280,6 @@ def thumbnail():
     a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
 
 
-for scene in (types, bed, details, gun, flags, covers, cab, night, specials, supplies, command, repair, previews, thumbnail):
+for scene in (types, bed, details, gun, flags, covers, cab, night, specials, mines, supplies, command, repair, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()
