@@ -182,6 +182,10 @@ def specials():
     guide("tanker-7t", shot("tanker-7t", "-7.2 4.4 -8.4 -0.2 1.6 -0.9 36"))
     truck("KAT1_7t")
     guide("winch", shot("winch", "2.0 1.35 5.7 0.45 0.92 3.6 34"))
+
+
+def mines():
+    """Mine layer at work, its operator on the trailer"""
     truck("KAT1_MiV_85", place="2967.8 1661.6 200")
     guid = re.search(r"\{[0-9A-F]{16}\}", (wb.ROOT / f"{PREFABS}KAT1_7t_canvas_mines.et.meta").read_text()).group(0)
     print(t("spawn", f"{guid}{PREFABS}KAT1_7t_canvas_mines.et 2965.1 1654.1 200 keep", 2))
@@ -192,14 +196,23 @@ def specials():
     print(t("seat", "in 1 0", 6))
     act("Lay on the surface")
     act("Start laying")
-    # the driver last: actions belong to the soldier who came last
+    # drive with an empty seat: a seated driver shifts to neutral against "drive", and the truck rolls back into the trailer
     t("pick", "2965.1 1654.1")
+    trailer = lambda: [float(v) for v in re.search(r"at <([-\d.]+), [-\d.]+, ([-\d.]+)>", t("trailer")).groups()]
+    start, end = trailer(), time.time() + 20
+    t("drive", "2 .5 0 0")
+    while math.dist(start, trailer()) < 9 and time.time() < end:      # m: some more and it stands in the bushes or at the stone wall
+        time.sleep(.2)
+    t("drive", "2 0 0 1", 3)
+    t("rest", "park", 1)
     t("crew", "0", 1.5)
-    t("drive", "2 .5 0 0", 9)
-    t("drive", "2 0 0 1", 2)
-    x, z = re.search(r"at <([-\d.]+), [-\d.]+, ([-\d.]+)>", t("trailer")).groups()
+    angles = [float(re.search(r"angles <([-\d.]+)", t(what)).group(1)) for what in ("report", "trailer")]
+    bend = abs((angles[0] - angles[1] + 180) % 360 - 180)
+    if bend > 2:
+        sys.exit(f"mine layer: the trailer stands {bend:.1f} degrees off the line of the truck")
+    x, z = trailer()
     t("pick", f"{x} {z}")
-    a = shot("mine-layer", "7.5 3 -2 0 1.4 3.2 48"); guide("mine-layer", a); shop("11_mine_layer", a)
+    a = shot("mine-layer", "13 3.6 0.5 0 1.9 4.7 36"); guide("mine-layer", a); shop("11_mine_layer", a)
     guide("mine-layer-seat", shot("mine-layer-seat", "-1.4 3.1 -2.6 0.7 1.5 0.2 48"))
 
 
@@ -272,6 +285,6 @@ def thumbnail():
     a.crop((x, y, x + k, y + k)).resize((512, 512), Image.LANCZOS).save(wb.ROOT / "thumbnail.png", optimize=True)
 
 
-for scene in (types, bed, details, gun, flags, covers, cab, night, specials, supplies, command, repair, previews, thumbnail):
+for scene in (types, bed, details, gun, flags, covers, cab, night, specials, mines, supplies, command, repair, previews, thumbnail):
     if not ONLY or scene.__name__ in ONLY:
         scene()
