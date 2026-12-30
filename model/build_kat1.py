@@ -375,7 +375,7 @@ guide_cross(-.27, YR - .056, .82); box('Convoy_Holder', (-.29, -.25), (YR - .055
 exec(compile(open(os.path.join(HERE, 'outside_details.py'), encoding='utf-8').read(), 'outside_details.py', 'exec'))
 ring = RY
 for n in ['winch', 'roof_gun', 'markings'] + ['tank'] * (SIX or EIGHT) + ['cab_closeup'] * (TYPE in ('5t', '7t', '10t')): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'))
-for n in ['chassis_closeup', 'wheel_closeup'] * (TYPE in ('5t', '7t', '10t')): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'), dict(globals()))
+for n in ['chassis_closeup', 'wheel_closeup'] * (TYPE in ('5t', '7t', '10t')) + ['tank_closeup'] * (SIX or EIGHT): exec(compile(open(os.path.join(HERE, n + '.py'), encoding='utf-8').read(), n + '.py', 'exec'), dict(globals()))
 assert RY == ring and abs(bpy.data.objects['P_mount'].matrix_basis.translation.y - ring) < 1e-6, 'a script has overwritten RY, the middle of the roof ring'      # these scripts share their names
 # ---- benches for troops: own part, dimensions are estimates (no photo shows them)
 SEATS, PITCH, BENCH = T['seats'], .68, 2.03

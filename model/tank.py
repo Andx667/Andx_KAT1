@@ -80,3 +80,4 @@ mark('Mark_Fuel_Plate_Rear', (.60, D + .038, 2.53), (1, 0, 0), (0, 0, 1), .33, .
 point('P_tank_com', (0, (TANKS[0][1] + PY0) / 2, 2.1)); point('P_tank_cap', (0, sum(TANKS[-1]) / 2, 2.78)); point('P_tank_pump', (0, D, 2.0))
 for o in col.objects:
     if o.name.startswith('Fuel_') and 'size' not in o and re.match(r'Fuel_(Reel|Cabinet|Box|Frame|Guard|Base|Hose)', o.name): o['size'] = 1.1
+TANK = dict(FL=FL, TA=TA, TB=TB, TZ=TZ, PY0=PY0, PY1=PY1, TANKS=TANKS)      # for tank_closeup.py: other scripts use these names too
