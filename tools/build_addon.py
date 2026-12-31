@@ -485,7 +485,7 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  ParentContextList {{
   "light_switch"
  }}
-}}''', *(f'''Andx_KAT1PlateTapeAction {I("acttape" + str(on))} {{
+}}''', *(f'''Andx_CorePlateTapeAction {I("acttape" + str(on))} {{
  ParentContextList {{
   "plate_front" "plate_rear"
  }}
@@ -919,7 +919,10 @@ def base():
    }}
   }}
   Andx_KAT1MarkingsComponent {I("markings")} {{
+   m_sPlateNumber "201955"
    m_sTape {ref(TAPED)}
+   m_sLeft "2"
+   m_sRight "7"
    m_eLoadClass {CLASS[TRUCK.key]}
    m_sLoadClassSlot "Load_Class_{CLASS[TRUCK.key]}"
   }}
@@ -1581,7 +1584,10 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
    }}
   }}
   Andx_KAT1MarkingsComponent {I("markings")} {{
+   m_sPlateNumber "201955"
    m_sTape {ref(TAPED)}
+   m_sLeft "2"
+   m_sRight "7"
   }}
   Andx_CoreTrailerComponent {I("trailer")} {{
    m_vEye {eye[0]} {eye[2]} {eye[1]}

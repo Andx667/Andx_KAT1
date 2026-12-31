@@ -936,7 +936,10 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    }
   }
   Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
+   m_sPlateNumber "201955"
    m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+   m_sLeft "2"
+   m_sRight "7"
    m_eLoadClass 25
    m_sLoadClassSlot "Load_Class_25"
   }
@@ -1374,14 +1377,14 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
       "light_switch"
      }
     }
-    Andx_KAT1PlateTapeAction "{9AB7FE224BA5AC89}" {
+    Andx_CorePlateTapeAction "{9AB7FE224BA5AC89}" {
      ParentContextList {
       "plate_front" "plate_rear"
      }
      Duration 5
      m_bTape 1
     }
-    Andx_KAT1PlateTapeAction "{D8FB313DBA404F22}" {
+    Andx_CorePlateTapeAction "{D8FB313DBA404F22}" {
      ParentContextList {
       "plate_front" "plate_rear"
      }

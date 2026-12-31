@@ -21,9 +21,10 @@ Open the **properties** of a placed truck. Besides the usual settings of a vehic
 | **Canvas up** | 5 t and 7 t with seats, supplies or mines | Puts the canvas up or takes it down at once. Open side boards close by themselves |
 | **Camouflaged canvas** | Trucks with a canvas | Flecktarn instead of plain olive |
 | **Window covers** | All trucks | [Covers](customise.md#window-covers) on windows and headlamps |
+| **Number plates taped** | All trucks and the trailer | [Olive tape](customise.md#tape-over-the-number-plates) over the number plates |
 | **Cabin set up** | Command post, repair truck | Tailgate and ladder down, the door can be opened. Players can only respawn at a command post that is set up |
 
-Everything else on the truck is done by players at the truck itself, for example doors, flap, side boards, [convoy flags](customise.md#convoy-flags) and tape on the number plates. To do it yourself, take control of a soldier.
+Everything else on the truck is done by players at the truck itself, for example doors, flap, side boards and [convoy flags](customise.md#convoy-flags). To do it yourself, take control of a soldier.
 
 ## Respawn at the command post
 

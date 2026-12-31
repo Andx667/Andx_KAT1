@@ -342,7 +342,10 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    }
   }
   Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
+   m_sPlateNumber "201955"
    m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+   m_sLeft "2"
+   m_sRight "7"
   }
   Andx_CoreTrailerComponent "{EA4AB3BD9E7358B5}" {
    m_vEye 0.0 1.08 2.98

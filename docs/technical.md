@@ -22,7 +22,7 @@ Whatever is called `Andx_Core...` comes from **Andx Core**, the shared base of o
 | `Andx_KAT1HatchComponent` | Roof hatch |
 | `Andx_CoreWarningLampsComponent` | Warning lamps on the dashboard |
 | `Andx_CoreMirrorsComponent` | Live pictures in the mirrors |
-| `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
+| `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign. Plate, tape and sign come from `Andx_CoreMarkingsComponent`, symbols and load class are its own |
 | `Andx_CoreWinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
 | `Andx_CoreHookComponent` | Hook that is carried and attached, draws the cable |
 | `Andx_CoreHitchComponent` | Coupling at the rear of every truck: where it is, which trailers fit and how heavy they may be |
@@ -46,7 +46,7 @@ Clients do not run `EOnFrame` for vehicles that they do not simulate themselves.
 
 ## Conflict
 
-`Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf` adds the trucks to the vehicle catalogue of the Bundeswehr Mod. `DEPOT` in `build_addon.py` lists the versions that depots offer, `price()` sets supplies and rank. Prices follow the game's own trucks. `Andx_KAT1DepotSlot.c` keeps parts without physics out of the game's check for a free parking slot.
+`Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf` adds the trucks to the vehicle catalogue of the Bundeswehr Mod. `DEPOT` in `build_addon.py` lists the versions that depots offer, `price()` sets supplies and rank. Prices follow the game's own trucks. `Andx_CoreDepotSlot.c` keeps parts without physics out of the game's check for a free parking slot.
 
 A scenario needs a `SCR_CampaignFaction` that uses this catalogue. The factions of the Bundeswehr Mod itself are not made for Conflict.
 
