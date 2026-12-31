@@ -149,7 +149,7 @@ class Andx_KAT1Tool : NetApiHandler
 		if (cmd == "fitted")
 			return Setting(Andx_KAT1CanvasFittedEditorAttribute, arg);
 		if (cmd == "covers")
-			return Setting(Andx_KAT1WindowCoversEditorAttribute, arg);
+			return Setting(Andx_CoreWindowCoversEditorAttribute, arg);
 		if (cmd == "post")
 			return Setting(Andx_KAT1CommandPostEditorAttribute, arg);
 		if (cmd == "trailer")
@@ -583,7 +583,7 @@ class Andx_KAT1Tool : NetApiHandler
 		string text;
 		foreach (IEntity entity : s_aNear)
 		{
-			Andx_KAT1TrailerComponent trailer = Andx_KAT1TrailerComponent.Cast(entity.FindComponent(Andx_KAT1TrailerComponent));
+			Andx_CoreTrailerComponent trailer = Andx_CoreTrailerComponent.Cast(entity.FindComponent(Andx_CoreTrailerComponent));
 			if (!trailer)
 				continue;
 			Andx_KAT1MineLayerComponent layer = Andx_KAT1MineLayerComponent.Cast(entity.FindComponent(Andx_KAT1MineLayerComponent));
@@ -1326,7 +1326,7 @@ class Andx_KAT1Tool : NetApiHandler
 	{
 		if (!s_Vehicle)
 			return "no vehicle";
-		Andx_KAT1MirrorsComponent mirrors = Andx_KAT1MirrorsComponent.Cast(s_Vehicle.FindComponent(Andx_KAT1MirrorsComponent));
+		Andx_CoreMirrorsComponent mirrors = Andx_CoreMirrorsComponent.Cast(s_Vehicle.FindComponent(Andx_CoreMirrorsComponent));
 		if (!mirrors)
 			return "no mirrors";
 		vector camera[4];

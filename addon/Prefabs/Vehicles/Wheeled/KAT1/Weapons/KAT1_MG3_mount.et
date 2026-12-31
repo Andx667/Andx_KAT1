@@ -5,7 +5,7 @@ Turret : "{4AD877DEA242E512}Prefabs/Weapons/Core/Turret_Base.et" {
    Object "{7D1AB7ADE40DC562}Assets/Vehicles/Wheeled/KAT1/KAT1_Mount.xob"
    PixelSizeScale 1
   }
-  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  Andx_CorePartComponent "{5FE0CB8857CE3F7C}" {
    m_sWreckModel "{5EDB7A1B7D67241D}Assets/Vehicles/Wheeled/KAT1/KAT1_Mount_Wreck.xob"
   }
   SCR_DamageManagerComponent "{51ACD09C524A7924}" {

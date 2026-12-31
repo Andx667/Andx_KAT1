@@ -1,3 +1,10 @@
+2.0.0
+- Needs the new small mod Andx Core, which the game downloads by itself
+- Many parts have new names: saved games of older versions do not fit, and missions that changed settings on a placed vehicle have to set them again
+- Game Master: the number plates can be taped over in the properties of a vehicle
+- The mine laying trailer says why it cannot be coupled
+- Fixed: the convoy flag no longer blows into the cab. It turns with the wind and the drive and stays beside the truck
+
 1.4.0
 - New: covers against reflections for windscreen, door windows and headlamps of a parked truck. Attach them at the corner of the windscreen, remove them there or from the seats
 - Fewer versions to choose from: the 5 t and 7 t with seats are now one truck each, with or without MG3. It starts with its canvas up, take it down in the game whenever you like

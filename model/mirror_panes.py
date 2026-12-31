@@ -1,4 +1,4 @@
-"""Export the live glass of the mirrors: one thin pane each, 1 mm in front of the modelled glass and centred on it. Andx_KAT1MirrorsComponent hangs them on for people in the cab.
+"""Export the live glass of the mirrors: one thin pane each, 1 mm in front of the modelled glass and centred on it. Andx_CoreMirrorsComponent hangs them on for people in the cab.
 A render target fills every surface with its material on an entity, so each mirror needs a model of its own. Places come from kat1_5t.blend, the cab is the same on all types.
 Run: blender -b --factory-startup kat1_5t.blend -P mirror_panes.py      after export_kat1.py, independent of the baking"""
 import bpy, json, os

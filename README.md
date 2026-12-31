@@ -16,14 +16,14 @@ All have Flecktarn paint, a working cab with live mirrors, blackout lights, a wi
 
 **Get it:** [Workshop page](https://modiscover.eu/mod/A006DFB3BF480ADF), or search for it in the Workshop of the game.
 
-**Requires** the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B087BFF710C) (about 4 GB).
+**Requires** the [Bundeswehr Mod](https://reforger.armaplatform.com/workshop/59673B087BFF710C) (about 4 GB) and Andx Core, the shared base of our vehicle mods.
 
 **Status:** works in Workbench and on a local dedicated server with one connected player. Not tested with several players. See the [known limits](docs/known-limits.md).
 
 ## Quick start
 
-1. Install Arma Reforger and Arma Reforger Tools. Subscribe to the Bundeswehr Mod in the game's Workshop.
-2. In the Workbench launcher, add the existing project `addon/addon.gproj` and open it.
+1. Install Arma Reforger and Arma Reforger Tools. Subscribe to the Bundeswehr Mod in the game's Workshop. Put the repository `Andx_Core` next to this one.
+2. In the Workbench launcher, add the existing projects `Andx_Core/addon/addon.gproj` and `addon/addon.gproj`, then open the second.
 3. Run `python tools/workbench.py import` to build the resources.
 4. Place a prefab from `Prefabs/Vehicles/Wheeled/KAT1` in the World Editor.
 

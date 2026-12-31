@@ -30,6 +30,7 @@ TRUCKS = [Truck("KAT1", "KAT1 5 t", MAN["wheel"]["axles"], base="KAT1_Base", fil
           Truck("KAT1_10t", "KAT1 10 t", MAN["10t"]["axles"], base="KAT1_10t_Base", file="KAT1_10t", mass=14200, kw=235, torque=1080, inertia=2.2, clutch=2400, spring=(144, 144, 115, 115), damper=((7150, 10500), (7150, 10500), (5700, 8400), (5700, 8400)), sway=(7000, 7000, 6000, 6000), share=(0.25,) * 4, plate=-5.718, length=10.7, fuel=72)]
 CLASS = {"KAT1": 15, "KAT1_7t": 20, "KAT1_10t": 25}      # load class for bridges, read from the photos
 HITCH = {"KAT1": -4.28, "KAT1_7t": -4.88, "KAT1_10t": -6.38}      # behind the pin of the coupling (Tow_Hook_Rear), where the eye of a trailer lies
+MAX_TRAILER = 20000      # kg with brakes, source for the 5 t in model/PLAN.md; 7 t and 10 t taken as the same
 STEER = {"KAT1_10t": (33, 24)}      # degrees of the steered axles. 10 t: the second one turns less, so that both roll around the same point: its distance to the middle of the rear axles is 4.37 m against 6.30 m
 
 
@@ -85,7 +86,7 @@ MATERIAL["Dials"] = emat("Dials", **CABIN, BCRMap=tex("KAT1_Dials_BCR"))
 MATERIAL["Dials_Glow"] = emat("Dials_Glow", **CABIN, BCRMap=tex("KAT1_Dials_BCR"), EmissiveMap=tex("KAT1_Dials_EM"), Emissive="1 1 1 0", EmissiveLV=0.5, EmissiveAbsoluteLV=0)
 MATERIAL["Radio"] = emat("Radio", BCRMap=tex("KAT1_Radio_BCR"), EmissiveMap=tex("KAT1_Radio_EM"), Emissive="1 1 1 0", EmissiveLV=2, EmissiveAbsoluteLV=0)      # fronts of the sets in the cabin: displays, screen and lamps glow
 MATERIAL["Screen_LOST"] = emat("Screen_Off", Color="0.004 0.004 0.004 1", RoughnessScale=0.2, MetalnessScale=0)      # the prefab puts the live picture of the Bundeswehr Mod on it
-MATERIAL["Mirror"] = emat("Mirror", "MatCommon", Color="0.9 0.9 0.9 1", CastShadow=0, ReceiveShadow=0, NoDecals=1, CrossFade=0, AlbedoMap='"$rendertarget"', DisablePrexposure=0, DisableEmptyRTRender=1)      # live picture, see Andx_KAT1MirrorsComponent
+MATERIAL["Mirror"] = emat("Mirror", "MatCommon", Color="0.9 0.9 0.9 1", CastShadow=0, ReceiveShadow=0, NoDecals=1, CrossFade=0, AlbedoMap='"$rendertarget"', DisablePrexposure=0, DisableEmptyRTRender=1)      # live picture, see Andx_CoreMirrorsComponent
 MIRROR_VIEW = emat("Mirror_View", "HDREffect", TargetBrightness=0.18, SpeedDarkToBright=20, SpeedBrightToDark=20, ToneMapping="Linear", HDR=0, BloomIntensity=0, Vignette=0)      # leaves the picture unexposed: the eye behind the wheel exposes it together with everything else
 MATERIAL["Wreck_Burnt"] = emat("Wreck_Burnt", BCRMap=tex("KAT1_Wreck_BCR"), NMOMap=tex("KAT1_Paint_NMO"))
 MATERIAL["Glass"] = emat("Glass", "MatPBRBasicGlass", Color="0.13 0.17 0.165 1", ZWrite=0, Sort="translucent", CastShadow=0, Cull="none", AlphaMul=0.3, BlendMode="AlphaBlend", RoughnessScale=0.12, DielectricReflectance=0.05, FresnelPower=1.7, FresnelBias=0.1)
@@ -187,7 +188,7 @@ WHEEL = prefab("KAT1_wheel", "VehParts", f'''GenericEntity : "{{8DB4EEC64B2C8A08
 }}''')
 def part(burnt=""):
     """gone on the wreck, or replaced by a burnt model"""
-    return f"  Andx_KAT1PartComponent {I('part')} {{\n" + (f"   m_sWreckModel {ref(burnt)}\n" if burnt else "") + "  }\n"
+    return f"  Andx_CorePartComponent {I('part')} {{\n" + (f"   m_sWreckModel {ref(burnt)}\n" if burnt else "") + "  }\n"
 
 
 FLAP7, FLAP, CANVAS7, CANVAS, HATCH = (prefab("KAT1_" + n, "VehParts", f'''GenericEntity {{
@@ -218,7 +219,7 @@ def mirror(n):
   }}
  }}
 }}''')
-    return f'''Andx_KAT1Mirror {I("mirror" + n)} {{
+    return f'''Andx_CoreMirror {I("mirror" + n)} {{
  m_sPane {ref(pane)}
  m_vPosition {xyz(m["centre"])}
  m_vFace {xyz(m["face"])}
@@ -302,8 +303,8 @@ def lamps():
 
 
 LIGHT_ACTIONS = [      # own classes: the game offers them to the whole crew
-    game_action("Andx_KAT1LightsAction", "lights", f'"{{543FB4FCD60B1B36}}{CORE}Lights/UA_Lights.conf"', ["light_switch"]), game_action("Andx_KAT1HighBeamAction", "highbeam", f'"{{0B4038621E89171C}}{CORE}Lights/UA_HiBeam.conf"', ["light_switch"]),
-    game_action("Andx_KAT1HazardAction", "hazard", f'"{{89078886B54A5AED}}{CORE}Lights/UA_Hazard.conf"', ["light_hazard"], "\n m_eLightType Hazard"),
+    game_action("Andx_CoreLightsAction", "lights", f'"{{543FB4FCD60B1B36}}{CORE}Lights/UA_Lights.conf"', ["light_switch"]), game_action("Andx_CoreHighBeamAction", "highbeam", f'"{{0B4038621E89171C}}{CORE}Lights/UA_HiBeam.conf"', ["light_switch"]),
+    game_action("Andx_CoreHazardAction", "hazard", f'"{{89078886B54A5AED}}{CORE}Lights/UA_Hazard.conf"', ["light_hazard"], "\n m_eLightType Hazard"),
     game_action("SCR_LightsTurnLeftUserAction", "turnleft", f'"{{C451F5D275621FB9}}{CORE}Lights/UA_TurnLeft.conf"'), game_action("SCR_LightsTurnRightUserAction", "turnright", f'"{{875343A307E854B4}}{CORE}Lights/UA_TurnRight.conf"')]
 
 # ---------------------------------------------------------------- doors, seats, action points
@@ -398,14 +399,14 @@ HOOK = prefab("KAT1_hook", "VehParts", f'''GenericEntity {{
     }}
    }}
    additionalActions {{
-    Andx_KAT1HookAction {I("hookaction")} {{
+    Andx_CoreHookAction {I("hookaction")} {{
      ParentContextList {{
       "hook"
      }}
     }}
    }}
   }}
-  Andx_KAT1HookComponent {I("hookscript")} {{
+  Andx_CoreHookComponent {I("hookscript")} {{
    m_sCablePrefab {ref(CABLE)}
   }}
  }}
@@ -444,7 +445,7 @@ COVERS = {c: prefab(f"KAT1_Window_Cover_{c}", "VehParts", f'''GenericEntity {{
   }}
  }}
 }}''') for c in ("Front", "L", "R")}
-COVER_ACTIONS = [f'''Andx_KAT1WindowCoversAction {I(f"actcovers{fit}")} {{
+COVER_ACTIONS = [f'''Andx_CoreWindowCoversAction {I(f"actcovers{fit}")} {{
  ParentContextList {{
   "covers_l" "covers_r"{'' if fit else ' "covers_cab"'}
  }}
@@ -480,28 +481,28 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  m_sSignalName "KAT1_Hatch"
  m_sTextOn "Open roof hatch"
  m_sTextOff "Close roof hatch"
-}}''', f'''Andx_KAT1BlackoutAction {I("actblackout")} {{
+}}''', f'''Andx_CoreBlackoutAction {I("actblackout")} {{
  ParentContextList {{
   "light_switch"
  }}
-}}''', *(f'''Andx_KAT1PlateTapeAction {I("acttape" + str(on))} {{
+}}''', *(f'''Andx_CorePlateTapeAction {I("acttape" + str(on))} {{
  ParentContextList {{
   "plate_front" "plate_rear"
  }}
  Duration 5
  m_bTape {on}
-}}''' for on in (1, 0)), *(f'''Andx_KAT1FlagAction {I(f"actflag{i}")} {{
+}}''' for on in (1, 0)), *(f'''Andx_CoreFlagAction {I(f"actflag{i}")} {{
  ParentContextList {{
   "flag"
  }}
  Duration 2
  m_eFlag {f}
-}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
+}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_CoreWinchHookAction {I("actwinch" + e)} {{
  ParentContextList {{
   "winch_{e}"
  }}
  m_bRear {int(e == "rear")}
-}}''' for e in ("front", "rear")), f'''Andx_KAT1WinchPullAction {I("actpull")} {{
+}}''' for e in ("front", "rear")), f'''Andx_CoreWinchPullAction {I("actpull")} {{
  ParentContextList {{
   "winch_front" "winch_rear" "winch_cab"
  }}
@@ -918,11 +919,14 @@ def base():
    }}
   }}
   Andx_KAT1MarkingsComponent {I("markings")} {{
+   m_sPlateNumber "201955"
    m_sTape {ref(TAPED)}
+   m_sLeft "2"
+   m_sRight "7"
    m_eLoadClass {CLASS[TRUCK.key]}
    m_sLoadClassSlot "Load_Class_{CLASS[TRUCK.key]}"
   }}
-  Andx_KAT1FlagComponent {I("flag")} {{
+  Andx_CoreFlagComponent {I("flag")} {{
    m_sPole {ref(POLE)}
    m_sBlue {ref(CLOTH["Blue"])}
    m_sGreen {ref(CLOTH["Green"])}
@@ -930,33 +934,38 @@ def base():
    m_vCloth {FLAG_AT[0]} {FLAG["top"] - 0.14:.3f} {FLAG_AT[1]}
    m_fScale {FLAG_SIZE}
   }}
-  Andx_KAT1WindowCoversComponent {I("covers")} {{
+  Andx_CoreWindowCoversComponent {I("covers")} {{
    m_sFront {ref(COVERS["Front"])}
    m_sLeft {ref(COVERS["L"])}
    m_sRight {ref(COVERS["R"])}
   }}
   Andx_KAT1HatchComponent {I("hatchmoves")} {{
   }}
-  Andx_KAT1WinchComponent {I("winch")} {{
+  Andx_CoreWinchComponent {I("winch")} {{
    m_sHookPrefab {ref(HOOK)}
    m_vFrontEnd {winch_end("front")}
    m_vRearEnd {winch_end("rear")}
+   m_fCableLength 40
+   m_fForceWound 49000
+   m_fForceUnwound 61000
+   m_fSpeed 0.4
   }}
-  Andx_KAT1HitchComponent {I("hitch")} {{
+  Andx_CoreHitchComponent {I("hitch")} {{
    m_vPosition 0 1.08 {HITCH[TRUCK.key]}
+   m_fMaxMass {MAX_TRAILER}
   }}
-  Andx_KAT1WarningLampsComponent {I("warninglamps")} {{
+  Andx_CoreWarningLampsComponent {I("warninglamps")} {{
    m_iBrightness {WARNING}
   }}
-  Andx_KAT1MirrorsComponent {I("mirrors")} {{
+  Andx_CoreMirrorsComponent {I("mirrors")} {{
    m_sExposure {ref(MIRROR_VIEW)}
    m_aMirrors {{
 {indent(MIRROR_SLOTS, 4)}
    }}
   }}
-  Andx_KAT1SignalsComponent {I("signalvalues")} {{
+  Andx_CoreSignalsComponent {I("signalvalues")} {{
   }}
-  Andx_KAT1DoorComponent {I("doors")} {{
+  Andx_CoreDoorComponent {I("doors")} {{
    m_aSignals {{
     "KAT1_Door_L" "KAT1_Door_R"
    }}
@@ -1058,7 +1067,7 @@ KICK, KICK_BIAS = "0.1 0.22 0", "0 0.17 0"
 
 
 def hand(side, angles):
-    """the hands follow bones of the gun (HINGES in model/roof_gun.py): at grip and stock while aiming, Andx_KAT1GunComponent moves them for the reload. Angles measured on the UAZ-469"""
+    """the hands follow bones of the gun (HINGES in model/roof_gun.py): at grip and stock while aiming, Andx_CoreMG3Component moves them for the reload. Angles measured on the UAZ-469"""
     return f'''AnimationIKTargetInfo {I("ik" + side)} {{
  BindingName "{side}HandIKTarget"
  PositionInfo PointInfo {I("ikpos" + side)} {{
@@ -1071,7 +1080,7 @@ def hand(side, angles):
 MG3 = prefab("KAT1_MG3", "Weapons", f'''GenericEntity : "{{D557477145C304EC}}Prefabs/Weapons/MachineGuns/M240/MG_M240_coax_base.et" {{
  ID "@ID@"
  components {{
-{part()}  Andx_KAT1GunComponent {I("gunparts")} {{
+{part()}  Andx_CoreMG3Component {I("gunparts")} {{
    m_sBeltPath "{BELT_PATH}"
    m_fRoundPitch {ROUND_PITCH}
    m_vTiltAxis {TILT}
@@ -1315,7 +1324,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
 }}''')
 
 
-# ---------------------------------------------------------------- mine laying trailer MiV 85 (model/miv.py). The game's truck base crashes without a driver's seat, so it is there but has no way in, and Andx_KAT1TrailerComponent locks it
+# ---------------------------------------------------------------- mine laying trailer MiV 85 (model/miv.py). The game's truck base crashes without a driver's seat, so it is there but has no way in, and Andx_CoreTrailerComponent locks it
 MIV = Truck("KAT1_MiV", "MiV 85", [0]); TRUCK = MIV; MIV_LAMPS = ("Indicator_RL", "Indicator_RR", "Rear_L", "Rear_R")
 MINE = prefab("KAT1_mine_AT", "Weapons", f'''GenericEntity : "{{3BF82FD68BBC845C}}Prefabs/Weapons/Explosives/Mine_M15AT/Mine_M15AT_base.et" {{
  ID "@ID@"
@@ -1575,10 +1584,14 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
    }}
   }}
   Andx_KAT1MarkingsComponent {I("markings")} {{
+   m_sPlateNumber "201955"
    m_sTape {ref(TAPED)}
+   m_sLeft "2"
+   m_sRight "7"
   }}
-  Andx_KAT1TrailerComponent {I("trailer")} {{
+  Andx_CoreTrailerComponent {I("trailer")} {{
    m_vEye {eye[0]} {eye[2]} {eye[1]}
+   m_sSupportSignal "KAT1_Support"
   }}
   Andx_KAT1MineLayerComponent {I("minelayer")} {{
    m_vDrop {drop[0]} {drop[2]} {drop[1]}
@@ -1596,7 +1609,7 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
 {indent(nl.join([context("drawbar", "eye", "0 0.1 -0.7", 0.9), context("operator", "operator_idle", "0 0.05 0", 0.5), context("operator_out", "operator_idle", "0 0 0.3", 0.3), context("desk", "desk", "0 0 0", 0.35)]), 4)}
    }}
    additionalActions {{
-    Andx_KAT1CoupleAction {I("actcouple")} {{
+    Andx_CoreCoupleAction {I("actcouple")} {{
      ParentContextList {{
       "drawbar"
      }}
@@ -2203,11 +2216,7 @@ write(SAVE, f'''EntityPersistenceConfig : "{{C676762C801B4B31}}Configs/Systems/P
  ComponentSerializers {{
   Andx_KAT1MarkingsComponentSerializer {I("savemarkings")} {{
   }}
-  Andx_KAT1FlagComponentSerializer {I("saveflag")} {{
-  }}
   Andx_KAT1CanvasComponentSerializer {I("savecanvas")} {{
-  }}
-  Andx_KAT1WindowCoversComponentSerializer {I("savecovers")} {{
   }}
   Andx_KAT1CommandPostComponentSerializer {I("savepost")} {{
   }}
@@ -2232,14 +2241,6 @@ write(LIST, f'''SCR_EditorAttributeList {{
    m_UIInfo SCR_EditorAttributeUIInfo {I("gmfittedinfo")} {{
     Name "Canvas up"
     Description "Puts the canvas up or takes it down. Open side boards close when it goes up."
-   }}
-   m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
-   m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"
-  }}
-  Andx_KAT1WindowCoversEditorAttribute {I("gmcovers")} {{
-   m_UIInfo SCR_EditorAttributeUIInfo {I("gmcoversinfo")} {{
-    Name "Window covers"
-    Description "Cloth covers against reflections on the windows and headlamps of a parked truck. The headlamps stay off while they are fitted."
    }}
    m_CategoryConfig "{{7FA3F309CBFCDACF}}Configs/Editor/AttributeCategories/Vehicle.conf"
    m_Layout "{{D0F3CE0C63A5AEBB}}UI/layouts/Editor/Attributes/AttributePrefabs/AttributePrefab_Checkbox.layout"

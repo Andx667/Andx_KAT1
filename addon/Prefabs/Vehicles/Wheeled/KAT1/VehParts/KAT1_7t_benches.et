@@ -1003,7 +1003,7 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
     }
    }
   }
-  Andx_KAT1PartComponent "{5FE0CB8857CE3F7C}" {
+  Andx_CorePartComponent "{5FE0CB8857CE3F7C}" {
   }
   VehicleAnimationComponent "{50B812962B17E60B}" {
    AnimGraph "{509522ED511E9EFE}Assets/Vehicles/Wheeled/Ural4320/workspaces/URAL.agr"

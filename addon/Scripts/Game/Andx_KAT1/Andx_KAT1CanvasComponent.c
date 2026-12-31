@@ -96,7 +96,7 @@ class Andx_KAT1CanvasComponent : ScriptComponent
 		{
 			foreach (string board : BOARDS)
 			{
-				Andx_KAT1SignalsComponent.Set(GetOwner(), board, 0);
+				Andx_CoreSignalsComponent.Set(GetOwner(), board, 0);
 			}
 		}
 
@@ -257,7 +257,7 @@ class Andx_KAT1CanvasFlapAction : ScriptedUserAction
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
-		return m_Canvas && m_Canvas.IsFitted() && ChimeraCharacter.Cast(user) && !Andx_KAT1MarkingsComponent.IsWreck(GetOwner());
+		return m_Canvas && m_Canvas.IsFitted() && ChimeraCharacter.Cast(user) && !Andx_CoreVehicle.IsWreck(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -294,13 +294,13 @@ class Andx_KAT1CanvasFitAction : ScriptedUserAction
 	override bool CanBeShownScript(IEntity user)
 	{
 		ChimeraCharacter character = ChimeraCharacter.Cast(user);
-		return m_Canvas && m_Canvas.IsRemovable() && character && !character.IsInVehicle() && !Andx_KAT1MarkingsComponent.IsWreck(GetOwner());
+		return m_Canvas && m_Canvas.IsRemovable() && character && !character.IsInVehicle() && !Andx_CoreVehicle.IsWreck(GetOwner());
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override bool CanBePerformedScript(IEntity user)
 	{
-		if (!Andx_KAT1MarkingsComponent.IsStanding(GetOwner()))
+		if (!Andx_CoreVehicle.IsStanding(GetOwner()))
 		{
 			SetCannotPerformReason("The vehicle must stand still");
 			return false;
@@ -370,7 +370,7 @@ class Andx_KAT1CanvasEditorAttribute : SCR_BaseEditorAttribute
 	protected Andx_KAT1CanvasComponent Get(Managed item)
 	{
 		SCR_EditableEntityComponent editable = SCR_EditableEntityComponent.Cast(item);
-		if (!editable || !editable.GetOwner() || Andx_KAT1MarkingsComponent.IsWreck(editable.GetOwner()))
+		if (!editable || !editable.GetOwner() || Andx_CoreVehicle.IsWreck(editable.GetOwner()))
 			return null;
 
 		return Andx_KAT1CanvasComponent.Cast(editable.GetOwner().FindComponent(Andx_KAT1CanvasComponent));

@@ -3,7 +3,7 @@ class Andx_KAT1HatchComponentClass : ScriptComponentClass
 {
 }
 
-//! One signal says open or closed (set by the server, Andx_KAT1SignalsComponent); the two movements of the lid follow from it on every computer.
+//! One signal says open or closed (set by the server, Andx_CoreSignalsComponent); the two movements of the lid follow from it on every computer.
 class Andx_KAT1HatchComponent : ScriptComponent
 {
 	protected static const string OPEN = "KAT1_Hatch";

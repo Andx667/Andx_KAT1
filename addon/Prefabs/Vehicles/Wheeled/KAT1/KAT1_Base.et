@@ -219,17 +219,17 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
    }
    LightAction {
-    Andx_KAT1LightsAction "{B26D0484D19D6B2C}" : "{543FB4FCD60B1B36}Prefabs/Vehicles/Core/Lights/UA_Lights.conf" {
+    Andx_CoreLightsAction "{B26D0484D19D6B2C}" : "{543FB4FCD60B1B36}Prefabs/Vehicles/Core/Lights/UA_Lights.conf" {
      ParentContextList {
       "light_switch"
      }
     }
-    Andx_KAT1HighBeamAction "{C8FFE1757A38DA34}" : "{0B4038621E89171C}Prefabs/Vehicles/Core/Lights/UA_HiBeam.conf" {
+    Andx_CoreHighBeamAction "{C8FFE1757A38DA34}" : "{0B4038621E89171C}Prefabs/Vehicles/Core/Lights/UA_HiBeam.conf" {
      ParentContextList {
       "light_switch"
      }
     }
-    Andx_KAT1HazardAction "{6B16E231494F005B}" : "{89078886B54A5AED}Prefabs/Vehicles/Core/Lights/UA_Hazard.conf" {
+    Andx_CoreHazardAction "{6B16E231494F005B}" : "{89078886B54A5AED}Prefabs/Vehicles/Core/Lights/UA_Hazard.conf" {
      ParentContextList {
       "light_hazard"
      }
@@ -796,11 +796,14 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    }
   }
   Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
+   m_sPlateNumber "201955"
    m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+   m_sLeft "2"
+   m_sRight "7"
    m_eLoadClass 15
    m_sLoadClassSlot "Load_Class_15"
   }
-  Andx_KAT1FlagComponent "{894FF6F2DF8421FA}" {
+  Andx_CoreFlagComponent "{894FF6F2DF8421FA}" {
    m_sPole "{FE797A8967C54129}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Pole.et"
    m_sBlue "{E1D6CB7201F69008}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Blue.et"
    m_sGreen "{61BE41585497C3E5}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Flag_Green.et"
@@ -808,28 +811,33 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    m_vCloth -1.31 1.880 3.6
    m_fScale 0.28
   }
-  Andx_KAT1WindowCoversComponent "{2BB295F3DAE3534D}" {
+  Andx_CoreWindowCoversComponent "{2BB295F3DAE3534D}" {
    m_sFront "{280F5F6B4660063B}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_Front.et"
    m_sLeft "{202BC2CBAFBFBE2F}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_L.et"
    m_sRight "{5B9FD8A52E359392}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_Window_Cover_R.et"
   }
   Andx_KAT1HatchComponent "{8888495272A115BE}" {
   }
-  Andx_KAT1WinchComponent "{82D4533ED121894B}" {
+  Andx_CoreWinchComponent "{82D4533ED121894B}" {
    m_sHookPrefab "{EB5EB27F5678ECBC}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_hook.et"
    m_vFrontEnd 0.550 0.885 3.585
    m_vRearEnd 0.560 1.170 -4.210
+   m_fCableLength 40
+   m_fForceWound 49000
+   m_fForceUnwound 61000
+   m_fSpeed 0.4
   }
-  Andx_KAT1HitchComponent "{92D7D9FE02162CC1}" {
+  Andx_CoreHitchComponent "{92D7D9FE02162CC1}" {
    m_vPosition 0 1.08 -4.28
+   m_fMaxMass 20000
   }
-  Andx_KAT1WarningLampsComponent "{14BD8EDB277E2305}" {
+  Andx_CoreWarningLampsComponent "{14BD8EDB277E2305}" {
    m_iBrightness 1
   }
-  Andx_KAT1MirrorsComponent "{DA698E424201E0C8}" {
+  Andx_CoreMirrorsComponent "{DA698E424201E0C8}" {
    m_sExposure "{158B462CB8581876}Assets/Vehicles/Wheeled/KAT1/Data/Mirror_View.emat"
    m_aMirrors {
-    Andx_KAT1Mirror "{2CD291605730164F}" {
+    Andx_CoreMirror "{2CD291605730164F}" {
      m_sPane "{1FE78C4FA0E5990D}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_mirror_L.et"
      m_vPosition -1.4297 2.29 3.7241
      m_vFace 0.3417 0 -0.9398
@@ -840,7 +848,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      m_iFps 30
      m_fView 600
     }
-    Andx_KAT1Mirror "{0DF559ECB9C74A07}" {
+    Andx_CoreMirror "{0DF559ECB9C74A07}" {
      m_sPane "{136413DB025B3445}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_mirror_R.et"
      m_vPosition 1.4295 2.29 3.8991
      m_vFace -0.515 0 -0.8572
@@ -851,7 +859,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      m_iFps 30
      m_fView 600
     }
-    Andx_KAT1Mirror "{0E158F67DE9D733A}" {
+    Andx_CoreMirror "{0E158F67DE9D733A}" {
      m_sPane "{6EC24A1100EB48DB}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_mirror_Kerb.et"
      m_vPosition 1.2547 2.5683 2.86
      m_vFace -0.291 -0.9567 0
@@ -864,9 +872,9 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
    }
   }
-  Andx_KAT1SignalsComponent "{FE1F9A2D85577196}" {
+  Andx_CoreSignalsComponent "{FE1F9A2D85577196}" {
   }
-  Andx_KAT1DoorComponent "{8F02A6702DCA11CC}" {
+  Andx_CoreDoorComponent "{8F02A6702DCA11CC}" {
    m_aSignals {
     "KAT1_Door_L" "KAT1_Door_R"
    }
@@ -1190,73 +1198,73 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      m_sTextOn "Open roof hatch"
      m_sTextOff "Close roof hatch"
     }
-    Andx_KAT1BlackoutAction "{9EF2F52C896827CE}" {
+    Andx_CoreBlackoutAction "{9EF2F52C896827CE}" {
      ParentContextList {
       "light_switch"
      }
     }
-    Andx_KAT1PlateTapeAction "{9AB7FE224BA5AC89}" {
+    Andx_CorePlateTapeAction "{9AB7FE224BA5AC89}" {
      ParentContextList {
       "plate_front" "plate_rear"
      }
      Duration 5
      m_bTape 1
     }
-    Andx_KAT1PlateTapeAction "{D8FB313DBA404F22}" {
+    Andx_CorePlateTapeAction "{D8FB313DBA404F22}" {
      ParentContextList {
       "plate_front" "plate_rear"
      }
      Duration 5
      m_bTape 0
     }
-    Andx_KAT1FlagAction "{8B26C9454A465268}" {
+    Andx_CoreFlagAction "{8B26C9454A465268}" {
      ParentContextList {
       "flag"
      }
      Duration 2
      m_eFlag Blue
     }
-    Andx_KAT1FlagAction "{DA2A1B8892A24D6D}" {
+    Andx_CoreFlagAction "{DA2A1B8892A24D6D}" {
      ParentContextList {
       "flag"
      }
      Duration 2
      m_eFlag Green
     }
-    Andx_KAT1FlagAction "{6587406EC924FD34}" {
+    Andx_CoreFlagAction "{6587406EC924FD34}" {
      ParentContextList {
       "flag"
      }
      Duration 2
      m_eFlag None
     }
-    Andx_KAT1WindowCoversAction "{5086E1B5C9E91218}" {
+    Andx_CoreWindowCoversAction "{5086E1B5C9E91218}" {
      ParentContextList {
       "covers_l" "covers_r"
      }
      Duration 6
      m_bFit 1
     }
-    Andx_KAT1WindowCoversAction "{AFD4C0040E87BD80}" {
+    Andx_CoreWindowCoversAction "{AFD4C0040E87BD80}" {
      ParentContextList {
       "covers_l" "covers_r" "covers_cab"
      }
      Duration 4
      m_bFit 0
     }
-    Andx_KAT1WinchHookAction "{6FB9FA02B5CFA713}" {
+    Andx_CoreWinchHookAction "{6FB9FA02B5CFA713}" {
      ParentContextList {
       "winch_front"
      }
      m_bRear 0
     }
-    Andx_KAT1WinchHookAction "{9AB760C59F63B9D8}" {
+    Andx_CoreWinchHookAction "{9AB760C59F63B9D8}" {
      ParentContextList {
       "winch_rear"
      }
      m_bRear 1
     }
-    Andx_KAT1WinchPullAction "{54672A55F6863458}" {
+    Andx_CoreWinchPullAction "{54672A55F6863458}" {
      ParentContextList {
       "winch_front" "winch_rear" "winch_cab"
      }

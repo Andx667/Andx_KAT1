@@ -14,25 +14,27 @@ Sizes, sources and test results are in the [plan](https://github.com/Andx667/And
 
 ## Components
 
+Whatever is called `Andx_Core...` comes from **Andx Core**, the shared base of our vehicle mods.
+
 | Component | Task |
 | --- | --- |
-| `Andx_KAT1DoorComponent` | Cab doors |
+| `Andx_CoreDoorComponent` | Cab doors |
 | `Andx_KAT1HatchComponent` | Roof hatch |
-| `Andx_KAT1WarningLampsComponent` | Warning lamps on the dashboard |
-| `Andx_KAT1MirrorsComponent` | Live pictures in the mirrors |
-| `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign |
-| `Andx_KAT1WinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
-| `Andx_KAT1HookComponent` | Hook that is carried and attached, draws the cable |
-| `Andx_KAT1HitchComponent` | Coupling at the rear of every truck: where it is |
-| `Andx_KAT1TrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
+| `Andx_CoreWarningLampsComponent` | Warning lamps on the dashboard |
+| `Andx_CoreMirrorsComponent` | Live pictures in the mirrors |
+| `Andx_KAT1MarkingsComponent` | Number plate, tape, load class and tactical sign. Plate, tape and sign come from `Andx_CoreMarkingsComponent`, symbols and load class are its own |
+| `Andx_CoreWinchComponent` | Winch: which end is out, pull, brakes while winding. Server and driver apply the force |
+| `Andx_CoreHookComponent` | Hook that is carried and attached, draws the cable |
+| `Andx_CoreHitchComponent` | Coupling at the rear of every truck: where it is, which trailers fit and how heavy they may be |
+| `Andx_CoreTrailerComponent` | Trailer: couple, brakes, lamps, support wheel |
 | `Andx_KAT1MineLayerComponent` | Takes mines from the truck, lays and arms them |
 | `Andx_KAT1CanvasComponent` | Canvas up or down, its colour, rear flap |
-| `Andx_KAT1FlagComponent` | Convoy flag |
-| `Andx_KAT1WindowCoversComponent` | Covers on windows and headlamps, keeps the headlamps off |
+| `Andx_CoreFlagComponent` | Convoy flag |
+| `Andx_CoreWindowCoversComponent` | Covers on windows and headlamps, keeps the headlamps off |
 | `Andx_KAT1CommandPostComponent` | Command post and workshop: tailgate, ladder, door, light; only on the command post antennas and spawn point |
 | `Andx_KAT1CabinLockComponent` | Locks the seats in the cabin while its door is closed |
-| `Andx_KAT1GunComponent` | Moving parts, belt and reload of the MG3 with the gunner's hands |
-| `Andx_KAT1PartComponent` | Parts that disappear or burn out on a wreck |
+| `Andx_CoreMG3Component` | Moving parts, belt and reload of the MG3 with the gunner's hands |
+| `Andx_CorePartComponent` | Parts that disappear or burn out on a wreck |
 
 ## Movement on every machine
 
@@ -44,7 +46,7 @@ Clients do not run `EOnFrame` for vehicles that they do not simulate themselves.
 
 ## Conflict
 
-`Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf` adds the trucks to the vehicle catalogue of the Bundeswehr Mod. `DEPOT` in `build_addon.py` lists the versions that depots offer, `price()` sets supplies and rank. Prices follow the game's own trucks. `Andx_KAT1DepotSlot.c` keeps parts without physics out of the game's check for a free parking slot.
+`Configs/EntityCatalog/BWAR/BWAR_Vehicles_EntityCatalog.conf` adds the trucks to the vehicle catalogue of the Bundeswehr Mod. `DEPOT` in `build_addon.py` lists the versions that depots offer, `price()` sets supplies and rank. Prices follow the game's own trucks. `Andx_CoreDepotSlot.c` keeps parts without physics out of the game's check for a free parking slot.
 
 A scenario needs a `SCR_CampaignFaction` that uses this catalogue. The factions of the Bundeswehr Mod itself are not made for Conflict.
 
@@ -58,7 +60,16 @@ The player's view exposes the picture once more. `Mirror_View.emat` therefore le
 
 The game has no trailers. The server stores which truck the trailer hangs on and gives the trailer to the driver of this truck. The server repeats the drive with the driver's inputs and corrects what differs, so both of them need the coupling. On each a ball joint (`PhysicsJoint`) holds the eye of the drawbar on the coupling. Its points count from the centre of mass, not from the origin.
 
-A trailer of your own needs `Andx_KAT1TrailerComponent` with the position of its eye. A truck of another mod can tow with `Andx_KAT1HitchComponent`.
+Coupling and trailer belong to Andx Core, so trucks and trailers of different mods fit together without needing each other. A truck needs `Andx_CoreHitchComponent`, a trailer `Andx_CoreTrailerComponent` and the action `Andx_CoreCoupleAction` at its drawbar.
+
+| Type | For | Joint |
+| --- | --- | --- |
+| `JAW` | Drawbar eye in a jaw with a pin. All KAT1 and the MiV 85 | Turns in every direction |
+| `PINTLE` | Ring on a hook (NATO) | Turns in every direction |
+| `BALL` | Light trailers | Turns in every direction |
+| `FIFTH_WHEEL` | Semitrailers | Turns to the sides, nods up to 15 degrees, leans up to 4 degrees |
+
+`m_eTypes` of the truck may hold several types, `m_eType` of the trailer is one. `m_fMaxMass` is the heaviest trailer in kilograms, 0 means any. The KAT1 pulls up to 20,000 kg. `m_fMaxAngle` of the trailer says how far it may fold in reverse. If something does not fit, the action tells the player why.
 
 The support wheel is a pair of small invisible rollers without grip. The game crashes when a car has no driver's seat, so the trailer has one that is locked.
 

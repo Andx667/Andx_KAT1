@@ -49,13 +49,13 @@ class Andx_KAT1SignalAction : ScriptedUserAction
 	}
 
 	//------------------------------------------------------------------------------------------------
-	//! The server decides, Andx_KAT1SignalsComponent shows it to all players
+	//! The server decides, Andx_CoreSignalsComponent shows it to all players
 	override void PerformAction(IEntity pOwnerEntity, IEntity pUserEntity)
 	{
 		if (!FindSignal() || RplSession.Mode() == RplMode.Client)
 			return;
 
-		Andx_KAT1SignalsComponent.Set(pOwnerEntity, m_sSignalName, !IsOpen());
+		Andx_CoreSignalsComponent.Set(pOwnerEntity, m_sSignalName, !IsOpen());
 	}
 
 	//------------------------------------------------------------------------------------------------

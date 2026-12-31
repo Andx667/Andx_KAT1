@@ -342,10 +342,14 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
    }
   }
   Andx_KAT1MarkingsComponent "{74CE6A0CDEE17C1B}" {
+   m_sPlateNumber "201955"
    m_sTape "{172C408CF8ECACDA}Assets/Vehicles/Wheeled/KAT1/Data/Number_Plate_Taped.emat"
+   m_sLeft "2"
+   m_sRight "7"
   }
-  Andx_KAT1TrailerComponent "{EA4AB3BD9E7358B5}" {
+  Andx_CoreTrailerComponent "{EA4AB3BD9E7358B5}" {
    m_vEye 0.0 1.08 2.98
+   m_sSupportSignal "KAT1_Support"
   }
   Andx_KAT1MineLayerComponent "{FD56ABF9600583F5}" {
    m_vDrop 0.0 0.0 -1.25
@@ -414,7 +418,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
    }
    additionalActions {
-    Andx_KAT1CoupleAction "{C6C2E6DD71B045C3}" {
+    Andx_CoreCoupleAction "{C6C2E6DD71B045C3}" {
      ParentContextList {
       "drawbar"
      }

@@ -312,7 +312,7 @@ if FIVE:
     for n, p in (('gun_slot', P['jaw']), ('hatch_top', P['mount'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'v_turret_01' if n == 'gun_slot' else 'v_root')
     collider('UCX_FG_Ring', hull(raw(['Mount_Ring_Race'], inv)), C, A, 'v_turret_01', 'FireGeo'); collider('UCX_FG_Lid', hull(raw(['Mount_Base_Lid'], inv)), C, A, 'v_root', 'FireGeo'); save(C)
     C = coll('KAT1_MG3'); inv = T(-P['jaw']); at = lambda n: T(P[n] - P['jaw'])
-    # box, lid and belt hang on the post, not on the gun: the script bends the belt between the two (Andx_KAT1GunComponent)
+    # box, lid and belt hang on the post, not on the gun: the script bends the belt between the two (Andx_CoreMG3Component)
     A = armature('KAT1_MG3', C, [('w_root', None, Matrix()), ('w_turret_vertical', 'w_root', at('pitch')), ('w_gun', 'w_turret_vertical', at('pitch'))] + [('w_' + n[4:], 'w_root' if n.startswith(('gun_belt', 'gun_box', 'gun_lid')) else 'w_gun', at(n)) for n in P if n.startswith('gun_')])
     for k in range(LEVELS): lod('KAT1_MG3', by['MG3'], inv, A, k, C)
     for n, p in (('mount_bore', P['port']), ('mount_muzzle', P['muzzle'])): e = O.new(n, None); e.empty_display_size = .1; e.matrix_world = inv @ T(p); link(e, C, A, 'w_gun')
