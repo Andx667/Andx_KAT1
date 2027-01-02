@@ -20,8 +20,8 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 | --- | --- | --- | --- |
 | **5 t (troops)** | 14 seats | no | 200 |
 | **5 t (troops, MG3)** | 14 seats | yes | 300 |
-| **5 t (flatbed)** | 1,000 supplies | no | 180 |
-| **5 t (flatbed, MG3)** | 1,000 supplies | yes | |
+| **5 t (flatbed)** | 2,000 supplies | no | 180 |
+| **5 t (flatbed, MG3)** | 2,000 supplies | yes | |
 
 ## 7 t, six wheels
 
@@ -31,8 +31,8 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 | --- | --- | --- | --- |
 | **7 t (troops)** | 16 seats | no | 220 |
 | **7 t (troops, MG3)** | 16 seats | yes | 320 |
-| **7 t (flatbed)** | 1,500 supplies | no | 200 |
-| **7 t (flatbed, MG3)** | 1,500 supplies | yes | |
+| **7 t (flatbed)** | 2,000 supplies | no | 200 |
+| **7 t (flatbed, MG3)** | 2,000 supplies | yes | |
 | **7 t (mines)** | 72 mines for the trailer | no | 380, from corporal |
 | **7 t (tanker)** | 4,600 litres of fuel | no | 160 |
 | **7 t (tanker, MG3)** | 4,600 litres of fuel | yes | |
@@ -57,8 +57,8 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 
 | Name | Bed | MG3 | In Conflict |
 | --- | --- | --- | --- |
-| **10 t** | 2,500 supplies | no | 300 |
-| **10 t (MG3)** | 2,500 supplies | yes | |
+| **10 t** | 3,000 supplies | no | 300 |
+| **10 t (MG3)** | 3,000 supplies | yes | |
 | **10 t (troops)** | 20 seats, open | no | 260 |
 | **10 t (troops, MG3)** | 20 seats, open | yes | 360 |
 | **10 t (tanker)** | 6,900 litres of fuel | no | 240 |

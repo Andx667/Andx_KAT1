@@ -38,7 +38,7 @@ What is still open, the decisions that hold, the sizes with their sources, and e
 - Convoy flags: blue, green on the last vehicle, on the driver's side ([flyer "Achtung Kolonne"](https://www.bundeswehr.de/resource/blob/5953136/84b91075922e2eef574177979934370d/flyer-achtung-kolonne-data.pdf)). Yellow and black and white are not confirmed and left out.
 - Canvas: olive by default, camouflage is a setting. It can be put up and taken down on every 5 t and 7 t with a bed, also with the load of mines, which always starts with it up. Not on 10 t, tanker and cabins.
 - No versions that differ only in the canvas: one troop truck each for 5 t and 7 t. The four former open ones (`RETIRED` in `build_addon.py`) stay as files for missions and saved games.
-- Supplies only on beds without benches: 1000 (5 t), 1500 (7 t), 2500 (10 t). The repair truck is the exception with the 350 of the game's station.
+- Supplies only on beds without benches: 2000 (5 t and 7 t), 3000 (10 t), two rows of stacks behind each side board. The repair truck is the exception with the 350 of the game's station.
 - Cabin: tailgate folds down, ladder and antennas come out only while it is set up. White map board.
 - Conflict: only entries in the catalogue of the Bundeswehr Mod's faction, no scenario of our own, no trucks for the US side. 15 of 20 vehicles are offered at depots, because a depot has 20 places for all mods.
 - Own choices, not from Andx: supplies are lost with the truck, the repair truck has the tactical sign `Maintenance`.

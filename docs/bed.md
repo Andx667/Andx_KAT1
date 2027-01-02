@@ -46,9 +46,9 @@ Every truck with an empty bed carries **supplies**, for Conflict and other game 
 
 | Truck | Supplies |
 | --- | --- |
-| 5 t (flatbed) | 1,000 |
-| 7 t (flatbed) | 1,500 |
-| 10 t | 2,500 |
+| 5 t (flatbed) | 2,000 |
+| 7 t (flatbed) | 2,000 |
+| 10 t | 3,000 |
 
 Park near a supply store, go to the tailgate and hold the action to load or unload supplies, as on the game's own trucks. Stacks of crates on the bed show how much is on board, one for every 250. They also fit under the canvas.
 
