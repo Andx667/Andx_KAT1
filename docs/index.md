@@ -19,7 +19,7 @@ The KAT1 is the high-mobility truck family that the Bundeswehr has driven since 
 
 - **Carry soldiers:** up to 20 in the [bed](bed.md), with a canvas you can put up and take down
 - **Carry supplies:** up to [2,500](bed.md#supplies), with stacks that show the load
-- **Refuel vehicles:** [tankers](tanker.md) with 2,300 or 4,600 litres
+- **Refuel vehicles:** [tankers](tanker.md) with 4,600 or 6,900 litres
 - **Repair vehicles:** [repair truck](repair-truck.md) with a workshop you can enter
 - **Bring soldiers back:** [command post](command-post.md) your side can respawn at
 - **Lay mines:** [trailer MiV 85](mine-layer.md), towed by any KAT1

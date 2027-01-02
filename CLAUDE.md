@@ -91,6 +91,7 @@ Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek
 - An attached part has a destruction handler of its own that may hide it (`m_bAllowHideWreck`), now before, now after our burnt model comes. Give both the same model.
 - Colliders of two attached units push each other away and the truck jumps: those of the room belong to the body of the cabin, the room keeps only FireGeo (without any geometry the game logs an error).
 - A door of a cabin that people must not walk through: collider with usage `Vehicle`, 2.5 cm clear of floor and frame, `RigidBody` with `SimState Collision`, `ModelGeometry 1`, `Kinematic 1` in its prefab and `MergePhysics 1` in its slot. Without the last one it pushes against its own truck, which then trembles at up to 0.5 m/s for good. The collider follows `OverrideTransformLS`. A part hidden on the wreck keeps its collider: `Andx_CorePartComponent` switches it off.
+- Nothing between x 0.82 and 1.20 above the rear tyres below 1.44 m: so high they come with the springs pressed in. The plates with holes once hung there; the real ones sit on the frame.
 - A list of points (`array<vector>`) in a prefab is read wrongly: use single vector attributes.
 - `AddChild` moves a light: set its place afterwards with `SetOrigin`, in world coordinates.
 - Settings in the Game Master's window: one more entry in `Configs/Editor/AttributeLists/Edit.conf` and a class like `Andx_KAT1CanvasEditorAttribute`. `tool canvas 1` calls it (open the Game Master first).

@@ -2,7 +2,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
  ID "11D9A5EFBCD5610E"
  components {
   RigidBody "{51DAA09FECF52BBF}" {
-   Mass 13350
+   Mass 14750
   }
   SCR_BaseCompartmentManagerComponent "{20FB66C5DCB8DF72}" {
    CompartmentSlots {
