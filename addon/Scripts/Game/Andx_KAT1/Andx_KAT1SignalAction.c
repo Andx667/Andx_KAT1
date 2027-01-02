@@ -55,6 +55,9 @@ class Andx_KAT1SignalAction : ScriptedUserAction
 		if (!FindSignal() || RplSession.Mode() == RplMode.Client)
 			return;
 
+		if (m_sSignalName == Andx_KAT1RearWinch.TAILGATE && !IsOpen())
+			Andx_KAT1RearWinch.Stop(pOwnerEntity);
+
 		Andx_CoreSignalsComponent.Set(pOwnerEntity, m_sSignalName, !IsOpen());
 	}
 
