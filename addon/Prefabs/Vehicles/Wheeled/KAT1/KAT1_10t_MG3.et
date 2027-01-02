@@ -216,73 +216,87 @@ Vehicle : "{4F532097D03C3A37}Prefabs/Vehicles/Wheeled/KAT1/KAT1_10t_Base.et" {
     }
     EntitySlotInfo SupplyStorage_01 {
      PivotID "v_root"
-     Offset -0.55 1.58 0.04
-     Angles 0 1.2 0
+     Offset -0.55 1.58 0.145
+     Angles 0 0.3 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_02 {
      PivotID "v_root"
-     Offset 0.55 1.58 0.04
-     Angles 0 179.2 0
+     Offset 0.55 1.58 0.145
+     Angles 0 179.8 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_03 {
      PivotID "v_root"
-     Offset -0.55 1.58 -1.25
-     Angles 0 178.5 0
+     Offset -0.55 1.58 -1.045
+     Angles 0 179.6 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_04 {
      PivotID "v_root"
-     Offset 0.55 1.58 -1.25
-     Angles 0 0.6 0
+     Offset 0.55 1.58 -1.045
+     Angles 0 0.2 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_05 {
      PivotID "v_root"
-     Offset -0.55 1.58 -2.54
-     Angles 0 1 0
+     Offset -0.55 1.58 -2.235
+     Angles 0 0.3 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_06 {
      PivotID "v_root"
-     Offset 0.55 1.58 -2.54
-     Angles 0 181.2 0
+     Offset 0.55 1.58 -2.235
+     Angles 0 180.3 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_07 {
      PivotID "v_root"
-     Offset -0.55 1.58 -3.83
-     Angles 0 179.2 0
+     Offset -0.55 1.58 -3.425
+     Angles 0 179.8 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_08 {
      PivotID "v_root"
-     Offset 0.55 1.58 -3.83
-     Angles 0 -1.5 0
+     Offset 0.55 1.58 -3.425
+     Angles 0 -0.4 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_09 {
      PivotID "v_root"
-     Offset -0.55 1.58 -5.12
-     Angles 0 0.6 0
+     Offset -0.55 1.58 -4.615
+     Angles 0 0.2 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
     EntitySlotInfo SupplyStorage_10 {
      PivotID "v_root"
-     Offset 0.55 1.58 -5.12
-     Angles 0 181 0
+     Offset 0.55 1.58 -4.615
+     Angles 0 180.3 0
      MergePhysics 1
-     Prefab "{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
+    }
+    EntitySlotInfo SupplyStorage_11 {
+     PivotID "v_root"
+     Offset -0.55 1.58 -5.805
+     Angles 0 180.3 0
+     MergePhysics 1
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
+    }
+    EntitySlotInfo SupplyStorage_12 {
+     PivotID "v_root"
+     Offset 0.55 1.58 -5.805
+     Angles 0 -0.2 0
+     MergePhysics 1
+     Prefab "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
     }
    }
   }

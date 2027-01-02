@@ -1857,21 +1857,25 @@ CABIN_DOOR, ANTENNAS, LADDER = (prefab("KAT1_Shelter_" + n.lower(), "VehParts", 
 
 # ---------------------------------------------------------------- supplies: the game's own stacks and its own store, on the truck itself as on the UAZ-452. Only beds without benches carry them
 STACK = '"{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"'      # 250 each, 1.07 m wide, 1.23 m long, 1.11 m high: two side by side fit between the boards and below the canvas, the large ones do not
-STACK_ROWS = {"KAT1": 2, "KAT1_7t": 3, "KAT1_10t": 5}
+STACK_BOARDS = {"KAT1": (2, 2.52, 1), "KAT1_7t": (2, 2.82, 1), "KAT1_10t": (3, 2.38, 0.96)}      # side boards on each side, length of one (L in build_kat1.py), scale of the stacks: two in a row behind each board, on the 10 t that is 8 cm too long
+SMALL_STACK = prefab("KAT1_10t_SupplyStack", "VehParts", f'''GenericEntity : {STACK} {{
+ ID "@ID@"
+ scale 0.96
+}}''')
 SUPPLIES = "Configs/Resources/Supplies"
 
 
 def stacks(truck):
-    """from the front board to the rear, two in a row, not quite straight"""
-    out = []
-    for i in range(2 * STACK_ROWS[truck.key]):
-        row, side = divmod(i, 2)
+    """from the front board to the rear: two side by side, two rows behind each side board, not quite straight"""
+    out = []; boards, length, scale = STACK_BOARDS[truck.key]; pitch = 1.24 * scale
+    for i in range(4 * boards):
+        row, side = divmod(i, 2); board, half = divmod(row, 2)
         out.append(f'''EntitySlotInfo SupplyStorage_{i + 1:02} {{
  PivotID "v_root"
- Offset {(-0.55, 0.55)[side]} 1.58 {0.04 - 1.29 * row:.2f}
- Angles 0 {180 * ((row + side) % 2) + (1.2, -0.8, -1.5, 0.6, 1)[i % 5]} 0
+ Offset {(-0.55, 0.55)[side]} 1.58 {0.74 - length * (board + 0.5) + pitch * (0.5 - half):.3f}
+ Angles 0 {180 * ((row + side) % 2) + (0.3, -0.2, -0.4, 0.2, 0.3)[i % 5]} 0
  MergePhysics 1
- Prefab {STACK}
+ Prefab {STACK if scale == 1 else ref(SMALL_STACK)}
 }}''')
     return out
 
