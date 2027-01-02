@@ -2,7 +2,7 @@
 
 ![MG3 on its ring over the cab](images/mg3.jpg)
 
-The MG3 versions have a ring over the roof hatch. The gunner stands where the middle passenger sits in the other versions, so there is no middle seat.
+The MG3 versions have a ring over the roof hatch. The gunner stands where the middle passenger sits in the other versions, so there is no middle seat. To leave the truck, the gunner looks ahead over the gun: **Get out** appears there.
 
 - **Get in** at either cab door, or switch from another seat in the cab.
 - **Aim:** on its mount the gun swings 20 degrees to the left and 5 to the right.
