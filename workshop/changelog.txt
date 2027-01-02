@@ -5,6 +5,7 @@
 - Command post: the side boards can only be changed from outside
 - The cabin door is easier to reach
 - The rear winch is blocked while the tailgate is down
+- Fixed: on a server, players who got up from a seat in the cabin were stuck at the desk. They now stand behind the chair
 - Fixed: the MG3 gunner could not leave the truck
 - Fixed: the perforated plate behind the cab clipped into the rear wheels. The bed now rests on cross beams as on the real truck
 
