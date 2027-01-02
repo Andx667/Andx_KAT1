@@ -121,13 +121,22 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
      Radius 0.6
      Omnidirectional 1
     }
+    UserActionContext "{A0AFA26582467973}" {
+     ContextName "cabindoor_open"
+     Position PointInfo "{0D4E8B468F3E1049}" {
+      PivotID "v_root"
+      Offset 0.55 2.5 -5.50
+     }
+     Radius 0.35
+     Omnidirectional 1
+    }
     UserActionContext "{6A78E20337822951}" {
      ContextName "post"
      Position PointInfo "{F8886D8E61D125D7}" {
       PivotID "v_root"
-      Offset 0 2.15 -5.01
+      Offset 0.79 2.05 -5.01
      }
-     Radius 0.7
+     Radius 0.5
      Omnidirectional 1
     }
     UserActionContext "{2C07414787A5196C}" {
@@ -181,7 +190,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
     }
     Andx_KAT1CabinDoorAction "{4EE66AC14807F529}" {
      ParentContextList {
-      "cabindoor" "cabindoor_int"
+      "cabindoor" "cabindoor_int" "cabindoor_open"
      }
      Duration 0.5
     }

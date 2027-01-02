@@ -454,13 +454,16 @@ COVER_ACTIONS = [f'''Andx_CoreWindowCoversAction {I(f"actcovers{fit}")} {{
 }}''' for fit in (1, 0)]
 
 
+WINCH_AT = {"KAT1": -1.24, "KAT1_7t": -0.93, "KAT1_10t": -2.35}      # middle of the winch beside the frame, WY in model/winch.py; its lever is on the outside
+
+
 def contexts():
-    return [context("door_l01", "v_door_l01", "-0.1 0 -0.55", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.55", 0.7, "0 90 0"),
+    return [context("door_l01", "v_door_l01", "-0.1 0 -0.85", 0.7, "0 -90 0"), context("door_r01", "v_door_r01", "0.1 0 -0.85", 0.7, "0 90 0"),
                 context("door_l01_int", "v_door_l01", "0.1 0.1 -0.5", 0.35, "0 90 0"), context("door_r01_int", "v_door_r01", "-0.1 0.1 -0.5", 0.35, "0 -90 0"),
                 *(context(p, p, "0 0.15 0.1", 0.3) for p in ("driver_idle", "passenger_m_idle", "passenger_r_idle")),
-                context("light_switch", "v_body", "-0.3 0.9 3.33", 0.12), context("light_hazard", "v_body", "-0.1 0.9 3.33", 0.12),
-                context("hatch", "v_body", f"0 {HATCH_AT[2] - 1:.3f} {HATCH_AT[1]}", 0.4), context("hatch_out", "v_body", f"0 {HATCH_AT[2] - 0.75:.3f} {HATCH_AT[1]}", 0.5),
-                *(context("winch_" + e, "v_body", winch_end(e, -1), 0.35) for e in ("front", "rear")), context("winch_cab", "v_body", "0.1 0.9 3.33", 0.1),
+                context("light_switch", "v_body", "-0.54 0.91 3.44", 0.05), context("light_hazard", "v_body", "-0.515 0.94 3.5", 0.05),      # In_Knob_Light and In_Knob_Hazard of the model, 7 cm apart
+                context("hatch", "v_body", f"0 1.8 {HATCH_AT[1]}", 0.4), context("hatch_out", "v_body", f"0 1.95 {HATCH_AT[1]}", 0.4),
+                *(context("winch_" + e, "v_body", winch_end(e, -1), 0.35) for e in ("front", "rear")), context("winch_cab", "v_body", "0.1 0.9 3.33", 0.1), context("winch_side", "v_body", f"0.9 0.02 {WINCH_AT[TRUCK.key]}", 0.5),
                 context("covers_l", "v_root", "-0.95 1.8 3.75", 0.35), context("covers_r", "v_root", "0.95 1.8 3.75", 0.35), context("covers_cab", "v_root", "0 2.25 3.6", 0.35),
                 context("flag", "v_root", f"{FLAG_AT[0]} 1.45 {FLAG_AT[1]}", 0.4), context("plate_front", "v_body", "0 0.22 3.68", 0.35, "0 0 0"), context("plate_rear", "v_body", f"-0.98 -0.175 {TRUCK.plate}", 0.35, "0 180 0"),
                 *(context("tailgate_" + s, "v_body", f"{x} 0.62 {TRUCK.body['bones']['v_tailgate'][1]}", 0.35) for s, x in (("l", -1.1), ("r", 1.1)))]
@@ -504,7 +507,11 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  m_bRear {int(e == "rear")}
 }}''' for e in ("front", "rear")), f'''Andx_KAT1WinchPullAction {I("actpull")} {{
  ParentContextList {{
-  "winch_front" "winch_rear" "winch_cab"
+  "winch_front" "winch_rear" "winch_side"
+ }}
+}}''', f'''Andx_KAT1WinchCabAction {I("actpullcab")} {{
+ ParentContextList {{
+  "winch_cab"
  }}
 }}''']
 
@@ -519,7 +526,18 @@ STAND = {"l1": "-0.5 1.68 -1.9", "r1": "0 1.68 -2.25"}      # cabin: where playe
 
 
 def get_up(text, seat):
-    """Get out and jump out of a seat of the cabin: our own actions"""
+    """Get in, get out and jump out of a seat of the cabin: our own actions"""
+    head = f'CompartmentAction SCR_GetInUserAction "{{{CARGO_IDS[0]}}}" {{'
+    assert head in text
+    text = text.replace(head, f'''CompartmentAction Andx_KAT1CabinGetInAction {I("cabinGetIn" + seat)} {{
+ UIInfo SCR_ActionUIInfo {I("cabinGetIninfo" + seat)} : "{{DE16A921564FEEE1}}Prefabs/Vehicles/Core/Configs/Actions/ActionUIInfo/ActionUIInfo_GetInPassenger.conf" {{
+  Name "#AR-UserAction_GetIn"
+  Icon "{{04EF6B438A9F69A1}}UI/Textures/UserActions/getinaction.edds"
+  m_sIconName "passenger"
+ }}
+ Duration 0
+ CanAggregate 1
+ "Sort Priority" 3''')
     for kind, old in (("GetOut", CARGO_IDS[1]), ("JumpOut", CARGO_IDS[2])):
         head = f'{kind}Action SCR_{kind}Action "{{{old}}}" {{'
         assert head in text
@@ -594,7 +612,7 @@ def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, mo
   }}
   ActionsManagerComponent "{{2CD4A765B4482F53}}" {{
    ActionContexts {{
-{indent(nl.join([context("door_rear", "door_rear", door, 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", *(("0 0.15 0", 0.5) if inside else ("0 0.05 0", 0.3))) for s in seats)]), 4)}
+{indent(nl.join([context("door_rear", "door_rear", door, 0.8 if inside else 0.6, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", *(("0 0.15 0", 0.5) if inside else ("0 0.05 0", 0.3))) for s in seats)]), 4)}
    }}
    additionalActions {{
 {indent(storage("door_rear"), 4) if store else ""}
@@ -1797,10 +1815,10 @@ def workshop_unit():
    ActionContexts {{
     UserActionContext "{{5DE2DEF6D279E725}}" {{
      Position PointInfo "{{5DE2DEF6DC4530F5}}" {{
-      Offset 0.75 1.95 {edge - 0.05:.2f}
+      Offset -0.75 2.05 {edge - 0.05:.2f}
       Angles 0 180 0
      }}
-     Radius 0.6
+     Radius 0.35
     }}
    }}
    additionalActions {{
@@ -2070,7 +2088,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
  Duration 10
 }}''')
     if bed:
-        places.append(context("flap", "v_root", f"0 2.55 {truck.body['bones']['v_tailgate'][1] - 0.02:.2f}", 0.6)); acts.append(f'''Andx_KAT1CanvasFlapAction {I("actflap")} {{
+        places.append(context("flap", "v_root", f"0 2.7 {truck.body['bones']['v_tailgate'][1] - 0.02:.2f}", 0.6)); acts.append(f'''Andx_KAT1CanvasFlapAction {I("actflap")} {{
  ParentContextList {{
   "flap"
  }}
@@ -2078,10 +2096,11 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 }}''')
     if cabin:
         edge = truck.body["bones"]["v_tailgate"][1]; places.append(context("cabindoor_int", "v_root", f"-0.15 2.75 {SH['rear'] + 0.16:.2f}", 0.6))      # from inside: nobody may be shut in, not even after the cabin was packed up
-        for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 1.2, 0.5)):
+        places.append(context("cabindoor_open", "v_root", f"{SH['hinge'][0] + 0.05:.2f} 2.5 {SH['hinge'][1] - 0.9:.2f}", 0.35))      # handle of the open door, which stands out to the rear: closing it from the ground
+        for cls, ctx, off, r, t in (("CommandPostAction", "post", f"{SH['ladder'][0] - 0.02:.2f} 2.05 {edge - 0.05:.2f}", 0.5, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 1.2, 0.5)):
             places.append(context(ctx, "v_root", off, r)); acts.append(f'''Andx_KAT1{cls} {I("act" + ctx)} {{
  ParentContextList {{
-  "{ctx}" "cabindoor_int"
+  "{ctx}" "cabindoor_int"{' "cabindoor_open"' * (ctx == "cabindoor")}
  }}
  Duration {t}
 }}''')

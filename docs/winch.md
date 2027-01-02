@@ -10,7 +10,7 @@ Every KAT1 has a winch beside the frame. Its cable of **40 m** leaves the truck 
 2. Choose **Take winch hook**. You now carry the hook, and the cable follows you.
 3. Walk to something solid: a tree, a building or another vehicle.
 4. Stand close in front of it, look at the hook and choose **Attach hook**. If nothing solid is in reach, the hook is laid on the ground.
-5. **Release the handbrake**, then choose **Winch in** at the truck or on the driver's seat. The truck pulls itself towards the hook.
+5. **Release the handbrake**, then choose **Winch in** at the hook's corner, at the winch on the right side of the frame or on the driver's seat, looking at the dashboard. The truck pulls itself towards the hook.
 6. Choose **Stop winch**, then **Stow winch hook** at the same corner.
 
 ## Pull another vehicle

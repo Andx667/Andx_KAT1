@@ -25,13 +25,14 @@ All special functions work like doors: look at the part and use the action that 
 | Rear edge of the canvas | Close the [flap](bed.md#canvas), roll it up |
 | Right rear corner of the bed | Put up the [canvas](bed.md#canvas), take it down (5 t and 7 t) |
 | Side boards | Open and close each one (while the canvas is down) |
-| Front and rear, right side | Take the [winch](winch.md) hook |
+| Front and rear, right side | Take the [winch](winch.md) hook, winch in |
+| Winch beside the frame, right side | Winch in, stop the [winch](winch.md) |
 | Pump at the rear of the tanker | [Refuel](tanker.md) vehicles and canisters |
-| Rear of the command post | [Set it up](command-post.md), pack it up, open the cabin door |
-| Rear of the repair truck | Take [repair kits](repair-truck.md), load supplies, set up the workshop, open the cabin door |
+| Rear of the command post | [Set it up](command-post.md) and pack it up at the stowed ladder, right of the door. Open the cabin door |
+| Rear of the repair truck | Take [repair kits](repair-truck.md), load supplies, set up the workshop right of the door, open the cabin door |
 | Tailgate | Climb into the bed, open the storage |
 | Roof hatch, from inside or outside | Open and close it (versions without MG3) |
 | Number plates | Tape them over, remove the tape |
 | Left end of the front bumper | Put up a [convoy flag](customise.md#convoy-flags), take it down |
 | Lower corners of the windscreen, from outside | Attach [window covers](customise.md#window-covers), remove them |
-| Dashboard | Lights, blackout lights, high beam, hazard lights |
+| Dashboard, in front of the driver | Light switch: lights, blackout lights, high beam. Red button beside it: hazard lights |

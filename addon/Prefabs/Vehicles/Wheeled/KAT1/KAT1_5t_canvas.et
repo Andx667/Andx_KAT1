@@ -116,7 +116,7 @@ Vehicle : "{CA335426845C923F}Prefabs/Vehicles/Wheeled/KAT1/KAT1_Base.et" {
      ContextName "flap"
      Position PointInfo "{753E55B509EC2774}" {
       PivotID "v_root"
-      Offset 0 2.55 -4.38
+      Offset 0 2.7 -4.38
      }
      Radius 0.6
      Omnidirectional 1

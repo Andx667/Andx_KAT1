@@ -3,8 +3,12 @@
 - More supplies on the empty beds, two rows of stacks behind each side board: 2,000 on the 5 t and 7 t, 3,000 on the 10 t
 - Command post and repair truck: after getting up in the cabin you can sit down again right at the seat
 - Command post: the side boards can only be changed from outside
-- The cabin door is easier to reach
+- Troop trucks: Get in at the rear no longer covers the winch, the tailgate and the flap of the canvas
+- The cabin door is easier to reach: Get in no longer covers it while it is closed, and the open door can be closed from the ground
+- Repair truck: the storage is now left of the cabin door, the workshop is set up at the stowed ladder on the right
 - The rear winch is blocked while the tailgate is down
+- The winch can also be worked at the winch itself, right side of the frame. In the cab only the driver can use it
+- Light switch, hazard lights, roof hatch, cab doors and the command post are used where the real controls are
 - Fixed: on a server, players who got up from a seat in the cabin were stuck at the desk. They now stand behind the chair
 - Fixed: the MG3 gunner could not leave the truck
 - Fixed: the perforated plate behind the cab clipped into the rear wheels. The bed now rests on cross beams as on the real truck

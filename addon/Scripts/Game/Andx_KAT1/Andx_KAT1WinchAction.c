@@ -82,3 +82,13 @@ class Andx_KAT1WinchPullAction : Andx_CoreWinchPullAction
 			super.PerformAction(pOwnerEntity, pUserEntity);
 	}
 }
+
+//! Start or stop winding from the cab: only the driver, who steers and holds the brakes
+class Andx_KAT1WinchCabAction : Andx_KAT1WinchPullAction
+{
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeShownScript(IEntity user)
+	{
+		return Andx_CoreVehicle.IsDriver(user, GetOwner()) && super.CanBeShownScript(user);
+	}
+}
