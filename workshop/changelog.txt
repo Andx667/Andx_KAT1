@@ -1,6 +1,7 @@
 2.1.0
 - The fuel tankers carry more: two tanks with 4600 l on the 7 t, three tanks with 6900 l on the 10 t
 - More supplies on the empty beds, two rows of stacks behind each side board: 2,000 on the 5 t and 7 t, 3,000 on the 10 t
+- The rear winch is blocked while the tailgate is down
 - Fixed: the MG3 gunner could not leave the truck
 - Fixed: the perforated plate behind the cab clipped into the rear wheels. The bed now rests on cross beams as on the real truck
 

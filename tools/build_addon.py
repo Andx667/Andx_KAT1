@@ -497,12 +497,12 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  }}
  Duration 2
  m_eFlag {f}
-}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_CoreWinchHookAction {I("actwinch" + e)} {{
+}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
  ParentContextList {{
   "winch_{e}"
  }}
  m_bRear {int(e == "rear")}
-}}''' for e in ("front", "rear")), f'''Andx_CoreWinchPullAction {I("actpull")} {{
+}}''' for e in ("front", "rear")), f'''Andx_KAT1WinchPullAction {I("actpull")} {{
  ParentContextList {{
   "winch_front" "winch_rear" "winch_cab"
  }}

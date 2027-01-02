@@ -280,7 +280,12 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	{
 		SignalsManagerComponent signals;
 		if (FindTailgate(signals) && signals.GetSignalValue(m_iTailgate) != open)
+		{
+			if (open)
+				Andx_KAT1RearWinch.Stop(GetOwner());
+
 			Andx_CoreSignalsComponent.Set(GetOwner(), TAILGATE, open);
+		}
 	}
 
 	//------------------------------------------------------------------------------------------------
