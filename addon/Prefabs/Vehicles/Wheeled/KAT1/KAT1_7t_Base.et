@@ -1049,7 +1049,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      ContextName "door_l01"
      Position PointInfo "{FB2C705E98B13180}" {
       PivotID "v_door_l01"
-      Offset -0.1 0 -0.55
+      Offset -0.1 0 -0.85
       Angles 0 -90 0
      }
      Radius 0.7
@@ -1059,7 +1059,7 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      ContextName "door_r01"
      Position PointInfo "{F04ACDACFEDFDEC0}" {
       PivotID "v_door_r01"
-      Offset 0.1 0 -0.55
+      Offset 0.1 0 -0.85
       Angles 0 90 0
      }
      Radius 0.7
@@ -1116,25 +1116,25 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      ContextName "light_switch"
      Position PointInfo "{8A1F56772972A790}" {
       PivotID "v_body"
-      Offset -0.3 0.9 3.33
+      Offset -0.54 0.91 3.44
      }
-     Radius 0.12
+     Radius 0.05
      Omnidirectional 1
     }
     UserActionContext "{FA37B848B30EB50D}" {
      ContextName "light_hazard"
      Position PointInfo "{CB204CEF5ABC4CE0}" {
       PivotID "v_body"
-      Offset -0.1 0.9 3.33
+      Offset -0.515 0.94 3.5
      }
-     Radius 0.12
+     Radius 0.05
      Omnidirectional 1
     }
     UserActionContext "{95633DD2FFB287A3}" {
      ContextName "hatch"
      Position PointInfo "{3A6310B821654C0F}" {
       PivotID "v_body"
-      Offset 0 1.975 3.0
+      Offset 0 1.8 3.0
      }
      Radius 0.4
      Omnidirectional 1
@@ -1143,9 +1143,9 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
      ContextName "hatch_out"
      Position PointInfo "{D222EC1D8F5D6074}" {
       PivotID "v_body"
-      Offset 0 2.225 3.0
+      Offset 0 1.95 3.0
      }
-     Radius 0.5
+     Radius 0.4
      Omnidirectional 1
     }
     UserActionContext "{4EAAB15B2A8F105E}" {
@@ -1173,6 +1173,15 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
       Offset 0.1 0.9 3.33
      }
      Radius 0.1
+     Omnidirectional 1
+    }
+    UserActionContext "{647215FAD12AB338}" {
+     ContextName "winch_side"
+     Position PointInfo "{77396EDE2695F7CE}" {
+      PivotID "v_body"
+      Offset 0.9 0.02 -0.93
+     }
+     Radius 0.5
      Omnidirectional 1
     }
     UserActionContext "{82BA76989483B061}" {
@@ -1344,7 +1353,12 @@ Vehicle : "{E03D5609EEA6E03D}Prefabs/Vehicles/Core/Wheeled_Truck_Base.et" {
     }
     Andx_KAT1WinchPullAction "{54672A55F6863458}" {
      ParentContextList {
-      "winch_front" "winch_rear" "winch_cab"
+      "winch_front" "winch_rear" "winch_side"
+     }
+    }
+    Andx_KAT1WinchCabAction "{A1E12D8762497705}" {
+     ParentContextList {
+      "winch_cab"
      }
     }
    }

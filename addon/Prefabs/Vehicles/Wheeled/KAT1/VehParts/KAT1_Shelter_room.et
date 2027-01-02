@@ -45,7 +45,15 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
    }
    CompartmentSlots {
     CargoCompartmentSlot Passenger_l1 : "{37948103A66BDE7B}Prefabs/Vehicles/Wheeled/Ural4320/CargoCompartment_Ural4320.conf" {
-     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+     CompartmentAction Andx_KAT1CabinGetInAction "{E86569B3B9E0F81B}" {
+      UIInfo SCR_ActionUIInfo "{7D756DCE0F2B994B}" : "{DE16A921564FEEE1}Prefabs/Vehicles/Core/Configs/Actions/ActionUIInfo/ActionUIInfo_GetInPassenger.conf" {
+       Name "#AR-UserAction_GetIn"
+       Icon "{04EF6B438A9F69A1}UI/Textures/UserActions/getinaction.edds"
+       m_sIconName "passenger"
+      }
+      Duration 0
+      CanAggregate 1
+      "Sort Priority" 3
       ParentContextList {
        "door_rear" "passenger_l1"
       }
@@ -104,7 +112,15 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
      }
     }
     CargoCompartmentSlot Passenger_r1 : "{37948103A66BDE7B}Prefabs/Vehicles/Wheeled/Ural4320/CargoCompartment_Ural4320.conf" {
-     CompartmentAction SCR_GetInUserAction "{5086CC2FCCAA457D}" {
+     CompartmentAction Andx_KAT1CabinGetInAction "{ACC13794F77F0970}" {
+      UIInfo SCR_ActionUIInfo "{4D12EA5A9762A12D}" : "{DE16A921564FEEE1}Prefabs/Vehicles/Core/Configs/Actions/ActionUIInfo/ActionUIInfo_GetInPassenger.conf" {
+       Name "#AR-UserAction_GetIn"
+       Icon "{04EF6B438A9F69A1}UI/Textures/UserActions/getinaction.edds"
+       m_sIconName "passenger"
+      }
+      Duration 0
+      CanAggregate 1
+      "Sort Priority" 3
       ParentContextList {
        "door_rear" "passenger_r1"
       }
@@ -173,7 +189,7 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
       Offset 0 -0.45 -0.3
       Angles 0 180 0
      }
-     Radius 1.1
+     Radius 0.8
      Omnidirectional 0
     }
     UserActionContext "{6A43ACB5A968DF4C}" {

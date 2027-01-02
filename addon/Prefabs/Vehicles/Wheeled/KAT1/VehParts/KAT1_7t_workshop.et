@@ -18,10 +18,10 @@ GenericEntity : "{B7DE6834C8563C93}Prefabs/Vehicles/Core/Vehicle_RepairBox_Base.
    ActionContexts {
     UserActionContext "{5DE2DEF6D279E725}" {
      Position PointInfo "{5DE2DEF6DC4530F5}" {
-      Offset 0.75 1.95 -5.01
+      Offset -0.75 2.05 -5.01
       Angles 0 180 0
      }
-     Radius 0.6
+     Radius 0.35
     }
    }
    additionalActions {

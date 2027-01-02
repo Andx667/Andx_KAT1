@@ -7,7 +7,7 @@ class Andx_KAT1CabinLockComponentClass : SCR_BaseLockComponentClass
 class Andx_KAT1CabinLockComponent : SCR_BaseLockComponent
 {
 	//------------------------------------------------------------------------------------------------
-	protected bool IsShutOut(IEntity user)
+	bool IsShutOut(IEntity user)
 	{
 		Andx_KAT1CommandPostComponent post = Andx_KAT1CommandPostComponent.Cast(GetOwner().GetRootParent().FindComponent(Andx_KAT1CommandPostComponent));
 		return post && !post.IsDoorOpen() && !post.IsInside(user);
@@ -26,5 +26,19 @@ class Andx_KAT1CabinLockComponent : SCR_BaseLockComponent
 	override bool IsLocked(IEntity user, BaseCompartmentSlot compartmentSlot)
 	{
 		return IsShutOut(user) || super.IsLocked(user, compartmentSlot);
+	}
+}
+
+//! Get in, from the rear or at the seat. Not shown in front of the closed door: greyed out it would cover the actions for the door, the ladder and the winch
+class Andx_KAT1CabinGetInAction : SCR_GetInUserAction
+{
+	//------------------------------------------------------------------------------------------------
+	override bool CanBeShownScript(IEntity user)
+	{
+		Andx_KAT1CabinLockComponent lock = Andx_KAT1CabinLockComponent.Cast(m_pLockComp);
+		if (lock && lock.IsShutOut(user))
+			return false;
+
+		return super.CanBeShownScript(user);
 	}
 }
