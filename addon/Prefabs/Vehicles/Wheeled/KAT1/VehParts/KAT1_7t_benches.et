@@ -837,7 +837,7 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
       Offset 0 0 0
       Angles 0 180 0
      }
-     Radius 1.1
+     Radius 0.6
      Omnidirectional 0
     }
     UserActionContext "{6A43ACB5A968DF4C}" {

@@ -127,6 +127,7 @@ Arma Reforger mod: the Bundeswehr's KAT1 trucks, made by scripts like the Fennek
 - A new spawn is refused with `NOT_ALLOWED_TIMER` until the respawn timer has run out.
 
 ## Test commands
+- Points for actions: a large radius covers its neighbours, and a greyed out action counts too (Get in at the closed cabin door hid the door, the ladder and the winch). Hide what cannot be done there, keep the radius small, and test by looking: `view` tells what the game offers. To turn the view by script: on foot `SetHeadingAngle` and `GetInputContext().SetAimingAngles`, in a seat `GetInputContext().SetLookAtAngles`, all in radians.
 - Flat world for driving tests: `worlds/Tests/TestFramework/Autotest_GameMode_Plain.ent`. `spawn prefab x z yaw keep` leaves the vehicle before it, `pick "x z"` takes the nearest, `trailer` prints the state of trailer and mines, `mine prefab x z depth` lays an armed mine, `hitch` and `fuel` test coupling and tanker.
 - Open the Game Master (`tool gm KAT1`) first, or the world stands still.
 - Test in the flat world and in the Game Master: some faults show only in one. Spawn only on a free place, a second truck in the same spot pushes the first away.

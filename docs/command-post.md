@@ -7,7 +7,7 @@ The **7 t (command post)** carries a closed radio cabin on its bed. Once it is s
 ## Set it up
 
 1. Park the truck on fairly level ground, with about **3 m of room behind it**. Switch off the engine.
-2. Go to the rear and choose **Set up command post**. The tailgate folds down, the ladder comes out and the antennas go up. This takes about five seconds.
+2. Go to the rear, look at the stowed ladder right of the door and choose **Set up command post**. The tailgate folds down, the ladder comes out and the antennas go up. This takes about five seconds.
 3. Choose **Open cabin door** and climb the ladder.
 
 **Pack up command post** puts everything back. The truck also packs up by itself when it drives off or when somebody closes the tailgate.
