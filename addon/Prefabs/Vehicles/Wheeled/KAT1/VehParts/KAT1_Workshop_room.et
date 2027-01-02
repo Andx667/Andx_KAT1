@@ -10,7 +10,8 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
      AnimDoorIndex 2
      ContextName "PassengerR"
      EntryPositionInfo PointInfo "{C992CC01EA9F5933}" {
-      PivotID "passenger_getin"
+      PivotID "passenger_r1_idle"
+      Offset 0 0 0.25
      }
      ExitPositionInfo PointInfo "{951A3E19AEECFFBB}" {
       PivotID "passenger_getout_r"
@@ -27,7 +28,8 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
      AnimDoorIndex 3
      ContextName "PassengerL"
      EntryPositionInfo PointInfo "{F022A1E028D58704}" {
-      PivotID "passenger_getin"
+      PivotID "passenger_l1_idle"
+      Offset 0 0 0.25
      }
      ExitPositionInfo PointInfo "{7ACE32175ACBC59F}" {
       PivotID "passenger_getout_l"
@@ -167,18 +169,18 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
      ContextName "passenger_l1"
      Position PointInfo "{32D932E5B84707A1}" {
       PivotID "passenger_l1_idle"
-      Offset 0 0.05 0
+      Offset 0 0.15 0
      }
-     Radius 0.3
+     Radius 0.5
      Omnidirectional 1
     }
     UserActionContext "{DA62C0E3386496D0}" {
      ContextName "passenger_r1"
      Position PointInfo "{3434A4A169A429FC}" {
       PivotID "passenger_r1_idle"
-      Offset 0 0.05 0
+      Offset 0 0.15 0
      }
-     Radius 0.3
+     Radius 0.5
      Omnidirectional 1
     }
    }

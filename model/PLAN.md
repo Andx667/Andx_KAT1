@@ -38,7 +38,7 @@ What is still open, the decisions that hold, the sizes with their sources, and e
 - Convoy flags: blue, green on the last vehicle, on the driver's side ([flyer "Achtung Kolonne"](https://www.bundeswehr.de/resource/blob/5953136/84b91075922e2eef574177979934370d/flyer-achtung-kolonne-data.pdf)). Yellow and black and white are not confirmed and left out.
 - Canvas: olive by default, camouflage is a setting. It can be put up and taken down on every 5 t and 7 t with a bed, also with the load of mines, which always starts with it up. Not on 10 t, tanker and cabins.
 - No versions that differ only in the canvas: one troop truck each for 5 t and 7 t. The four former open ones (`RETIRED` in `build_addon.py`) stay as files for missions and saved games.
-- Supplies only on beds without benches: 1000 (5 t), 1500 (7 t), 2500 (10 t). The repair truck is the exception with the 350 of the game's station.
+- Supplies only on beds without benches: 2000 (5 t and 7 t), 3000 (10 t), two rows of stacks behind each side board. The repair truck is the exception with the 350 of the game's station.
 - Cabin: tailgate folds down, ladder and antennas come out only while it is set up. White map board.
 - Conflict: only entries in the catalogue of the Bundeswehr Mod's faction, no scenario of our own, no trucks for the US side. 15 of 20 vehicles are offered at depots, because a depot has 20 places for all mods.
 - Own choices, not from Andx: supplies are lost with the truck, the repair truck has the tactical sign `Maintenance`.
@@ -60,7 +60,7 @@ Sources: Ulrichs Referenzbilder, [5 t](https://www.ulrichwrede.de/rundgang-um-fa
 - All: ground clearance 0.42 m, fording 1.20 m, tyres 14.00 R 20. The source gives 1600 rpm for the 5 t's power, which looks low for a rated speed. For the 7 t it gives 253 kW and 320 PS, which do not fit together; the sign on a truck in `refs/mns` (DSC04153) says 320 PS.
 - Measured on photos of the 5 t, about 5 cm off: bumper 1.41 m ahead of the front axle, bed ends 2.11 m behind the rear axle, side boards from 1.50 to 2.32 m.
 - **Winch:** Rotzler 7000H/2-58 after its rating plate: 49, 55 and 61 kN, 40 m of 14 mm rope.
-- **Tanker 10 t:** "Tankanlage 4600", two tanks and a pump, after `refs/mns` 10to 1. The 7 t with one tank of 2,300 l is our own version; a model maker sells a 7 t with the whole unit.
+- **Tanker 10 t:** "Tankanlage 4600", two tanks and a pump, after `refs/mns` 10to 1. The 7 t carries the whole unit, as a model maker sells it. The third tank on the 10 t is our own addition, wanted by Andx (2027-01-02): the bed looked empty.
 - **MiV 85:** measured in `refs/024 ...` with the wheel (1.26 m) and the plate (0.52 m) as scale, about 5 cm off.
 - **Cabin:** FM2 (Dornier, Zeppelin), 4.25 x 2.20 x 2.07 m, outside, roof and inside measured in `refs/fm2`.
 - **MG3:** bore 0.33 m above the plate of the ring. The gun with cradle, bracket and box is the model of kingstonlee96 (CC BY 4.0, `third_party/`), wanted by Andx instead of our own and the same as on the Unimog; its notch and bead are a little wider than real, so that they show on a screen. Roller, brake and clamp are measured on close-ups of the same mount. Its gun rest is left out: it had no use in the game.
@@ -98,7 +98,7 @@ No source was found for these.
 - **Close-up parts of the cabin** (`cabin_closeup.py`): places and sizes from the coarse parts, because the photos of the cabin (`refs/fm2`) were not at hand. Guessed: depth and shape of the openings in the castings, section of the chain links, heads of rivets and bolts, bent edges of the roof steps, knobs of the lids
 - **Sharpness of chassis and bed** in pixels per metre: 5 t 466 and 511, 7 t 422 and 356, 10 t 407 and 333. The beds of 7 t and 10 t stay below 400, because tank and benches share their sheet. Undersides have half of that
 - **Close-up parts of the trailer** (`miv_closeup.py`, `miv_details.py`): shapes by eye from `refs/024 ...`, places and sizes from the coarse parts, about 1 cm off. Guessed: course of the hoses and cables where another part hides them, place of the horn, marker lamp at the rear (only the left one is on a photo), weld seams, underside of the engine. Sheet `Trailer` 343 pixels per metre, not the 400 aimed at. Left out: writing on the hydraulic tank, the makers' names
-- **Close-up parts of the tank units** (`tank_closeup.py`): shapes by eye from `019 ...` (see SOURCES.md), _DSC2655 to 2709 (10 t), places and sizes from the coarse parts. Guessed: everything on the 7 t that differs (closed branch on the manhole, pressure vessel, leads to the valve), pipes behind the pumps, back of the hose reels, course of the leads, rings in the floor for the hooks, weld seams. Left out: the makers' names
+- **Close-up parts of the tank units** (`tank_closeup.py`): shapes by eye from `019 ...` (see SOURCES.md), _DSC2655 to 2709 (10 t), places and sizes from the coarse parts. Guessed: pipes behind the pumps, back of the hose reels, course of the leads, rings in the floor for the hooks, weld seams. Left out: the makers' names
 - **Mirrors:** place of the right one, direction and field of view of all
 - **Bed:** all benches, planks from above, amount of dirt. Camouflage of the 7 t is that of the 5 t stretched by a tenth, on the 10 t repeated on the third board; roof parts of the 5 t come from a 7 t
 - **Canvas:** camouflage in the middle of the roof and at the front, look of the rolled up flap
@@ -106,7 +106,7 @@ No source was found for these.
 - **Signs and flag:** size and place of the tactical sign on the tailgate, place and size of the flag holder
 - **Window covers:** windscreen cover in one part, straps at the pillars, colours, caps on the headlamps in one size. The brackets around windscreen and door windows are on the photos (`refs/commons/front_left`)
 - **Winch:** winding speed, places where the rope leaves on 5 t and 7 t
-- **Tank units:** width of the tanks, weight (10 t 1.2 t empty, 7 t 1.6 t with fuel), places of gauges, valve and pressure vessel
+- **Tank units:** width of the tanks, weight (empty 1.2 t on the 7 t, 1.7 t on the 10 t), places of gauges, valve and pressure vessel
 - **MiV 85:** weight 2.9 t, centre of mass, springs, weight of a mine (7.5 kg), spacing, size of the cages, arms of the wheels, underside, inside of the chute
 - **Command post:** width and front of the two units at the front end, antennas, places of racks, right desk, map board, clock, distribution board. The monitor is of today: Andx wanted a modern, larger one for LOST instead of the tube of the photos
 - **Repair truck:** the whole inside (`workshop_room.py`)

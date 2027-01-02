@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{1673B356C79206A8}Prefabs/Vehicles/Wheeled/KAT1/VehParts/KAT1_10t_SupplyStack.et"
+ Configurations {
+  EntityTemplateResourceClass PC {
+  }
+  EntityTemplateResourceClass XBOX_ONE : PC {
+  }
+  EntityTemplateResourceClass XBOX_SERIES : PC {
+  }
+  EntityTemplateResourceClass PS4 : PC {
+  }
+  EntityTemplateResourceClass PS5 : PC {
+  }
+  EntityTemplateResourceClass HEADLESS : PC {
+  }
+ }
+}

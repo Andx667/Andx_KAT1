@@ -26,6 +26,10 @@ MetaFileClass {
      SourceMaterial "Text_Tank2"
      AssignedMaterial "{3F3409B8383D17D2}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank2.emat"
     }
+    MaterialAssignClass "{B7787EABA7EC0868}" {
+     SourceMaterial "Text_Tank3"
+     AssignedMaterial "{78A4C4380534E2FE}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank3.emat"
+    }
    }
    GeometryParams {
     GeometryParam UCX_FG_Pump {
@@ -52,6 +56,14 @@ MetaFileClass {
      Mass 0
      Margin 0
     }
+    GeometryParam UCX_FG_Tank_3 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{2E934203697527B6}Common/Materials/Game/VehicleParts/fuel_tank.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
     GeometryParam UCX_Pump {
      LayerPreset "Vehicle"
      SurfaceProperties {
@@ -69,6 +81,14 @@ MetaFileClass {
      Margin 0
     }
     GeometryParam UCX_Tank_2 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Tank_3 {
      LayerPreset "Vehicle"
      SurfaceProperties {
       "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"

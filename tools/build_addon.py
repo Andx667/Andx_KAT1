@@ -127,7 +127,7 @@ class Andx_KAT1SignTable
 		s_mMaterials = new map<string, ResourceName>();
 """ + "".join(f"\t\ts_mMaterials.Insert(\"{k}\", {ref(p)});\n" for k, p in SIGN.items()) + "\t}\n}")
 MATERIAL.update({f"Load_Class_{c}": SIGN[f"Class_{c}"] for c in CLASS.values()})
-MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2)}, Placards=emat("Placards", BCRMap=tex("KAT1_Placards_BCR")))      # tanker
+MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2, 3)}, Placards=emat("Placards", BCRMap=tex("KAT1_Placards_BCR")))      # tanker
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2, **(dict(Sort="translucent", BlendMode="AlphaBlend", AlphaMul=0.12, CastShadow=0) if n == "Lamp_White" else {})) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
 CLOTHS = {n: emat(n, BCRMap=tex(f"KAT1_{n}_BCR"), MetalnessScale=0, DetailNormalPower=0.5, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 7\n  TilingV 7\n }}') for n in ("Canvas", "Canvas_Camo")}      # sheet of 6.6 m, see model/canvas.py
 MATERIAL.update(Canvas=CLOTHS["Canvas"], Canvas_Inside=CLOTHS["Canvas"], Canvas_Metal=emat("Canvas_Metal", Color="0.024 0.025 0.024 1", RoughnessScale=0.65, MetalnessScale=0.2))
@@ -497,12 +497,12 @@ ACTIONS = [game_action("SCR_EngineAction", "engineon", f'"{{FEEF05EC7DFE19F2}}{C
  }}
  Duration 2
  m_eFlag {f}
-}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_CoreWinchHookAction {I("actwinch" + e)} {{
+}}''' for i, f in enumerate(("Blue", "Green", "None"))), *COVER_ACTIONS, *(f'''Andx_KAT1WinchHookAction {I("actwinch" + e)} {{
  ParentContextList {{
   "winch_{e}"
  }}
  m_bRear {int(e == "rear")}
-}}''' for e in ("front", "rear")), f'''Andx_CoreWinchPullAction {I("actpull")} {{
+}}''' for e in ("front", "rear")), f'''Andx_KAT1WinchPullAction {I("actpull")} {{
  ParentContextList {{
   "winch_front" "winch_rear" "winch_cab"
  }}
@@ -535,12 +535,12 @@ def troop(seat):
 }}'''
 
 
-def rear_door(side, index):
+def rear_door(side, index, at="passenger_getin", off=""):
     return f'''CompartmentDoorInfo {I("doorrear" + side)} {{
  AnimDoorIndex {index}
  ContextName "Passenger{side.upper()}"
  EntryPositionInfo PointInfo {I("entryrear" + side)} {{
-  PivotID "passenger_getin"
+  PivotID "{at}"{off}
  }}
  ExitPositionInfo PointInfo {I("exitrear" + side)} {{
   PivotID "passenger_getout_{side}"
@@ -559,7 +559,7 @@ def storage(where): return game_action("SCR_OpenVehicleStorageAction", "storage"
 
 
 def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, more=""):
-    seats = troops(key, model)
+    seats = troops(key, model); inside = model == "_Room"; beside = lambda s: (f"passenger_{s}1_idle", nl + "  Offset 0 0 0.25") if inside else ()      # where they start to sit down
     return prefab(key + name, "VehParts", f'''GenericEntity : "{{278E487E19D82680}}{CORE}Vehicle_Cargo_Base.et" {{
  ID "@ID@"
  components {{
@@ -568,8 +568,8 @@ def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, mo
   }}
   SCR_BaseCompartmentManagerComponent "{{2CD4A765A7D52986}}" {{
    DoorInfoList {{
-{indent(rear_door("r", 2), 4)}
-{indent(rear_door("l", 3), 4)}
+{indent(rear_door("r", 2, *beside("r")), 4)}
+{indent(rear_door("l", 3, *beside("l")), 4)}
    }}
    CompartmentSlots {{
 {indent(nl.join(troop(s) for s in seats), 4)}
@@ -577,7 +577,7 @@ def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, mo
   }}
   ActionsManagerComponent "{{2CD4A765B4482F53}}" {{
    ActionContexts {{
-{indent(nl.join([context("door_rear", "door_rear", door, 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", "0 0.05 0", 0.3) for s in seats)]), 4)}
+{indent(nl.join([context("door_rear", "door_rear", door, 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", *(("0 0.15 0", 0.5) if inside else ("0 0.05 0", 0.3))) for s in seats)]), 4)}
    }}
    additionalActions {{
 {indent(storage("door_rear"), 4) if store else ""}
@@ -1034,6 +1034,9 @@ for TRUCK in TRUCKS:
 GROUND = -2.9      # below the ring
 
 
+GUNNER_OUT = "0 0.3 0.5"      # the game offers a seated player only what they look at: below the gun, in sight while aiming level or down. At the ring alone nobody found the way out
+
+
 def gunner_door(side, index, sign):
     """the gunner gets in and out beside the cab. The UAZ-469 poses know only doors 2 and 3; these have no leaf, the cab doors stay the crew's"""
     place = lambda key, y, x: f'''PointInfo {I("gunner" + key + side)} {{
@@ -1231,7 +1234,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
      }}
      GetOutAction SCR_GetOutAction "{{509D56664FF79DDB}}" {{
       ParentContextList {{
-       "gunner"
+       "gunner" "gunner_out"
       }}
       "Sort Priority" 12
      }}
@@ -1306,7 +1309,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
   }}
   ActionsManagerComponent "{{51ACD09C7181BA0B}}" {{
    ActionContexts {{
-{indent(context("gunner", "v_turret_01", "0 0.1 -0.1", 0.6), 4)}
+{indent(nl.join([context("gunner", "v_turret_01", "0 0.1 -0.1", 0.6), context("gunner_out", "v_turret_01", GUNNER_OUT, 0.33)]), 4)}
    }}
    AllowCrossHierarchy 1
   }}
@@ -1625,7 +1628,7 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
 
 # ---------------------------------------------------------------- versions
 def tank_unit(key, litres):
-    """tank and pump of a tanker: one tank of 2300 l on the 7 t, two on the 10 t. Refuelling, gauge and hit zone are those of the game's tankers"""
+    """tank and pump of a tanker: tanks of 2300 l, two on the 7 t, three on the 10 t. Refuelling, gauge and hit zone are those of the game's tankers"""
     points = MAN[f"KAT1_{key}_Tank"]["points"]; at = lambda n, y=0: f"{points[n][0]} {points[n][2]:.3f} {points[n][1] + y:.3f}"; info = lambda k: f'''UIInfo SCR_ActionContextUIInfo {I("ctxinfo" + k)} : "{{7CD00B230573CAC6}}{CORE}Configs/Actions/ActionUIInfo/SCR_ActionContextUIInfo.conf" {{
      }}'''
     middle = round(points["pump"][1] + 1, 2)
@@ -1712,7 +1715,7 @@ def tank_unit(key, litres):
 }}''')
 
 
-TANK_UNIT = {"KAT1_7t": tank_unit("7t", 2300), "KAT1_10t": tank_unit("10t", 4600)}
+TANK_UNIT = {"KAT1_7t": tank_unit("7t", 4600), "KAT1_10t": tank_unit("10t", 6900)}
 
 
 def shelter_unit():
@@ -1857,21 +1860,25 @@ CABIN_DOOR, ANTENNAS, LADDER = (prefab("KAT1_Shelter_" + n.lower(), "VehParts", 
 
 # ---------------------------------------------------------------- supplies: the game's own stacks and its own store, on the truck itself as on the UAZ-452. Only beds without benches carry them
 STACK = '"{0527710F8BE6CB02}Prefabs/Props/Military/SupplyBox/SupplyStack/SupplyStack_Small_01/SupplyStack_Small_01_Vehicle_CanvasTruck.et"'      # 250 each, 1.07 m wide, 1.23 m long, 1.11 m high: two side by side fit between the boards and below the canvas, the large ones do not
-STACK_ROWS = {"KAT1": 2, "KAT1_7t": 3, "KAT1_10t": 5}
+STACK_BOARDS = {"KAT1": (2, 2.52, 1), "KAT1_7t": (2, 2.82, 1), "KAT1_10t": (3, 2.38, 0.96)}      # side boards on each side, length of one (L in build_kat1.py), scale of the stacks: two in a row behind each board, on the 10 t that is 8 cm too long
+SMALL_STACK = prefab("KAT1_10t_SupplyStack", "VehParts", f'''GenericEntity : {STACK} {{
+ ID "@ID@"
+ scale 0.96
+}}''')
 SUPPLIES = "Configs/Resources/Supplies"
 
 
 def stacks(truck):
-    """from the front board to the rear, two in a row, not quite straight"""
-    out = []
-    for i in range(2 * STACK_ROWS[truck.key]):
-        row, side = divmod(i, 2)
+    """from the front board to the rear: two side by side, two rows behind each side board, not quite straight"""
+    out = []; boards, length, scale = STACK_BOARDS[truck.key]; pitch = 1.24 * scale
+    for i in range(4 * boards):
+        row, side = divmod(i, 2); board, half = divmod(row, 2)
         out.append(f'''EntitySlotInfo SupplyStorage_{i + 1:02} {{
  PivotID "v_root"
- Offset {(-0.55, 0.55)[side]} 1.58 {0.04 - 1.29 * row:.2f}
- Angles 0 {180 * ((row + side) % 2) + (1.2, -0.8, -1.5, 0.6, 1)[i % 5]} 0
+ Offset {(-0.55, 0.55)[side]} 1.58 {0.74 - length * (board + 0.5) + pitch * (0.5 - half):.3f}
+ Angles 0 {180 * ((row + side) % 2) + (0.3, -0.2, -0.4, 0.2, 0.3)[i % 5]} 0
  MergePhysics 1
- Prefab {STACK}
+ Prefab {STACK if scale == 1 else ref(SMALL_STACK)}
 }}''')
     return out
 
@@ -2054,7 +2061,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 }}''')
     if cabin:
         edge = truck.body["bones"]["v_tailgate"][1]; places.append(context("cabindoor_int", "v_root", f"-0.15 2.75 {SH['rear'] + 0.16:.2f}", 0.6))      # from inside: nobody may be shut in, not even after the cabin was packed up
-        for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 0.8, 0.5)):
+        for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 1.2, 0.5)):
             places.append(context(ctx, "v_root", off, r)); acts.append(f'''Andx_KAT1{cls} {I("act" + ctx)} {{
  ParentContextList {{
   "{ctx}" "cabindoor_int"
@@ -2097,9 +2104,9 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
      PILOT TURRET CARGO
     }''' if gun else "") + price((420 if command else 125 if repair else 380 if mines else {6: 160, 8: 240}[2 * len(truck.axles)] if tanker else {4: 180, 6: 200, 8: 300}[2 * len(truck.axles)] if supply else {4: 200, 6: 220, 8: 260}[2 * len(truck.axles)]) + 100 * gun, "SERGEANT" if command else "CORPORAL" if mines else "")
     heavy = f'''  RigidBody "{{51DAA09FECF52BBF}}" {{
-   Mass {truck.mass + (1600 if tanker and len(truck.axles) == 3 else 3000)}
+   Mass {truck.mass + (4600 if tanker and len(truck.axles) == 4 else 3000)}
   }}
-''' if tanker or cabin else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel, on the 7 t 0.7 t and 1100 l; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
+''' if tanker or cabin else ""      # tank unit 1.2 t (estimate) and half of its fuel, 2200 l, on the 10 t 1.7 t and 3450 l; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
     fuel_icon = f'''
     Description "#AR-EditableEntity_SupportStationSystem_Fuel_Description"
     Icon "{{23EE5CFFB9D43382}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Fuel.edds"

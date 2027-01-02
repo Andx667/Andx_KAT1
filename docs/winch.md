@@ -20,4 +20,5 @@ Attach the hook to the other vehicle, **set your handbrake** and choose **Winch 
 ## Good to know
 
 - It stops by itself about two metres before the hook. A handbrake that was set holds again afterwards.
+- The rear end is blocked while the tailgate is down: close it before you take the hook or winch in. You can always stow the hook.
 - If the cable is pulled further than its length, the hook comes off.

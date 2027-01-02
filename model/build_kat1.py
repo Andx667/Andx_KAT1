@@ -317,7 +317,7 @@ if SIX:      # only the 7 t, from refs/ulrich7 (75, 77): second exhaust pipe beh
     tube('Exhaust_Pipe_R', bend([(.72, .885, 1.62), (1.0, .885, 1.52), (1.03, .69, 1.25), (1.03, .69, .90), (.93, .87, .78), (.45, .95, .68), (-.55, .95, .68), (-.94, .74, .78), (-.985, .55, .84)], .12), .055, DARK); boxes('Exhaust_Clamp_R', [((.965, 1.095), (.625, .755), (1.12, 1.15))], DARK, .1)
 if SIX or EIGHT:
     y = pick(0, 0, -.90); lathe('Air_Tank_Box', [(.02, y - .32), (.08, y - .305), (.10, y - .27), (.10, y + .02), (.08, y + .055), (.02, y + .07)], (.95, 0, .87), DARK, 24, 'y'); y = sum(T['axles'][-2:]) / 2
-    for s in (-1, 1): n = 'L' if s < 0 else 'R'; box('Marker_Mid_Holder_' + n, (s * 1.0, s * 1.01), (y - .04, y + .04), (1.06, 1.30), DARK, 0); studs('Marker_Mid_' + n, [((s * 1.01, y, 1.10), (s, 0, 0))], .034, .012, ORANGE, 16)
+    for s in (-1, 1): n = 'L' if s < 0 else 'R'; boxes('Marker_Mid_Holder_' + n, [(tuple(sorted((s * .730, s * .738))), (y - .025, y + .025), (1.06, 1.222)), (tuple(sorted((s * .44, s * .738))), (y - .025, y + .025), (1.214, 1.222))], DARK); studs('Marker_Mid_' + n, [((s * .738, y, 1.10), (s, 0, 0))], .034, .012, ORANGE, 16)
 # ---- bed
 box('Bed_Floor', (-1.22, 1.22), (BR + .03, BF - .03), (1.50, 1.565), WOOD); boxes('Bed_Planks', [((-1.188 + i * .1485, -1.188 + i * .1485 + .143), (BR + .045, BF - .055), (1.56, 1.58)) for i in range(16)], WOOD, 1.2); box('Board_Front', (-1.25, 1.25), (BF - .05, BF), (1.42, 2.53), GREEN); box('Board_Rear', (-1.19, 1.19), (BR, BR + .04), (1.50, 2.32), GREEN)
 boxes('Board_Front_Ribs', [((-1.25, 1.25), (BF, BF + .025), (z, z + .05)) for z in (1.42, 1.95, 2.48)] + [((x - .03, x + .03), (BF, BF + .025), (1.47, 2.48)) for x in (-1.22, -.62, 0, .62, 1.22)])
@@ -335,9 +335,7 @@ for s in (-1, 1):
         point(f'P_board_{n.lower()}{i}', (s * 1.257, (y0 + y1) / 2, 1.490))      # hinge: the board hangs down 180 degrees when open (mns, 2673, 2693)
         box(f'Post_{n}{i}', (s * 1.18, s * 1.262), (b - .045, b + .045), (1.36, 2.36), GREEN)
     box(f'Post_Front_{n}', (s * 1.18, s * 1.262), (BF - .075, BF + .015), (1.36, 2.53), GREEN)
-    # below the bed: plate with holes, mudguard with flap
-    plate = prism('Subframe_' + n, [(y + pick(0, -.48, -2.28), z) for y, z in ((-2.62, 1.42), (-.92, 1.42), (-1.12, 1.27), (-2.40, 1.27))], 'x', s * 1.0, s * 1.012, DARK)
-    for y in [y + pick(0, -.48, -2.28) for y in (-2.32, -2.17, -2.02, -1.50, -1.35, -1.20)]: cut(plate, prism('t', fillet([(y - .035, 1.29), (y + .035, 1.29), (y + .035, 1.40), (y - .035, 1.40)], .034, 3), 'x', s * .9, s * 1.1), 'DIFFERENCE')
+    # below the bed: mudguard with flap
     RA = T['axles'][-1]; guard = [(.10, 1.405), (-.32, 1.405), (-.50, 1.37), (-.63, 1.25), (-.70, 1.10), (-.735, .96)]
     prism('Mudguard_' + n, [(RA + y, z) for y, z in guard] + [(RA + y * .985 + .010, z - .012) for y, z in reversed(guard)], 'x', s * .80, s * 1.21, GREEN, 0); prism('Mudflap_' + n, [(RA - .735, 1.02), (RA - .775, .70), (RA - .767, .70), (RA - .725, 1.02)], 'x', s * .80, s * 1.21, BLACK, 0)
     boxes('Mudguard_Bar_' + n, [((s * .44, s * 1.19), (RA - .60, RA - .57), (1.28, 1.31))], DARK); studs('Marker_Rear_' + n, [((s * 1.21, RA - .72, 1.06), (s, 0, 0))], .034, .012, ORANGE, 16)
@@ -345,7 +343,21 @@ for s in (-1, 1):
     box('Rear_Turn_' + n, (s * 1.05, s * 1.17), (BR + .02, BR + .12), (1.32, 1.40), ORANGE); box('Rear_Light_' + n, (s * .84, s * 1.045), (BR + .02, BR + .12), (1.32, 1.40), RED); box('Light_Bracket_' + n, (s * .82, s * 1.19), (BR + .121, BR + .15), (1.31, 1.45), DARK, .004)
     lathe('Reflector_' + n, [(.045, -.01), (.045, .01), (.01, .012)], (s * 1.12, BR + .07, 1.265), RED, 20, 'y')
 for i in range(7): y = BR + .25 + i * (BF - BR - .5) / 6; boxes(f'Bed_Cross_{i}', [((-1.17, 1.17), (y - .03, y + .03), (1.488, 1.50)), ((-1.17, 1.17), (y - .005, y + .005), (1.42, 1.488)), ((-1.17, 1.17), (y - .03, y + .03), (1.41, 1.42))], DARK)
-for s in (-1, 1): box(f'Bed_Rail_{s}', (s * .36, s * .44), (BR + .05, BF - .02), (1.25, 1.41), DARK, 0)
+# subframe on the frame rails, from _DSC2327 to 2335 (7 t), ulrich10 040 and 041, DSC08366 and commons/side_right (5 t): a low rail, cross beams with oval holes, brackets at the frame. Nothing of it reaches over the tyres (x from .82): they come up to 1.44 m when the springs are pressed in
+def holed(name, pts, axis, a, b, holes):
+    """plate across or along with upright oval holes at (u, z), .07 m wide"""
+    plate = prism(name, pts, axis, a, b, DARK, 0)
+    for u, z, h in holes: cut(plate, prism('t', fillet([(u - .030, z - h), (u + .030, z - h), (u + .030, z + h), (u - .030, z + h)], .029, 3), axis, a - .05, b + .05), 'DIFFERENCE')
+    return plate
+
+
+for s in (-1, 1): box(f'Bed_Rail_{s}', (s * .36, s * .44), (BR + .05, BF - .02), (1.25, 1.31), DARK, 0)
+for i in range(7):
+    y = BR + .25 + i * (BF - BR - .5) / 6; holed(f'Subframe_Cross_{i}', [(-.78, 1.41), (-.52, 1.31), (.52, 1.31), (.78, 1.41)], 'y', y - .004, y + .004, [(s * x, 1.36, .034) for s in (-1, 1) for x in (.12, .22, .32, .50)])
+    if min(abs(y - a) for a in T['axles']) > .24:      # not where the springs are
+        for s in (-1, 1): prism(f'Subframe_Bracket_{i}{s}', [(y - .05, 1.13), (y + .05, 1.13), (y + .07, 1.17), (y + .07, 1.25), (y + .03, 1.41), (y - .03, 1.41), (y - .07, 1.25), (y - .07, 1.17)], 'x', *sorted((s * .441, s * .451)), DARK, 0); studs(f'Subframe_Bolts_{i}{s}', [((s * .451, y + e, z), (s, 0, 0)) for e in (-.035, .035) for z in (1.16, 1.21)], .012, .012)
+if not (SIX or EIGHT):
+    for s in (-1, 1): holed(f'Subframe_Web_{s}', [(-2.62, 1.41), (-.92, 1.41), (-1.06, 1.31), (-2.48, 1.31)], 'x', *sorted((s * .42, s * .43)), [(y, 1.36, .036) for y in (-2.32, -2.17, -2.02, -1.50, -1.35, -1.20)])
 box('Fire_Box', (1.0, 1.19), (RA - 1.12, RA - .92), (1.10, 1.38), GREEN, .012); boxes('Fire_Label', [((1.19, 1.192), (RA - 1.065, RA - .975), (1.20, 1.32))], RED, .1)
 # ---- tailgate from open_02, open_33, open_34: hangs down 180 degrees when open, steps on the inside fold out
 point('P_tailgate', (0, BR, 1.47))

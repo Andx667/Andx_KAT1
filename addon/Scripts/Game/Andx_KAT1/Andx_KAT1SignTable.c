@@ -146,6 +146,8 @@ class Andx_KAT1SignTable
 		s_mMaterials.Insert("Text_Tank1_Dark", "{0D1C4EE1AF1EC002}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank1_Dark.emat");
 		s_mMaterials.Insert("Text_Tank2", "{3F3409B8383D17D2}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank2.emat");
 		s_mMaterials.Insert("Text_Tank2_Dark", "{5F10C4EE344EDDB1}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank2_Dark.emat");
+		s_mMaterials.Insert("Text_Tank3", "{78A4C4380534E2FE}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank3.emat");
+		s_mMaterials.Insert("Text_Tank3_Dark", "{2AAFD7A17711D436}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Text_Tank3_Dark.emat");
 		s_mMaterials.Insert("Plate_0", "{7E11B8E51C6ECBFA}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_0_Dark.emat");
 		s_mMaterials.Insert("Plate_1", "{50F21B81A5FE30D5}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_1_Dark.emat");
 		s_mMaterials.Insert("Plate_2", "{E3C329AB1298959F}Assets/Vehicles/Wheeled/KAT1/Data/Signs/Sign_2_Dark.emat");

@@ -339,18 +339,28 @@ class Andx_KAT1CanvasFitAction : ScriptedUserAction
 class Andx_KAT1BoardAction : Andx_KAT1SignalAction
 {
 	protected Andx_KAT1CanvasComponent m_Canvas;
+	protected Andx_KAT1CommandPostComponent m_Post; // command post and workshop only
 
 	//------------------------------------------------------------------------------------------------
 	override void Init(IEntity pOwnerEntity, GenericComponent pManagerComponent)
 	{
 		super.Init(pOwnerEntity, pManagerComponent);
 		m_Canvas = Andx_KAT1CanvasComponent.Cast(pOwnerEntity.FindComponent(Andx_KAT1CanvasComponent));
+		m_Post = Andx_KAT1CommandPostComponent.Cast(pOwnerEntity.FindComponent(Andx_KAT1CommandPostComponent));
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override bool CanBeShownScript(IEntity user)
 	{
-		return (!m_Canvas || !m_Canvas.IsFitted()) && super.CanBeShownScript(user);
+		if (m_Canvas && m_Canvas.IsFitted())
+			return false;
+
+		// not through the wall of the cabin and not from a seat
+		ChimeraCharacter character = ChimeraCharacter.Cast(user);
+		if ((character && character.IsInVehicle()) || (m_Post && m_Post.IsInside(user)))
+			return false;
+
+		return super.CanBeShownScript(user);
 	}
 
 	//------------------------------------------------------------------------------------------------

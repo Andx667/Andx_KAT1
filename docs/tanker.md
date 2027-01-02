@@ -6,9 +6,9 @@ The 10 t and the 7 t also come with a tank unit on the bed, with a pump and two 
 
 | | 7 t | 10 t |
 | --- | --- | --- |
-| Tanks | one | two |
-| Fuel to give away | **2,300 litres** | **4,600 litres** |
-| Free space on the bed | about 3 m, in front of the tank | about 3 m, in front of the tanks |
+| Tanks | two | three |
+| Fuel to give away | **4,600 litres** | **6,900 litres** |
+| Free space on the bed | about 1.4 m, in front of the tanks | about 1.2 m, in front of the tanks |
 
 ![KAT1 7 t with tank unit](images/tanker-7t.jpg)
 
