@@ -3,20 +3,20 @@ class Andx_KAT1CabinLockComponentClass : SCR_BaseLockComponentClass
 {
 }
 
-//! The game asks it before somebody gets in. Getting out always works
+//! The game asks it before somebody gets in. Getting out always works, and who stands in the cabin may sit down with the door closed
 class Andx_KAT1CabinLockComponent : SCR_BaseLockComponent
 {
 	//------------------------------------------------------------------------------------------------
-	protected bool IsDoorClosed()
+	protected bool IsShutOut(IEntity user)
 	{
 		Andx_KAT1CommandPostComponent post = Andx_KAT1CommandPostComponent.Cast(GetOwner().GetRootParent().FindComponent(Andx_KAT1CommandPostComponent));
-		return post && !post.IsDoorOpen();
+		return post && !post.IsDoorOpen() && !post.IsInside(user);
 	}
 
 	//------------------------------------------------------------------------------------------------
 	override LocalizedString GetCannotPerformReason(IEntity user)
 	{
-		if (IsDoorClosed())
+		if (IsShutOut(user))
 			return "Cabin door closed";
 
 		return super.GetCannotPerformReason(user);
@@ -25,6 +25,6 @@ class Andx_KAT1CabinLockComponent : SCR_BaseLockComponent
 	//------------------------------------------------------------------------------------------------
 	override bool IsLocked(IEntity user, BaseCompartmentSlot compartmentSlot)
 	{
-		return IsDoorClosed() || super.IsLocked(user, compartmentSlot);
+		return IsShutOut(user) || super.IsLocked(user, compartmentSlot);
 	}
 }

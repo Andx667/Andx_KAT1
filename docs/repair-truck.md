@@ -29,4 +29,4 @@ Where supplies are switched off, repairs are free.
 1. Go to the rear and choose **Set up workshop**. The tailgate folds down and the ladder comes out. Leave about 3 m of room behind the truck.
 2. Choose **Open cabin door** and climb the ladder.
 
-Two people can sit at the workbenches while the door is open. **Pack up workshop** puts everything back. The truck also packs up by itself when it drives off or when somebody closes the tailgate.
+Two people can sit at the workbenches while the door is open. Get in at the rear, or at the seat when you are already inside. **Pack up workshop** puts everything back. The truck also packs up by itself when it drives off or when somebody closes the tailgate.

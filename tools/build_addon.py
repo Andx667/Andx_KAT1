@@ -535,12 +535,12 @@ def troop(seat):
 }}'''
 
 
-def rear_door(side, index):
+def rear_door(side, index, at="passenger_getin", off=""):
     return f'''CompartmentDoorInfo {I("doorrear" + side)} {{
  AnimDoorIndex {index}
  ContextName "Passenger{side.upper()}"
  EntryPositionInfo PointInfo {I("entryrear" + side)} {{
-  PivotID "passenger_getin"
+  PivotID "{at}"{off}
  }}
  ExitPositionInfo PointInfo {I("exitrear" + side)} {{
   PivotID "passenger_getout_{side}"
@@ -559,7 +559,7 @@ def storage(where): return game_action("SCR_OpenVehicleStorageAction", "storage"
 
 
 def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, more=""):
-    seats = troops(key, model)
+    seats = troops(key, model); inside = model == "_Room"; beside = lambda s: (f"passenger_{s}1_idle", nl + "  Offset 0 0 0.25") if inside else ()      # where they start to sit down
     return prefab(key + name, "VehParts", f'''GenericEntity : "{{278E487E19D82680}}{CORE}Vehicle_Cargo_Base.et" {{
  ID "@ID@"
  components {{
@@ -568,8 +568,8 @@ def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, mo
   }}
   SCR_BaseCompartmentManagerComponent "{{2CD4A765A7D52986}}" {{
    DoorInfoList {{
-{indent(rear_door("r", 2), 4)}
-{indent(rear_door("l", 3), 4)}
+{indent(rear_door("r", 2, *beside("r")), 4)}
+{indent(rear_door("l", 3, *beside("l")), 4)}
    }}
    CompartmentSlots {{
 {indent(nl.join(troop(s) for s in seats), 4)}
@@ -577,7 +577,7 @@ def benches(key, model="_Benches", name="_benches", door="0 0 0", store=True, mo
   }}
   ActionsManagerComponent "{{2CD4A765B4482F53}}" {{
    ActionContexts {{
-{indent(nl.join([context("door_rear", "door_rear", door, 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", "0 0.05 0", 0.3) for s in seats)]), 4)}
+{indent(nl.join([context("door_rear", "door_rear", door, 1.1, "0 180 0"), context("door_rear_int", "door_rear", "0 0.4 0.2", 0.6), *(context("passenger_" + s, f"passenger_{s}_idle", *(("0 0.15 0", 0.5) if inside else ("0 0.05 0", 0.3))) for s in seats)]), 4)}
    }}
    additionalActions {{
 {indent(storage("door_rear"), 4) if store else ""}
@@ -2061,7 +2061,7 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
 }}''')
     if cabin:
         edge = truck.body["bones"]["v_tailgate"][1]; places.append(context("cabindoor_int", "v_root", f"-0.15 2.75 {SH['rear'] + 0.16:.2f}", 0.6))      # from inside: nobody may be shut in, not even after the cabin was packed up
-        for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 0.8, 0.5)):
+        for cls, ctx, off, r, t in (("CommandPostAction", "post", f"0 2.15 {edge - 0.05:.2f}", 0.7, 3), ("CabinDoorAction", "cabindoor", f"-0.4 2.45 {edge - 0.05:.2f}", 1.2, 0.5)):
             places.append(context(ctx, "v_root", off, r)); acts.append(f'''Andx_KAT1{cls} {I("act" + ctx)} {{
  ParentContextList {{
   "{ctx}" "cabindoor_int"

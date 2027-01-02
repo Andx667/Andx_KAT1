@@ -16,7 +16,7 @@ The **7 t (command post)** carries a closed radio cabin on its bed. Once it is s
 
 ![Radio racks and desks in the cabin](images/command-post-inside.jpg)
 
-Two operators can sit at the desks. The seats can only be used while the **door is open**. Lamps and displays are on while the post is set up.
+Two operators can sit at the desks: choose **Get in** at the rear while the **door is open**, or at the seat itself when you are already inside. When you get up, you stand beside the seat. Lamps and displays are on while the post is set up.
 
 ## LOST: the digital map
 

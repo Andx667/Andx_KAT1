@@ -72,7 +72,7 @@ for i, h in enumerate((.17, .15, .13, .11, .09, .09, .075, .075)):
 turned(STEEL, [(1, 0), (1, .6), (.7, .7)], [(V((-.620, a1 - .06, zc - .05)), X_, .010)], 12)
 z = zc + .024; blk(RED_, (-.96, -.68), (a0 + .06, a0 + .50), (z, z + .15)); [slab(RED_, frame((-.82, a0 + .06, z + .15), X_ * s, Z_), [(.0, .0), (.14, 0), (.14, .035), (.20, .060), (.20, .085), (.06, .055), (0, .05)], *sorted((0 if s < 0 else -.44, .44 if s < 0 else 0))) for s in (-1, 1)]; tube('Room_Chest_Handle', bend([(-.70, a0 + .12, z + .15), (-.655, a0 + .12, z + .24), (-.655, a0 + .44, z + .24), (-.70, a0 + .44, z + .15)], .03), .008, STEEL)
 turned(DARK, [(1, 0), (1, 9.), (.5, 9.6), (.35, 9.6), (.35, 11)], [(V((-.72, a0 + .57, z + .026)), V((-1, -.12, 0)), .024)], 16, .2)      # grease gun
-B1 = frame((-IX + .016, a0, F0 + 1.24), Y_, Z_); board('L', B1, a1 - a0, .54)
+B1 = frame((-IX + .022, a0, F0 + 1.24), Y_, Z_); board('L', B1, a1 - a0, .54)
 for i in range(9): spanner(B1, .045 + i * .042, .50, .30 - i * .021)
 pipewrench(B1, .47, .50); pipewrench(B1, .55, .50, .8); [driver(B1, .04 + i * .034, .16, .07, (RED_, YELLOW, BLUE)[i % 3], .010) for i in range(10)]
 # ---- left, behind it: shelf with bins, larger ones below, belts on the post
