@@ -139,7 +139,7 @@ Vehicle : "{E3502CDD22A69363}Prefabs/Vehicles/Wheeled/KAT1/KAT1_7t_Base.et" {
       PivotID "v_root"
       Offset -0.4 2.45 -5.01
      }
-     Radius 0.8
+     Radius 1.2
      Omnidirectional 1
     }
     UserActionContext "{51C7B54B2E0DBFF9}" {

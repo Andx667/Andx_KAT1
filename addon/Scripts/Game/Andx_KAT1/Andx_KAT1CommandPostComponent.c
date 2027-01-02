@@ -45,6 +45,7 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	protected static const float TAILGATE_SHARE = 0.4; // part of the time that belongs to the tailgate
 	protected static const float MAX_SPEED = 1; // metres per second, faster: packs up
 	protected static const int CHECK = 500;
+	protected static const float HALF_WIDTH = 1.1; // of the cabin, metres
 	protected static const float LAMP_RADIUS = 4; // metres
 	protected static const float LAMP_BRIGHTNESS = 4; // LV
 
@@ -65,6 +66,17 @@ class Andx_KAT1CommandPostComponent : ScriptComponent
 	bool IsDoorOpen()
 	{
 		return m_bDoorOpen;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	//! \return true if somebody is in the cabin, standing or sitting
+	bool IsInside(IEntity user)
+	{
+		if (!user)
+			return false;
+
+		vector place = GetOwner().CoordToLocal(user.GetOrigin());
+		return place[2] > m_vHinge[2] && place[1] > m_vHinge[1] - 0.2 && place[1] < m_vHinge[1] + 1.5 && Math.AbsFloat(place[0]) < HALF_WIDTH;
 	}
 
 	//------------------------------------------------------------------------------------------------
