@@ -1,3 +1,7 @@
+2.1.0
+- The fuel tankers carry more: two tanks with 4600 l on the 7 t, three tanks with 6900 l on the 10 t
+- Fixed: the perforated plate behind the cab clipped into the rear wheels. The bed now rests on cross beams as on the real truck
+
 2.0.0
 - Needs the new small mod Andx Core, which the game downloads by itself
 - Many parts have new names: saved games of older versions do not fit, and missions that changed settings on a placed vehicle have to set them again

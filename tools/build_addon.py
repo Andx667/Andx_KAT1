@@ -127,7 +127,7 @@ class Andx_KAT1SignTable
 		s_mMaterials = new map<string, ResourceName>();
 """ + "".join(f"\t\ts_mMaterials.Insert(\"{k}\", {ref(p)});\n" for k, p in SIGN.items()) + "\t}\n}")
 MATERIAL.update({f"Load_Class_{c}": SIGN[f"Class_{c}"] for c in CLASS.values()})
-MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2)}, Placards=emat("Placards", BCRMap=tex("KAT1_Placards_BCR")))      # tanker
+MATERIAL.update({f"Text_Tank{i}": SIGN[f"Text_Tank{i}"] for i in (1, 2, 3)}, Placards=emat("Placards", BCRMap=tex("KAT1_Placards_BCR")))      # tanker
 LAMP = {n: emat(n, folder="Lights/Data", Color=c + " 1", Emissive=c + " 0", EmissiveLV=2.5, EmissiveAbsoluteLV=0, RoughnessScale=0.2, **(dict(Sort="translucent", BlendMode="AlphaBlend", AlphaMul=0.12, CastShadow=0) if n == "Lamp_White" else {})) for n, c in (("Lamp_White", "1 0.95 0.86"), ("Lamp_Red", "1 0.05 0.04"), ("Lamp_Amber", "1 0.35 0.04"))}
 CLOTHS = {n: emat(n, BCRMap=tex(f"KAT1_{n}_BCR"), MetalnessScale=0, DetailNormalPower=0.5, DetailNormalMap='"{61DE3875B9DBD343}Assets/_SharedData/Fabric/ST_FabricWrinkles_1m_01_NMO.edds"', DetailNormalMapUVTransform=f'MatUVTransform {I("weave" + n)} {{\n  TilingU 7\n  TilingV 7\n }}') for n in ("Canvas", "Canvas_Camo")}      # sheet of 6.6 m, see model/canvas.py
 MATERIAL.update(Canvas=CLOTHS["Canvas"], Canvas_Inside=CLOTHS["Canvas"], Canvas_Metal=emat("Canvas_Metal", Color="0.024 0.025 0.024 1", RoughnessScale=0.65, MetalnessScale=0.2))
@@ -1625,7 +1625,7 @@ TRAILER = prefab("KAT1_MiV_85", "", f'''Vehicle : "{{E03D5609EEA6E03D}}{CORE}Whe
 
 # ---------------------------------------------------------------- versions
 def tank_unit(key, litres):
-    """tank and pump of a tanker: one tank of 2300 l on the 7 t, two on the 10 t. Refuelling, gauge and hit zone are those of the game's tankers"""
+    """tank and pump of a tanker: tanks of 2300 l, two on the 7 t, three on the 10 t. Refuelling, gauge and hit zone are those of the game's tankers"""
     points = MAN[f"KAT1_{key}_Tank"]["points"]; at = lambda n, y=0: f"{points[n][0]} {points[n][2]:.3f} {points[n][1] + y:.3f}"; info = lambda k: f'''UIInfo SCR_ActionContextUIInfo {I("ctxinfo" + k)} : "{{7CD00B230573CAC6}}{CORE}Configs/Actions/ActionUIInfo/SCR_ActionContextUIInfo.conf" {{
      }}'''
     middle = round(points["pump"][1] + 1, 2)
@@ -1712,7 +1712,7 @@ def tank_unit(key, litres):
 }}''')
 
 
-TANK_UNIT = {"KAT1_7t": tank_unit("7t", 2300), "KAT1_10t": tank_unit("10t", 4600)}
+TANK_UNIT = {"KAT1_7t": tank_unit("7t", 4600), "KAT1_10t": tank_unit("10t", 6900)}
 
 
 def shelter_unit():
@@ -2097,9 +2097,9 @@ def variant(truck, canvas=False, gun=False, troops=False, tanker=False, mines=Fa
      PILOT TURRET CARGO
     }''' if gun else "") + price((420 if command else 125 if repair else 380 if mines else {6: 160, 8: 240}[2 * len(truck.axles)] if tanker else {4: 180, 6: 200, 8: 300}[2 * len(truck.axles)] if supply else {4: 200, 6: 220, 8: 260}[2 * len(truck.axles)]) + 100 * gun, "SERGEANT" if command else "CORPORAL" if mines else "")
     heavy = f'''  RigidBody "{{51DAA09FECF52BBF}}" {{
-   Mass {truck.mass + (1600 if tanker and len(truck.axles) == 3 else 3000)}
+   Mass {truck.mass + (4600 if tanker and len(truck.axles) == 4 else 3000)}
   }}
-''' if tanker or cabin else ""      # tank unit 1.2 t (estimate) and 2200 l of fuel, on the 7 t 0.7 t and 1100 l; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
+''' if tanker or cabin else ""      # tank unit 1.2 t (estimate) and half of its fuel, 2200 l, on the 10 t 1.7 t and 3450 l; the game does not change the mass with the contents. Cabin with equipment 2.5 t from an offer (refs/fm2), units in front of it 0.5 t (estimate)
     fuel_icon = f'''
     Description "#AR-EditableEntity_SupportStationSystem_Fuel_Description"
     Icon "{{23EE5CFFB9D43382}}UI/Textures/Editor/EditableEntities/Vehicles/EditableEntity_Vehicle_Truck_Fuel.edds"

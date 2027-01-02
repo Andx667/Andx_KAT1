@@ -28,6 +28,14 @@ MetaFileClass {
      Mass 0
      Margin 0
     }
+    GeometryParam UCX_FG_Tank_3 {
+     LayerPreset "FireGeo"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
     GeometryParam UCX_Tank_1 {
      LayerPreset "Vehicle"
      SurfaceProperties {
@@ -37,6 +45,14 @@ MetaFileClass {
      Margin 0
     }
     GeometryParam UCX_Tank_2 {
+     LayerPreset "Vehicle"
+     SurfaceProperties {
+      "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"
+     }
+     Mass 0
+     Margin 0
+    }
+    GeometryParam UCX_Tank_3 {
      LayerPreset "Vehicle"
      SurfaceProperties {
       "{BF7032579F3C450F}Common/Materials/Game/Metal/metal_1mm.gamemat"

@@ -34,8 +34,8 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 | **7 t (flatbed)** | 1,500 supplies | no | 200 |
 | **7 t (flatbed, MG3)** | 1,500 supplies | yes | |
 | **7 t (mines)** | 72 mines for the trailer | no | 380, from corporal |
-| **7 t (tanker)** | 2,300 litres of fuel | no | 160 |
-| **7 t (tanker, MG3)** | 2,300 litres of fuel | yes | |
+| **7 t (tanker)** | 4,600 litres of fuel | no | 160 |
+| **7 t (tanker, MG3)** | 4,600 litres of fuel | yes | |
 | **7 t (repair)** | [Workshop](repair-truck.md) with 2 seats | no | 125 |
 | **7 t (command post)** | [Radio cabin](command-post.md) with 2 seats | no | 420, from sergeant |
 
@@ -61,8 +61,8 @@ Every truck has a cab for three, a [winch](winch.md) and a coupling for the [tra
 | **10 t (MG3)** | 2,500 supplies | yes | |
 | **10 t (troops)** | 20 seats, open | no | 260 |
 | **10 t (troops, MG3)** | 20 seats, open | yes | 360 |
-| **10 t (tanker)** | 4,600 litres of fuel | no | 240 |
-| **10 t (tanker, MG3)** | 4,600 litres of fuel | yes | |
+| **10 t (tanker)** | 6,900 litres of fuel | no | 240 |
+| **10 t (tanker, MG3)** | 6,900 litres of fuel | yes | |
 
 The 10 t has no canvas, as the real one.
 

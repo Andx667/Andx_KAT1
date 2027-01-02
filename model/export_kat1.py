@@ -282,7 +282,7 @@ if FIVE:
 if by['Tank']:      # tank unit of the tanker, on the bed
     C = coll(K + '_Tank')
     for k in range(LEVELS + bool(FINE)): lod(K + '_Tank', by['Tank'], Matrix(), None, k, C)
-    SHELLS = [i for i in (1, 2) if f'Fuel_Shell_{i}' in O]
+    SHELLS = [i for i in (1, 2, 3) if f'Fuel_Shell_{i}' in O]
     PUMP = ((-1.03, 1.03), bb('Fuel_Tray')[1], (1.58, 2.60))
     for i in SHELLS:
         collider(f'UCX_FG_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'FireGeo', 'fuel_tank_2E934203697527B6'); collider(f'UCX_Tank_{i}', hull(raw([f'Fuel_Shell_{i}'])), C, None, None, 'Vehicle')

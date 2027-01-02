@@ -19,7 +19,7 @@ save('Sign_Blank', Image.new('L', (16, 16)))
 # load class of bridges: number in a ring (mns, 8327, 2320, 5363), 5 t 15, 7 t 20, 10 t 25
 for c in ('15', '20', '25'):
     im = Image.new('L', (1024, 1024)); d = ImageDraw.Draw(im); d.ellipse((8, 8, 1016, 1016), outline=255, width=54); f = FONT(520 if c == '15' else 440); x0, y0, x1, y1 = d.textbbox((0, 0), c, font=f); d.text((512 - (x0 + x1) / 2, 512 - (y0 + y1) / 2), c, font=f, fill=255); save('Class_' + c, im.resize((256, 256), Image.LANCZOS))
-for i in (1, 2):      # lettering of the tanks, 620 x 200 mm (mns, 2671, 2674)
+for i in (1, 2, 3):      # lettering of the tanks, 620 x 200 mm (mns, 2671, 2674)
     im = Image.new('L', (1240, 400)); d = ImageDraw.Draw(im); f = FONT(330); b = d.textbbox((0, 0), f'Tank {i}', font=f); d.text((620 - (b[0] + b[2]) / 2, 200 - (b[1] + b[3]) / 2), f'Tank {i}', font=f, fill=255); save(f'Text_Tank{i}', im.resize((512, 256), Image.LANCZOS))
 # symbols: surface of 200 x 150 mm, 8 px per mm, frame 180 x 130 mm
 P = 8; L = 7 * P; p = lambda x, y: ((100 + x) * P, (75 - y) * P)

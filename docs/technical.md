@@ -79,7 +79,7 @@ The driver uses the pose and movements of the game's Ural 4320. The steering whe
 
 ## Differences from the real truck
 
-- The benches of the 10 t are an addition for the game, and the 7 t tanker with one tank is our own version: no photo shows it.
+- The benches of the 10 t are an addition for the game, and so is the third tank on its tanker. No photo shows the tank unit on the 7 t either, but a model maker sells it like that.
 - The right mirror stands further ahead than on the photos. Otherwise the pillar would hide it from the game's driver. The mirrors show a little more than flat glass would.
 - The brake lights come on during blackout too.
 - The convoy flag always blows towards the rear of the truck, whatever the wind. Through an open door the cloth may show.

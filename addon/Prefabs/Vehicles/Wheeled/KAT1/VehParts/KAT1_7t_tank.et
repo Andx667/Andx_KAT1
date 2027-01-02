@@ -20,11 +20,11 @@ GenericEntity : "{6B0F3D4B5193FD07}Prefabs/Vehicles/Core/Vehicle_Fuel_Tank_Base.
   SCR_FuelManagerComponent "{5624AEE53C44BEBA}" {
    FuelNodes {
     SCR_FuelNode "{5624AEE534FA6946}" {
-     MaxFuel 2300
+     MaxFuel 4600
      FuelCapPosition EntitySlotInfo "{A99BFA11F6AFF25A}" {
       PivotID "fuel_cap"
      }
-     m_fInitialFuelTankState 460
+     m_fInitialFuelTankState 920
     }
    }
   }
