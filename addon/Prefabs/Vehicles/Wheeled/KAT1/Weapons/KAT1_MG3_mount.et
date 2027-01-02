@@ -82,7 +82,7 @@ Turret : "{4AD877DEA242E512}Prefabs/Weapons/Core/Turret_Base.et" {
      }
      GetOutAction SCR_GetOutAction "{509D56664FF79DDB}" {
       ParentContextList {
-       "gunner"
+       "gunner" "gunner_out"
       }
       "Sort Priority" 12
      }
@@ -166,6 +166,15 @@ Turret : "{4AD877DEA242E512}Prefabs/Weapons/Core/Turret_Base.et" {
       Offset 0 0.1 -0.1
      }
      Radius 0.6
+     Omnidirectional 1
+    }
+    UserActionContext "{C5B174BB31DE6C5E}" {
+     ContextName "gunner_out"
+     Position PointInfo "{316924E9FE3D1875}" {
+      PivotID "v_turret_01"
+      Offset 0 0.3 0.5
+     }
+     Radius 0.33
      Omnidirectional 1
     }
    }

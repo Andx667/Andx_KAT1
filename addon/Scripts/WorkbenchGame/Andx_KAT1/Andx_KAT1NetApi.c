@@ -205,6 +205,8 @@ class Andx_KAT1Tool : NetApiHandler
 		}
 		if (cmd == "me")
 			return Me();
+		if (cmd == "view")
+			return View();
 		if (cmd == "thermal")
 		{
 			// material of the thermal effect for the current camera, or nothing to switch it off
@@ -1073,6 +1075,31 @@ class Andx_KAT1Tool : NetApiHandler
 				pockets.TrySpawnPrefabToStorage("{33B2DFDCD0EBA3DB}Prefabs/Items/Equipment/Kits/RepairKit_01/RepairKit_01_wrench.et");
 		}
 		return "kits in the vehicle " + kits + ", in hand " + gadgets.GetHeldGadget();
+	}
+
+	//! The player's eye in vehicle space and what the game offers them where they look
+	protected string View()
+	{
+		PlayerController player = GetGame().GetPlayerController();
+		if (!player || !s_Vehicle)
+			return "no player or vehicle";
+
+		vector camera[4];
+		GetGame().GetWorld().GetCurrentCamera(camera);
+		string text = "eye " + s_Vehicle.CoordToLocal(camera[3]) + " looks " + s_Vehicle.VectorToLocal(camera[2]);
+		InteractionHandlerComponent handler = InteractionHandlerComponent.Cast(player.FindComponent(InteractionHandlerComponent));
+		if (!handler || !handler.GetCurrentContext())
+			return text + " offered nothing";
+
+		text += " at " + handler.GetCurrentContext().GetContextName() + " offered";
+		array<BaseUserAction> actions = {};
+		array<bool> allowed = {};
+		handler.GetFilteredActions(actions, allowed);
+		foreach (int i, BaseUserAction action : actions)
+		{
+			text += " '" + action.GetActionName() + "' " + allowed[i];
+		}
+		return text;
 	}
 
 	//! The player takes over the test soldier and sees through their eyes; the free camera ends

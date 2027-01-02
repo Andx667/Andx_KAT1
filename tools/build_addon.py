@@ -1034,6 +1034,9 @@ for TRUCK in TRUCKS:
 GROUND = -2.9      # below the ring
 
 
+GUNNER_OUT = "0 0.3 0.5"      # the game offers a seated player only what they look at: below the gun, in sight while aiming level or down. At the ring alone nobody found the way out
+
+
 def gunner_door(side, index, sign):
     """the gunner gets in and out beside the cab. The UAZ-469 poses know only doors 2 and 3; these have no leaf, the cab doors stay the crew's"""
     place = lambda key, y, x: f'''PointInfo {I("gunner" + key + side)} {{
@@ -1231,7 +1234,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
      }}
      GetOutAction SCR_GetOutAction "{{509D56664FF79DDB}}" {{
       ParentContextList {{
-       "gunner"
+       "gunner" "gunner_out"
       }}
       "Sort Priority" 12
      }}
@@ -1306,7 +1309,7 @@ MOUNT = prefab("KAT1_MG3_mount", "Weapons", f'''Turret : "{{4AD877DEA242E512}}Pr
   }}
   ActionsManagerComponent "{{51ACD09C7181BA0B}}" {{
    ActionContexts {{
-{indent(context("gunner", "v_turret_01", "0 0.1 -0.1", 0.6), 4)}
+{indent(nl.join([context("gunner", "v_turret_01", "0 0.1 -0.1", 0.6), context("gunner_out", "v_turret_01", GUNNER_OUT, 0.33)]), 4)}
    }}
    AllowCrossHierarchy 1
   }}
