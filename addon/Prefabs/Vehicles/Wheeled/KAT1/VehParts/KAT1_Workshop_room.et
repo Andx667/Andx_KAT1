@@ -50,12 +50,22 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
        "door_rear" "passenger_l1"
       }
      }
-     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+     GetOutAction Andx_KAT1CabinGetOutAction "{C46359E99E105599}" {
+      UIInfo SCR_ActionUIInfo "{7277FDF1AEFD1C14}" {
+       Name "#AR-UserAction_GetOut"
+       m_sIconName "getOutCommand"
+      }
+      m_vStand -0.5 1.68 -1.9
       ParentContextList {
        "door_rear_int"
       }
      }
-     JumpOutAction SCR_JumpOutAction "{5D0B1D46E1FC958A}" {
+     JumpOutAction Andx_KAT1CabinJumpOutAction "{78CF7D7C0CA1D449}" {
+      UIInfo SCR_ActionUIInfo "{FEB024965091DB81}" {
+       Name "#AR-UserAction_GetOut"
+       m_sIconName "getOutCommand"
+      }
+      m_vStand -0.5 1.68 -1.9
       ParentContextList {
        "door_rear_int"
       }
@@ -99,12 +109,22 @@ GenericEntity : "{278E487E19D82680}Prefabs/Vehicles/Core/Vehicle_Cargo_Base.et" 
        "door_rear" "passenger_r1"
       }
      }
-     GetOutAction SCR_GetOutAction "{509D56665A8C6923}" {
+     GetOutAction Andx_KAT1CabinGetOutAction "{63929D1F1FB20939}" {
+      UIInfo SCR_ActionUIInfo "{7F4F1AFED7AACA07}" {
+       Name "#AR-UserAction_GetOut"
+       m_sIconName "getOutCommand"
+      }
+      m_vStand 0 1.68 -2.25
       ParentContextList {
        "door_rear_int"
       }
      }
-     JumpOutAction SCR_JumpOutAction "{5D0B1D46E1FC958A}" {
+     JumpOutAction Andx_KAT1CabinJumpOutAction "{7631668E2A9994E1}" {
+      UIInfo SCR_ActionUIInfo "{0ABC4CB0B146E959}" {
+       Name "#AR-UserAction_GetOut"
+       m_sIconName "getOutCommand"
+      }
+      m_vStand 0 1.68 -2.25
       ParentContextList {
        "door_rear_int"
       }
