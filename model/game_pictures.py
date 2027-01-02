@@ -32,8 +32,7 @@ OPEN = []
 def truck(name, place=PLACE, clock="14", crew=()):
     guid = re.search(r"\{[0-9A-F]{16}\}", (wb.ROOT / f"{PREFABS}{name}.et.meta").read_text()).group(0)
     t("time", clock); t("weather", "Clear")
-    if OPEN:
-        t("clear", "", 0.5)
+    t("clear", "", 0.5)      # also what an earlier run has left standing here
     for _ in range(30):      # right after "tool play" the world is still loading
         r = t("spawn", f"{guid}{PREFABS}{name}.et {place}", 0.5)
         if "spawned" in r:
@@ -267,7 +266,7 @@ def previews():
         elif file.stem.endswith("repair"):      # set up, from behind: from the front it looks like the command post
             t("post", "1", 7); act("Open cabin door")
             a = shot(file.stem, "-6.6 3.6 -10.6 0 1.75 -1.2 27", 4 / 3)
-        elif loaded:      # over the side boards on the load, or it looks like the version with benches
+        elif loaded or "tanker" in file.stem:      # over the side boards on the load or the tanks, or it looks like the version with benches
             a = shot(file.stem, f"{6.6 * long} {5.2 * long} {8.6 * long} 0 1.45 -0.3 23", 4 / 3)
         else:
             a = shot(file.stem, f"{6.6 * long} {2.9 * long} {9.6 * long} 0 1.45 -0.3 23", 4 / 3)
